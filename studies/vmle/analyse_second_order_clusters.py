@@ -65,10 +65,11 @@ def cluster_networks(mode1: pd.Series, mode2: pd.Series, seed: int) -> tuple[pd.
     """k=2 k-means on standardised (mode 1, mode 2) network coordinates.
 
     Returns each network's cluster label (0 or 1, reassigned so cluster 0 is
-    always the one with the lower mean mode 2 value, for a consistent colour
-    meaning across panels) and its silhouette score (how clearly it belongs
-    to that cluster: near 1 is unambiguous, near or below 0 means it sits on
-    the boundary between the two clusters).
+    always the one with the lower mean mode 1 coupling, as in the first-order
+    clustering, so a colour means the same group in every figure) and its
+    silhouette score (how clearly it belongs to that cluster: near 1 is
+    unambiguous, near or below 0 means it sits on the boundary between the two
+    clusters).
     """
     networks = mode1.index.tolist()
     points = np.column_stack([mode1.to_numpy(), mode2.loc[networks].to_numpy()])
@@ -76,8 +77,8 @@ def cluster_networks(mode1: pd.Series, mode2: pd.Series, seed: int) -> tuple[pd.
     raw_labels = KMeans(n_clusters=2, n_init=50, random_state=seed).fit_predict(features)
     silhouette = silhouette_samples(features, raw_labels)
 
-    mode2_by_raw_label = {label: mode2.loc[networks].to_numpy()[raw_labels == label].mean() for label in (0, 1)}
-    lower_label = min(mode2_by_raw_label, key=mode2_by_raw_label.get)
+    mode1_by_raw_label = {label: mode1.to_numpy()[raw_labels == label].mean() for label in (0, 1)}
+    lower_label = min(mode1_by_raw_label, key=mode1_by_raw_label.get)
     labels = np.where(raw_labels == lower_label, 0, 1)
     return pd.Series(labels, index=networks, name="cluster"), pd.Series(silhouette, index=networks, name="silhouette")
 

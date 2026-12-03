@@ -163,7 +163,7 @@ gap (\(k{=}1\!\to\!2\)) & {\boldmath\(+0.83\pm0.52\)} & \(+0.22\pm0.52\) & {\bol
     Silhouette score for \(k\)-means clustering of the 8 networks' mean coupling with the first-order representation (Figure~\ref{fig:vmle-first-order-networks}a--d), swept over \(k=2\)--\(7\) for each coupling measure and condition, \(k=1\) being omitted as silhouette is undefined for a single cluster.
     The pooled block clusters the cohort-mean values, as in the main analysis, and the per-dataset block repeats the sweep on each individual dataset's own 8 networks, reported as the mean \(\pm\) s.d. across datasets.
     The silhouette-best \(k\) in each column is shown in bold.
-    The gap row gives the reduction in log-inertia from \(k=1\) to \(k=2\) against 500 uniform reference datasets, \(\pm\) one reference standard error, with bold marking where it exceeded one standard error, the criterion for accepting \(k=2\) over no split.
+    The gap row gives the increase in the gap statistic from \(k=1\) to \(k=2\) against 500 uniform reference datasets, \(\pm\) the reference standard error at \(k=2\), with bold marking where the increase exceeded it, the criterion for accepting \(k=2\) over no split.
 } \label{tab:vmle-first-order-cluster-k-sweep}
 \end{table}
 \FloatBarrier
@@ -250,14 +250,14 @@ ID & Network & Mean \(\pm\) s.d. & Cluster & Silhouette \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
 ID & Network & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) \\
 \midrule
-6 & Somatomotor & \(0.71\) & \(0.36\) & \(0.34\) & \(0.58\) & \(0.47\) & \(0.11\) & \(0.73\) & \(0.28\) & \(0.45\) & \(0.58\) & \(0.42\) & \(0.16\) \\
 5 & Salience/Ventral Attention & \(0.71\) & \(0.36\) & \(0.35\) & \(0.60\) & \(0.44\) & \(0.16\) & \(0.74\) & \(0.29\) & \(0.45\) & \(0.61\) & \(0.41\) & \(0.21\) \\
+6 & Somatomotor & \(0.71\) & \(0.36\) & \(0.34\) & \(0.58\) & \(0.47\) & \(0.11\) & \(0.73\) & \(0.28\) & \(0.45\) & \(0.58\) & \(0.42\) & \(0.16\) \\
 3 & Dorsal Attention & \(0.70\) & \(0.38\) & \(0.32\) & \(0.61\) & \(0.45\) & \(0.16\) & \(0.72\) & \(0.33\) & \(0.38\) & \(0.63\) & \(0.42\) & \(0.21\) \\
 8 & Visual & \(0.70\) & \(0.38\) & \(0.32\) & \(0.56\) & \(0.46\) & \(0.09\) & \(0.72\) & \(0.32\) & \(0.40\) & \(0.56\) & \(0.45\) & \(0.10\) \\
 7 & Subcortex & \(0.48\) & \(0.55\) & \(0.06\) & \(0.54\) & \(0.47\) & \(0.06\) & \(0.44\) & \(0.60\) & \(0.17\) & \(0.51\) & \(0.53\) & \(0.02\) \\
+1 & Control & \(0.45\) & \(0.63\) & \(0.18\) & \(0.50\) & \(0.58\) & \(0.08\) & \(0.37\) & \(0.68\) & \(0.30\) & \(0.47\) & \(0.65\) & \(0.18\) \\
 2 & Default Mode & \(0.35\) & \(0.72\) & \(0.36\) & \(0.44\) & \(0.64\) & \(0.19\) & \(0.28\) & \(0.76\) & \(0.47\) & \(0.41\) & \(0.68\) & \(0.27\) \\
 4 & Limbic & \(0.31\) & \(0.69\) & \(0.38\) & \(0.42\) & \(0.60\) & \(0.18\) & \(0.26\) & \(0.75\) & \(0.49\) & \(0.39\) & \(0.66\) & \(0.27\) \\
-1 & Control & \(0.45\) & \(0.63\) & \(0.18\) & \(0.50\) & \(0.58\) & \(0.08\) & \(0.37\) & \(0.68\) & \(0.30\) & \(0.47\) & \(0.65\) & \(0.18\) \\
 \bottomrule
 \end{tabular}%
 }
@@ -443,7 +443,7 @@ gap (\(k{=}1\!\to\!2\)) & {\boldmath\(+0.58\pm0.36\)} & {\boldmath\(+0.84\pm0.40
     Silhouette score for \(k\)-means clustering of the 8 networks' joint coupling with modes 1 and 2 (Figure~\ref{fig:vmle-second-order-networks}i--l), swept over \(k=2\)--\(7\) for each coupling measure and condition, \(k=1\) being omitted as silhouette is undefined for a single cluster.
     The pooled block clusters the cohort-mean points, as in the main analysis, and the per-dataset block repeats the sweep on each individual dataset's own 8 networks, reported as the mean \(\pm\) s.d. across datasets.
     The silhouette-best \(k\) in each column is shown in bold.
-    The gap row gives the reduction in log-inertia from \(k=1\) to \(k=2\) against 500 uniform reference datasets, \(\pm\) one reference standard error, with bold marking where it exceeded one standard error, the criterion for accepting \(k=2\) over no split.
+    The gap row gives the increase in the gap statistic from \(k=1\) to \(k=2\) against 500 uniform reference datasets, \(\pm\) the reference standard error at \(k=2\), with bold marking where the increase exceeded it, the criterion for accepting \(k=2\) over no split.
 }\label{tab:vmle-second-order-cluster-k-sweep}
 \end{table}
 \FloatBarrier
@@ -455,51 +455,51 @@ ID & Network & Mode 1 & Mode 2 & Silhouette \\
 \midrule
 \multicolumn{5}{l}{\textit{Radius correlation, Rest}} \\
 \midrule
-1 & Control & 0.259\(\pm\)0.225 & 0.051\(\pm\)0.261 & 0.233 \\
-2 & Default Mode & 0.225\(\pm\)0.226 & 0.196\(\pm\)0.247 & 0.537 \\
-3 & Dorsal Attention & 0.456\(\pm\)0.184 & -0.020\(\pm\)0.304 & 0.805 \\
-4 & Limbic & 0.181\(\pm\)0.203 & 0.102\(\pm\)0.215 & 0.601 \\
-5 & Salience/Ventral Attention & 0.494\(\pm\)0.177 & -0.032\(\pm\)0.299 & 0.809 \\
-6 & Somatomotor & 0.505\(\pm\)0.199 & -0.029\(\pm\)0.323 & 0.793 \\
-7 & Subcortex & 0.309\(\pm\)0.234 & -0.018\(\pm\)0.246 & 0.270 \\
-8 & Visual & 0.457\(\pm\)0.202 & -0.027\(\pm\)0.301 & 0.815 \\
+1 & Control & \(0.259\pm0.225\) & \(0.051\pm0.261\) & 0.233 \\
+2 & Default Mode & \(0.225\pm0.226\) & \(0.196\pm0.247\) & 0.537 \\
+3 & Dorsal Attention & \(0.456\pm0.184\) & \(-0.020\pm0.304\) & 0.805 \\
+4 & Limbic & \(0.181\pm0.203\) & \(0.102\pm0.215\) & 0.601 \\
+5 & Salience/Ventral Attention & \(0.494\pm0.177\) & \(-0.032\pm0.299\) & 0.809 \\
+6 & Somatomotor & \(0.505\pm0.199\) & \(-0.029\pm0.323\) & 0.793 \\
+7 & Subcortex & \(0.309\pm0.234\) & \(-0.018\pm0.246\) & 0.270 \\
+8 & Visual & \(0.457\pm0.202\) & \(-0.027\pm0.301\) & 0.815 \\
 \midrule
 \multicolumn{5}{l}{\textit{Radius correlation, Movie}} \\
 \midrule
-1 & Control & 0.304\(\pm\)0.215 & -0.037\(\pm\)0.232 & 0.055 \\
-2 & Default Mode & 0.256\(\pm\)0.229 & 0.037\(\pm\)0.240 & 0.588 \\
-3 & Dorsal Attention & 0.399\(\pm\)0.190 & -0.093\(\pm\)0.239 & 0.839 \\
-4 & Limbic & 0.212\(\pm\)0.200 & -0.002\(\pm\)0.200 & 0.601 \\
-5 & Salience/Ventral Attention & 0.420\(\pm\)0.202 & -0.098\(\pm\)0.247 & 0.793 \\
-6 & Somatomotor & 0.391\(\pm\)0.208 & -0.069\(\pm\)0.239 & 0.743 \\
-7 & Subcortex & 0.359\(\pm\)0.219 & -0.109\(\pm\)0.214 & 0.709 \\
-8 & Visual & 0.382\(\pm\)0.182 & -0.082\(\pm\)0.222 & 0.809 \\
+1 & Control & \(0.304\pm0.215\) & \(-0.037\pm0.232\) & 0.055 \\
+2 & Default Mode & \(0.256\pm0.229\) & \(0.037\pm0.240\) & 0.588 \\
+3 & Dorsal Attention & \(0.399\pm0.190\) & \(-0.093\pm0.239\) & 0.839 \\
+4 & Limbic & \(0.212\pm0.200\) & \(-0.002\pm0.200\) & 0.601 \\
+5 & Salience/Ventral Attention & \(0.420\pm0.202\) & \(-0.098\pm0.247\) & 0.793 \\
+6 & Somatomotor & \(0.391\pm0.208\) & \(-0.069\pm0.239\) & 0.743 \\
+7 & Subcortex & \(0.359\pm0.219\) & \(-0.109\pm0.214\) & 0.709 \\
+8 & Visual & \(0.382\pm0.182\) & \(-0.082\pm0.222\) & 0.809 \\
 \midrule
 \multicolumn{5}{l}{\textit{Phase-locking, Rest}} \\
 \midrule
-1 & Control & 0.651\(\pm\)0.104 & 0.504\(\pm\)0.157 & 0.306 \\
-2 & Default Mode & 0.637\(\pm\)0.113 & 0.592\(\pm\)0.202 & 0.428 \\
-3 & Dorsal Attention & 0.764\(\pm\)0.088 & 0.465\(\pm\)0.143 & 0.762 \\
-4 & Limbic & 0.610\(\pm\)0.112 & 0.507\(\pm\)0.157 & 0.464 \\
-5 & Salience/Ventral Attention & 0.797\(\pm\)0.087 & 0.470\(\pm\)0.142 & 0.755 \\
-6 & Somatomotor & 0.798\(\pm\)0.106 & 0.456\(\pm\)0.143 & 0.778 \\
-7 & Subcortex & 0.686\(\pm\)0.113 & 0.462\(\pm\)0.132 & 0.272 \\
-8 & Visual & 0.778\(\pm\)0.104 & 0.454\(\pm\)0.140 & 0.793 \\
+1 & Control & \(0.651\pm0.104\) & \(0.504\pm0.157\) & 0.306 \\
+2 & Default Mode & \(0.637\pm0.113\) & \(0.592\pm0.202\) & 0.428 \\
+3 & Dorsal Attention & \(0.764\pm0.088\) & \(0.465\pm0.143\) & 0.762 \\
+4 & Limbic & \(0.610\pm0.112\) & \(0.507\pm0.157\) & 0.464 \\
+5 & Salience/Ventral Attention & \(0.797\pm0.087\) & \(0.470\pm0.142\) & 0.755 \\
+6 & Somatomotor & \(0.798\pm0.106\) & \(0.456\pm0.143\) & 0.778 \\
+7 & Subcortex & \(0.686\pm0.113\) & \(0.462\pm0.132\) & 0.272 \\
+8 & Visual & \(0.778\pm0.104\) & \(0.454\pm0.140\) & 0.793 \\
 \midrule
 \multicolumn{5}{l}{\textit{Phase-locking, Movie}} \\
 \midrule
-1 & Control & 0.670\(\pm\)0.102 & 0.525\(\pm\)0.122 & 0.153 \\
-2 & Default Mode & 0.649\(\pm\)0.106 & 0.567\(\pm\)0.143 & 0.375 \\
-3 & Dorsal Attention & 0.730\(\pm\)0.092 & 0.510\(\pm\)0.115 & 0.766 \\
-4 & Limbic & 0.627\(\pm\)0.106 & 0.512\(\pm\)0.112 & 0.307 \\
-5 & Salience/Ventral Attention & 0.739\(\pm\)0.103 & 0.505\(\pm\)0.115 & 0.747 \\
-6 & Somatomotor & 0.725\(\pm\)0.109 & 0.510\(\pm\)0.118 & 0.743 \\
-7 & Subcortex & 0.699\(\pm\)0.109 & 0.474\(\pm\)0.098 & 0.415 \\
-8 & Visual & 0.731\(\pm\)0.092 & 0.514\(\pm\)0.114 & 0.723 \\
+1 & Control & \(0.670\pm0.102\) & \(0.525\pm0.122\) & 0.153 \\
+2 & Default Mode & \(0.649\pm0.106\) & \(0.567\pm0.143\) & 0.375 \\
+3 & Dorsal Attention & \(0.730\pm0.092\) & \(0.510\pm0.115\) & 0.766 \\
+4 & Limbic & \(0.627\pm0.106\) & \(0.512\pm0.112\) & 0.307 \\
+5 & Salience/Ventral Attention & \(0.739\pm0.103\) & \(0.505\pm0.115\) & 0.747 \\
+6 & Somatomotor & \(0.725\pm0.109\) & \(0.510\pm0.118\) & 0.743 \\
+7 & Subcortex & \(0.699\pm0.109\) & \(0.474\pm0.098\) & 0.415 \\
+8 & Visual & \(0.731\pm0.092\) & \(0.514\pm0.114\) & 0.723 \\
 \bottomrule
 \end{tabular*}
 \caption{
-    \textbf{Second-order network coupling and cluster assignments.}
+    \textbf{Second-order network coupling and silhouette scores.}
     Each network's mean \(\pm\) s.d. coupling with mode 1 and mode 2, pooled across all datasets within each condition, with its \(k\)-means silhouette score, as shown in Figure~\ref{fig:vmle-second-order-networks}i--l.
     Means agree with Table~\ref{tab:vmle-second-order-network} to within 0.001, differing only because participants with fewer qualifying runs carry less weight here, and the s.d. here spans every run rather than each participant's run average, so it also includes run-to-run variability and is larger.
 } \label{tab:vmle-second-order-mode-dissociation}
@@ -531,9 +531,9 @@ ID & Network & Mode 1 & Mode 2 & Silhouette \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}
 ID & Network & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) \\
 \midrule
-3 & Dorsal Attention & \(0.73\) & \(0.38\) & \(0.35\) & \(0.62\) & \(0.45\) & \(0.17\) & \(0.76\) & \(0.35\) & \(0.41\) & \(0.62\) & \(0.45\) & \(0.17\) \\
 5 & Salience/Ventral Attention & \(0.74\) & \(0.34\) & \(0.40\) & \(0.60\) & \(0.43\) & \(0.17\) & \(0.77\) & \(0.33\) & \(0.44\) & \(0.63\) & \(0.43\) & \(0.20\) \\
 6 & Somatomotor & \(0.74\) & \(0.35\) & \(0.39\) & \(0.58\) & \(0.46\) & \(0.12\) & \(0.78\) & \(0.32\) & \(0.46\) & \(0.60\) & \(0.44\) & \(0.16\) \\
+3 & Dorsal Attention & \(0.73\) & \(0.38\) & \(0.35\) & \(0.62\) & \(0.45\) & \(0.17\) & \(0.76\) & \(0.35\) & \(0.41\) & \(0.62\) & \(0.45\) & \(0.17\) \\
 8 & Visual & \(0.75\) & \(0.36\) & \(0.39\) & \(0.56\) & \(0.48\) & \(0.08\) & \(0.78\) & \(0.32\) & \(0.46\) & \(0.59\) & \(0.46\) & \(0.13\) \\
 7 & Subcortex & \(0.52\) & \(0.50\) & \(0.02\) & \(0.55\) & \(0.46\) & \(0.09\) & \(0.56\) & \(0.49\) & \(0.07\) & \(0.57\) & \(0.50\) & \(0.07\) \\
 1 & Control & \(0.47\) & \(0.56\) & \(0.09\) & \(0.51\) & \(0.57\) & \(0.06\) & \(0.44\) & \(0.58\) & \(0.14\) & \(0.48\) & \(0.54\) & \(0.06\) \\
@@ -544,7 +544,7 @@ ID & Network & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\D
 }
 \caption{
     \textbf{Recurrence of the network grouping across individual datasets, second-order representation.}
-    For each network, values give the fraction of the 1,412 qualifying datasets, within each condition, in which it shared a \(k\)-means cluster with each reference group, C1 (dorsal attention, salience/ventral attention, somatomotor, visual) and C2 (control, default mode, limbic), a network being omitted from its own reference group.
+    For each network, values give the fraction of the qualifying datasets in each condition, 707 at rest and 705 during movie-watching, in which it shared a \(k\)-means cluster with each reference group, C1 (dorsal attention, salience/ventral attention, somatomotor, visual) and C2 (control, default mode, limbic), a network being omitted from its own reference group.
     \(|\Delta|\) is the absolute difference between the C1 and C2 fractions and measures the strength of its group preference.
     The two fractions need not sum to one because C1 and C2 are separate reference groups rather than a single binary assignment.
 }

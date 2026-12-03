@@ -256,7 +256,7 @@ A value of \(d=1\) indicates a rotation direction that never reverses.
 
 For the radius and phase to have a meaningful oscillatory interpretation, and for the frequency to be well-defined at all, the trajectory must exhibit oscillatory dynamics.
 This was assessed by the direction fraction \(d\) together with visual inspection, every trajectory being plotted in the complex plane and as separate radius and phase traces over time.
-Each was checked for discontinuities, reversals, or collapses of the radius inconsistent with stable, predominantly unidirectional rotation.
+Each was checked for discontinuities, reversals, or collapses of the radius inconsistent with stable, predominantly unidirectional rotation around the origin.
 
 \subsubsection{Coupling Between Trajectories}\label{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}
 
@@ -322,7 +322,7 @@ This affinity defines the unnormalised graph Laplacian
 \begin{equation}
 L_{\mathrm{un}}=D-A, \qquad D=\operatorname{diag}(A\mathbf{1}).
 \end{equation}
-As \(T\to\infty\), with \(\kappa=\kappa_T\to0\) at a matching rate so that locality is preserved as the sample grows dense enough to still support it, \(L_{\mathrm{un}}\) converges to \(\mathcal{L}\) \citep{belkin2006convergence}.
+As \(T\to\infty\), with \(\kappa=\kappa_T\to0\) at a rate slow enough that each shrinking neighbourhood still contains enough samples, \(L_{\mathrm{un}}\), suitably scaled, converges to \(\mathcal{L}\) \citep{belkin2006convergence}.
 Its eigenvectors solve the eigenproblem
 \begin{equation}
 L_{\mathrm{un}}v_i=\lambda_iv_i, \quad \lambda_1\leq\lambda_2\leq\cdots\leq\lambda_T, \quad i=1,\ldots,T,
@@ -331,7 +331,7 @@ giving \(T\) unit-norm eigenvectors \(v_i\in\mathbb{R}^T\), with eigenvalues \(\
 A small eigenvalue means its eigenvector changes little between strongly connected points, while a large eigenvalue means it captures progressively finer structure.
 
 If \(\mathcal{M}\) is low-dimensional, only a small number of coordinates are needed to describe it, the only question being which ones.
-The smoothest, smallest-eigenvalue, eigenvectors are the right choice, since they best preserve \(\mathcal{M}\)'s local geometry, so a small handful of them gives each point new, low-dimensional coordinates.
+The smoothest eigenvectors, those with the smallest eigenvalues, are the right choice, since they best preserve \(\mathcal{M}\)'s local geometry, so a small handful of them gives each point new, low-dimensional coordinates.
 
 Read as a set, these are the low-dimensional coordinates of \(\mathcal{M}\)'s geometry just described, while read in the order of \(\mathbf{x}_t\), they trace \(\mathbf{x}(t)\) as a trajectory.
 This duality lets Laplacian eigenmaps study both the geometry of \(\mathcal{M}\) and the dynamics of \(\mathbf{x}(t)\) in a single framework.
@@ -415,6 +415,7 @@ The Laplacian eigenmaps framework, and its convergence results in the correspond
 
 We normalise \(A\) symmetrically rather than row-stochastically, \(\widehat{A}=D^{-1/2}AD^{-1/2}\) with \(D=\operatorname{diag}(A\mathbf{1})\), because only the symmetric result has an orthonormal eigenbasis under the standard inner product, which the embedding below depends on \citep{belkin2003laplacian}.
 This gives the normalised graph Laplacian \(L=I-\widehat{A}\), which shares eigenvectors with \(\widehat{A}\), its eigenvalues \(\lambda\) related to those of \(\widehat{A}\), \(\mu\), by \(\lambda=1-\mu\).
+Its eigenvectors approximate those of \(\mathcal{L}\) when the timepoints sample \(\mathcal{M}\) uniformly, and otherwise those of a version of \(\mathcal{L}\) weighted by the sampling density.
 Since this construction depends only on \(A\), and \(A\) is identical whether built from the von Mises affinity or from the Gaussian kernel on \(\mathbf{u}(t)\), \(L\) itself is the same matrix either way, not merely an analogous one.
 
 The largest eigenvalue of \(\widehat{A}\) is \(1\), corresponding to the trivial Laplacian eigenvalue \(0\) and an eigenvector proportional to \(D^{1/2}\mathbf{1}\), the symmetric-normalised form of the constant vector, so we discard it as carrying no information distinguishing timepoints, leaving at most \(T-1\) nontrivial eigenvectors.
@@ -429,7 +430,7 @@ A consequence is that each eigenvector pair, written in polar form (Section~\ref
 \begin{equation}
     \overline{r^2}=\frac{1}{T}\sum_{t=1}^{T}r(t)^2=\bar r^2+\sigma_r^2=2,
 \end{equation}
-so its radius temporal s.d.\ is fixed by its mean radius, \(\sigma_r^2=2-\bar r^2\), and the two statistics carry the same information for vMLE modes, unlike for the order parameter.
+so the temporal s.d.\ of its radius is fixed by its mean radius, \(\sigma_r^2=2-\bar r^2\), and the two statistics carry the same information for vMLE modes, unlike for the order parameter.
 
 \subsubsection{Bandwidth Range}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Bandwidth Range}
 
@@ -504,23 +505,25 @@ The order at every grid point gives each dataset's order profile across \(\kappa
 Maximum order was compared between rest and movie-watching following Section~\ref{subsec:Methods|Statistical Comparisons}.
 For each target order, the fraction of datasets reaching it anywhere on the grid whose \(\kappa_M\) came from a stable interval was also recorded.
 For display, each dataset's first 20 nontrivial eigenvalues at every \(\kappa\) were averaged within each participant's runs per condition and then across participants, and compared with the mean spectrum of the 100 shared uniform surrogates and with a reduced circular-shift reference.
-That reference, used only for display, averaged 20 circular-shift surrogates of each participant's first run per condition on a coarser grid of about 41 bandwidths, interpolated onto the full grid, the formal test above using the full per-dataset surrogates.
+That reference, used only for display, averaged 20 circular-shift surrogates of each participant's first run per condition on a coarser grid of 44 bandwidths, every 0.05 from 0.01 plus the four shown in Figure~\ref{fig:vmle-spectrum}c--j, interpolated onto the full grid.
+The formal test above used the full per-dataset surrogates.
 
 \subsubsection{First-Order Analysis}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}
 
 The first-order modal representation (\(M=1\), Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation}) gives one complex-valued trajectory \(z_1(t)\) per dataset, at the dataset-specific bandwidth \(\kappa_1\).
 The trajectory summary statistics \(\bar r_1\), \(\sigma_{r_1}\), \(\bar f_1\), \(\sigma_{f_1}\), and \(d_1\), defined in Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}, were derived from this trajectory, and the trajectories of one randomly selected participant are shown as examples.
 Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied across these 5 statistics.
-The variance of each was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
+The variance of the first four was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
 
 Coupling between \(z_1(t)\) and the global and each of the 8 networks' order parameters (Section~\ref{subsec:Methods|Kuramoto Order Parameter}) was assessed using the sliding-window radius correlation and phase-locking value (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}), with the variance of both measures, globally and per network, decomposed following Section~\ref{subsec:Methods|Variance Decomposition}.
 Each network's coupling with \(z_1(t)\) was compared between rest and movie-watching following Section~\ref{subsec:Methods|Statistical Comparisons}, Benjamini--Hochberg corrected across the 8 networks within each measure.
 The global comparison was tested on its own and left uncorrected.
 
-To test whether the 8 networks organise consistently with respect to the first-order representation alone, each network's mean coupling with \(z_1(t)\) across all datasets of a condition was clustered using \(k\)-means with 50 initialisations and a fixed seed of 0, separately for each coupling measure and condition, with \(k\) selected by silhouette score \citep{rousseeuw1987silhouettes} swept from \(k=2\) to \(7\), as silhouette is undefined for a single cluster.
-Because silhouette cannot compare against a single cluster, whether \(k=2\) improved on no split at all was tested separately for the cohort-mean clustering with a gap statistic \citep{tibshirani2001estimating}, comparing within-cluster log-inertia at each \(k\) against 500 reference datasets drawn uniformly over the same range, \(k=2\) accepted over \(k=1\) when its reduction in log-inertia exceeded one reference standard error.
+To test whether the 8 networks organise consistently with respect to the first-order representation alone, each network's mean coupling with \(z_1(t)\) across all datasets of a condition was clustered using \(k\)-means with 50 initialisations and a fixed seed of 0, separately for each coupling measure and condition, with \(k\) selected by silhouette score \citep{rousseeuw1987silhouettes} swept from \(k=2\) to \(7\).
+Because silhouette cannot compare against a single cluster, whether \(k=2\) improved on no split at all was tested separately for the cohort-mean clustering with a gap statistic \citep{tibshirani2001estimating}, comparing within-cluster log-inertia at each \(k\) against 500 reference datasets drawn uniformly over the same range, \(k=2\) accepted over \(k=1\) when its gap exceeded that of \(k=1\) by more than one reference standard error.
 Clustering was performed at two levels, on the cohort-mean values and, separately, on each dataset's own 8 networks with 10 initialisations per dataset, with the silhouette-best \(k\) selected independently at each level and each network's own silhouette value reported as its fit to its cluster.
-The resulting pooled clusters were labelled C1, the cluster containing the dorsal attention, salience/ventral attention, somatomotor, and visual networks, and C2, the cluster containing the control, default mode, and limbic networks, and their core networks served as reference groups for the per-dataset clustering, with subcortex, whose cluster membership varied, excluded from both.
+The resulting pooled clusters were labelled C1, containing the dorsal attention, salience/ventral attention, somatomotor, and visual networks, and C2, containing the control, default mode, and limbic networks.
+These core networks served as reference groups for the per-dataset clustering, with subcortex, whose cluster membership varied, excluded from both.
 For each network, we computed the fraction of datasets in which it shared a cluster with each reference group, excluding it from its own reference group's fraction, the absolute difference between the two fractions giving its group-preference strength.
 As a robustness check, the per-dataset clustering also gave, for every pair of networks, the fraction of datasets in which that pair shared a cluster.
 

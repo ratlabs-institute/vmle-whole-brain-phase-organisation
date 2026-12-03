@@ -36,6 +36,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
+from matplotlib.transforms import ScaledTranslation
 
 from analysis.paths import publish_figure
 from analysis.viz.style import (
@@ -60,6 +61,8 @@ ID_ORDERED_NETWORKS = s.NETWORK_ORDER
 CATEGORIES_BY_ID = ["Global"] + [s.NETWORK_FULL_NAME[n] for n in ID_ORDERED_NETWORKS]
 TICK_LABELS = ["0"] + [str(d.NETWORK_NUMBER[n]) for n in ID_ORDERED_NETWORKS]
 MARKER_AREA = 35  # scatter marker area (pt^2) in panels i-l
+NODE_FONTSIZE = 5  # network number inside each marker
+NODE_CAP_HEIGHT = 0.727  # Inter's digit height as a fraction of the font size
 MEASURE_YLABEL = {"radius_correlation_mean": "Radius correlation", "phase_locking_mean": "Phase-locking"}
 
 
@@ -93,15 +96,25 @@ def place_top_table_full_label(axis, cell_text, mode1, mode2, forced_corner=None
     figure = axis.figure
     marker_radius_px = np.sqrt(MARKER_AREA) / 2 * figure.dpi / 72
     col_labels = ["#", "Mode 1", "Mode 2", "Silhouette"]
-    table_width = 0.68
+    table_width = 0.6
     table_top = 1.08  # the table reaches into the free band above the axes, giving its rows more room
-    table_height = 0.665
-    font_size = 5.5
+    table_height = 0.7
+    font_size = 4.8
     column_widths = (0.07, 0.33, 0.33, 0.27)
     corners = {"left": 0.02, "right": 0.98 - table_width}
+    # Thin empty rows below the header and after the last row keep the body
+    # text clear of the rules.
+    blank = [""] * len(col_labels)
+    cell_text = [blank] + cell_text + [blank]
+    last_row = len(cell_text)
 
     def styled(table) -> None:
-        d.style_table(table, len(cell_text))
+        d.style_table(table, last_row)
+        for (row, _), cell in table.get_celld().items():
+            if row == 0:
+                cell.set_height(cell.get_height() * 1.2)
+            elif row in (1, last_row):
+                cell.set_height(cell.get_height() * 0.45)
         table.set_fontsize(font_size)
 
     if forced_corner is not None:
@@ -180,11 +193,11 @@ def main() -> None:
     with plt.rc_context(STYLE):
         # Rows: legend band, two box-plot rows, spacer, two scatter rows and a
         # thin bottom row left empty.
-        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM - 3.5, 155), constrained_layout=True)
+        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM - 3.5, 160), constrained_layout=True)
         figure.set_dpi(plt.rcParams["savefig.dpi"])  # avoid hinting-width drift between draw() and the final save
         gs = figure.add_gridspec(
             7, 4,
-            height_ratios=[3, 40, 40, 1.75, 58, 58, 0.5],
+            height_ratios=[3, 46, 46, 1.75, 55, 55, 0.5],
             hspace=0.15, wspace=0.22,
         )
 
@@ -268,11 +281,17 @@ def main() -> None:
                 axis.axhline(CHANCE_LEVEL[measure], **CHANCE_LINE)
                 axis.axvline(CHANCE_LEVEL[measure], **CHANCE_LINE)
                 markers = {}
+                # Baseline-anchored digits shifted down by half their cap height,
+                # so each number sits at the visual centre of its marker.
+                node_offset = ScaledTranslation(0, -NODE_CAP_HEIGHT * NODE_FONTSIZE / 2 / 72, figure.dpi_scale_trans)
                 for network in mode1.index:
                     confidence = float(np.clip(silhouette[network], 0, 1))
                     x, y = mode1.loc[network], mode2.loc[network]
                     dot = axis.scatter(x, y, color=d.CLUSTER_CMAPS[labels[network]](confidence), s=MARKER_AREA, zorder=3, edgecolor="black", linewidth=0.4)
-                    number = axis.text(x, y, f"{d.NETWORK_NUMBER[network]}", fontsize=5, fontweight="bold", color="black", ha="center", va="center_baseline", zorder=4)
+                    number = axis.text(
+                        x, y, f"{d.NETWORK_NUMBER[network]}", fontsize=NODE_FONTSIZE, fontweight="bold",
+                        color="black", ha="center", va="baseline", zorder=4, transform=axis.transData + node_offset,
+                    )
                     markers[network] = (dot, number)
                 axis.set_xlim(xlim)
                 axis.set_ylim(ylim)

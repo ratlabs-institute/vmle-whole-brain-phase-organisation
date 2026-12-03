@@ -106,10 +106,10 @@ def plot_combined(kappas, pooled_by_subject, n_values, null_mean, null_std, shif
     ranks = np.arange(1, n_values + 1)
 
     with plt.rc_context(STYLE):
-        fig = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 160), constrained_layout=True)
-        outer_gs = fig.add_gridspec(2, 1, height_ratios=[0.55, 3.45], hspace=0.12)
+        fig = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 195), constrained_layout=True)
+        outer_gs = fig.add_gridspec(2, 1, height_ratios=[0.45, 3.55], hspace=0.12)
         colourbar_gs = outer_gs[0].subgridspec(3, 1, hspace=1.1)
-        gs = outer_gs[1].subgridspec(3, 4, height_ratios=[1.5, 1, 1], hspace=0.55, wspace=0.35)
+        gs = outer_gs[1].subgridspec(3, 4, height_ratios=[1.35, 1, 1], hspace=0.55, wspace=0.35)
 
         top_axes = [fig.add_subplot(gs[0, 0:2]), fig.add_subplot(gs[0, 2:4])]
         top_axes[1].sharey(top_axes[0])

@@ -2,10 +2,11 @@
 
 Brain-state trajectories are hypothesised to be confined to a low-dimensional state space, as studies of neural population activity suggest.
 Yet, no representation intrinsic to the state space has been shown to be continuous in time, take a consistent form, and follow predictable dynamics, a combination that would allow brain-state dynamics to be modelled directly from data.
-Laplacian eigenmaps by construction produces a temporally continuous embedding from an approximation of a state space's intrinsic geometry.
-Here we introduce von Mises Laplacian eigenmaps (vMLE), a toroidal formulation that replaces the Gaussian kernel with a von Mises kernel, defining affinity from phase differences.
+Laplacian eigenmaps by construction produces a temporally continuous embedding from a state space's approximated intrinsic geometry.
+We introduce von Mises Laplacian eigenmaps (vMLE), a toroidal formulation that replaces the Gaussian kernel with a von Mises kernel, defining affinity from phase differences.
 Applied to functional magnetic resonance imaging data from 177 participants at rest and during movie-watching, vMLE resolves a low-dimensional modal representation of consistent form in all 1,416 datasets, each mode a complex-valued trajectory in polar form, ordered by smoothness.
-The modes of the first two orders each have a well-defined phase and radius and predictable, oscillatory dynamics, revealing recurrent cycles of coordinated regional activity.
+In the first two orders, each mode rotates in a consistent, oscillatory way, giving it a well-defined phase and radius and predictable dynamics, revealing recurrent cycles of coordinated regional activity.
 The first mode tracks the brain's overall synchrony; sensory and attention networks are coupled to it more closely than transmodal networks, broadly resembling the cortical processing hierarchy.
-The second mode captures a distinct cycle that alternates with the first and singles out the default mode network, the only network clearly coupled to it at rest, a coupling that falls to chance during movie-watching.
-This condition-dependent organisation suggests that vMLE captures functionally meaningful structure, while offering a potential bridge between the analysis and modelling of brain-state dynamics.
+In most datasets, the second mode captures a distinct cycle alternating with the first, to which only the default mode network is clearly coupled at rest, a coupling that weakens markedly during movie-watching.
+This condition-dependent organisation suggests that vMLE captures functionally meaningful structure and offers a potential bridge between the analysis and modelling of brain-state dynamics.
+
