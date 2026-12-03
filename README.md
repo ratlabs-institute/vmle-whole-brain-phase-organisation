@@ -101,7 +101,7 @@ latexmk -pdf main_digital_ratpress.tex
 
 ## Citation
 
-Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation. RatPress, RatLabs Institute, 2026. <https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/>. Draft.
+Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation. RatPress, RatLabs Institute, 2026. <https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/>. Preprint.
 
 ```bibtex
 @misc{akhmadejev2026vmle,
@@ -109,7 +109,7 @@ Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenma
   author = {Akhmadejev, Marat and Grüner, Renate},
   year = {2026},
   howpublished = {RatPress, RatLabs Institute},
-  note = {Draft},
+  note = {Preprint},
   url = {https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/}
 }
 ```

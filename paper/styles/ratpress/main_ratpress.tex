@@ -10,7 +10,7 @@
   \documentclass[print]{ratpress}
 \fi
 
-% Title, authors, links, keywords, and draft status
+% Title, authors, links, keywords, and status
 \input{content/metadata}
 
 % Paper-specific additions
@@ -40,9 +40,9 @@
 \ifdigitalbuild\else
   \cleardoublepage
   \pagestyle{empty}
-  \nolinenumbers
+  \ifdefined\nolinenumbers\nolinenumbers\fi  % line numbers, when on, skip the contents page
   \tableofcontents
-  \linenumbers
+  \ifdefined\linenumbers\linenumbers\fi
   \cleardoublepage
   \pagestyle{scrheadings}
   \setcounter{page}{1}
