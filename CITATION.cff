@@ -9,4 +9,18 @@ authors:
   - family-names: Grüner
     given-names: Renate
     affiliation: "Department of Physics and Technology, University of Bergen"
-url: "https://ratlabs-institute.github.io/downloads/papers/vmle-whole-brain-phase-organisation.pdf"
+url: "https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/"
+repository-code: "https://github.com/ratlabs-institute/vmle-whole-brain-phase-organisation"
+preferred-citation:
+  type: generic
+  title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
+  authors:
+    - family-names: Akhmadejev
+      given-names: Marat
+    - family-names: Grüner
+      given-names: Renate
+  year: 2026
+  publisher:
+    name: "RatPress, RatLabs Institute"
+  notes: "Draft"
+  url: "https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/"

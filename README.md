@@ -6,7 +6,7 @@ This repository holds the code, analyses and manuscript of the first paper on vo
 The study applies vMLE to 7T fMRI from 177 participants of the Human Connectome Project, recorded at rest and during movie-watching.
 It is part of the Oscillatory Brain project, which develops and applies new methods for analysing brain-state dynamics.
 
-The paper: <https://ratlabs-institute.github.io/downloads/papers/vmle-whole-brain-phase-organisation.pdf>
+The paper: <https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/>
 
 ## Repository structure
 
@@ -101,4 +101,15 @@ latexmk -pdf main_digital_ratpress.tex
 
 ## Citation
 
-Akhmadejev, M. & Grüner, R. A toroidal formulation of Laplacian eigenmaps captures condition-dependent whole-brain phase organisation.
+Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation. RatPress, RatLabs Institute, 2026. <https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/>. Draft.
+
+```bibtex
+@misc{akhmadejev2026vmle,
+  title = {{A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation}},
+  author = {Akhmadejev, Marat and Grüner, Renate},
+  year = {2026},
+  howpublished = {RatPress, RatLabs Institute},
+  note = {Draft},
+  url = {https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/}
+}
+```
