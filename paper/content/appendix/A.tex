@@ -1,0 +1,73 @@
+% !TEX root = ../../styles/springer/main_physical_springer.tex
+\section{Preprocessing Validation}\label{app:Preprocessing Validation}
+
+Instantaneous phase from the Hilbert transform is interpretable only when the signal is narrowband and its amplitude envelope varies slowly and never vanishes (Section~\ref{subsubsec:Methods|Preprocessing|Preprocessing Validation}).
+We checked this with four metrics, \(\gamma\), the fraction of the raw signal's power already in the passband, \(V_1\), the fraction of the filtered signal's power within the passband, \(V_2\), the fraction of the amplitude envelope's power below the passband, measuring the separation between amplitude and phase, and \(V_3\), the fraction of timepoints at which the amplitude falls below 1\% of its mean, where phase becomes unstable.
+
+All four validation metrics stayed within a narrow range across participants and datasets.
+Even the single worst participant--run dataset kept \(V_1\) above 0.946 and \(V_2\) above 0.699, with \(V_3\) never exceeding 0.000156, so the extracted phase is well defined at essentially every timepoint in every dataset (Figure~\ref{fig:preprocessing-validation-summary}, Table~\ref{tab:preprocessing-validation}).
+Rest and movie-watching gave nearly identical values, \(V_1\) and \(V_2\) reliably but only slightly higher during movie-watching, with no reliable difference in \(\gamma\) or \(V_3\).
+The pooled spectra were nearly identical between conditions, each with a single peak near 0.01\,Hz, below the passband, and otherwise the expected 1/f decay without secondary peaks (Figure~\ref{fig:preprocessing-validation-spectrum}).
+Run variance exceeded both other components for \(V_1\), \(V_2\), and \(V_3\), while participant variance was largest for \(\gamma\) (Figure~\ref{fig:preprocessing-validation-variance}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/preprocessing_validation_summary.pdf}
+\caption{
+    \textbf{Preprocessing validation metrics at rest and during movie-watching.}
+    \(\gamma\) (a), \(V_1\) (b), \(V_2\) (c), and \(V_3\) (d) across 177 participants after averaging each participant's regions and four runs per condition.
+    Boxes show the median and interquartile range, whiskers the 5th and 95th percentiles, and diamonds the mean \(\pm\) s.d.
+    Exact numbers are given in Table~\ref{tab:preprocessing-validation}.
+}
+\label{fig:preprocessing-validation-summary}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrr}
+\toprule
+& \multicolumn{1}{c}{\(\gamma\)} & \multicolumn{1}{c}{\(V_1\)} & \multicolumn{1}{c}{\(V_2\)} & \multicolumn{1}{c}{\(V_3\)} \\
+\midrule
+R & \(0.293 \pm 0.034\) & \(0.977 \pm 0.002\) & \(0.830 \pm 0.012\) & \(<0.001\) \\
+M & \(0.296 \pm 0.032\) & \(0.978 \pm 0.002\) & \(0.837 \pm 0.014\) & \(<0.001\) \\
+\midrule
+R minimum & \(0.140\) & \(0.954\) & \(0.771\) & \(<0.001\) \\
+M minimum & \(0.139\) & \(0.947\) & \(0.700\) & \(<0.001\) \\
+\bottomrule
+\end{tabular*}
+\caption{
+    \textbf{Preprocessing validation metrics.}
+    R and M give the mean \(\pm\) s.d. at rest and during movie-watching across 177 participants after averaging each participant's regions and four runs per condition.
+    Minimum rows give the lowest \(\gamma\), \(V_1\), and \(V_2\), and the highest \(V_3\), among the 708 datasets in each condition.
+    Metrics are defined in Section~\ref{subsubsec:Methods|Preprocessing|Preprocessing Validation}.
+}
+\label{tab:preprocessing-validation}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/preprocessing_validation_spectrum.pdf}
+\caption{
+    \textbf{Pooled power spectral density at rest and during movie-watching.}
+    Each run's spectrum was normalised to unit total power and pooled across each condition's four runs and 177 participants, with shaded bands showing \(\pm\) one s.d. across these runs.
+    The passband (0.027--0.073\,Hz) is shaded in the background.
+}
+\label{fig:preprocessing-validation-spectrum}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/preprocessing_validation_variance.pdf}
+\caption{
+    \textbf{Variance decomposition of the preprocessing validation metrics.}
+    \(\gamma\), \(V_1\), \(V_2\), and \(V_3\) decomposed into participant, condition, and run fractions.
+    Each segment gives its fraction of variance followed by that fraction's share of the measure's total standard deviation, in the measure's own units, and the value above each bar gives the total standard deviation across all 1,416 datasets.
+    The decomposition is described in Section~\ref{subsubsec:Methods|Preprocessing|Preprocessing Validation}.
+}
+\label{fig:preprocessing-validation-variance}
+\end{figure}
+\FloatBarrier
+
+\sectionbreak

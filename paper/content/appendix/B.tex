@@ -1,0 +1,112 @@
+% !TEX root = ../../styles/springer/main_physical_springer.tex
+\section{Connectivity and Similarity Analysis}\label{app:Connectivity and Similarity Analysis}
+
+Regional connectivity and brain-state similarity were computed from both the BOLD signal and its phase, and compared with circular-shift surrogates to test whether the data carry structure beyond chance, including recurrent revisiting of brain states (Section~\ref{subsec:Methods|Connectivity and Similarity Analysis}).
+Structure is summarised by \(f_d\), the fraction of a dataset's matrix entries exceeding its own surrogate threshold.
+
+Every one of the 1,416 datasets had \(f_d\) well above the nominal rate of 0.05, with a minimum of 0.194 for regional connectivity and 0.142 for brain-state similarity.
+Averaged across both measures and conditions, brain-state similarity's \(f_d\) was 0.444, and 0.465 for phase alone, about nine times the nominal rate, evidence that the trajectories recurrently revisit similar configurations.
+Pearson correlation of the BOLD signal exceeded Fisher--Lee correlation of its phase in regional connectivity, but fell below it in brain-state similarity.
+\(f_d\) was reliably higher at rest than during movie-watching for three of the four domain-measure combinations (\(q\leq7.0\times10^{-9}\)), the exception being brain-state similarity under Pearson correlation (\(q=0.186\); Figure~\ref{fig:connectivity-dataset-summary}, Table~\ref{tab:connectivity-dataset-summary}).
+
+
+Condition accounted for the smallest share of variance in \(f_d\) for every domain and measure, while run variance was largest for brain-state similarity and participant and run variance were comparable for regional connectivity (Figure~\ref{fig:connectivity-variance}).
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{content/figures/connectivity_dataset_summary.pdf}
+\caption{
+    \textbf{Structure in regional connectivity and brain-state similarity relative to circular-shift surrogates.}
+    \(f_d\), the fraction of absolute off-diagonal entries exceeding each dataset's 95th-percentile surrogate threshold, for regional connectivity (a) and brain-state similarity (b), at rest and during movie-watching, across 177 participants after averaging each participant's four runs within condition.
+    Boxes show the median and interquartile range, whiskers the 5th and 95th percentiles, and diamonds the mean \(\pm\) s.d., and crosses mark each box's minimum among these 177 run-averaged values.
+    The dashed horizontal line marks the nominal false-positive rate of 0.05.
+    Exact numbers are given in Table~\ref{tab:connectivity-dataset-summary}.
+}
+\label{fig:connectivity-dataset-summary}
+\end{figure}
+
+\begin{table}[!p]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Domain & Measure & \multicolumn{1}{c}{R} & \multicolumn{1}{c}{M} & \multicolumn{1}{c}{R \(-\) M} & \multicolumn{1}{c}{R \(>\) M} & \multicolumn{1}{c}{\(q\)} & \multicolumn{1}{c}{\(d_{RM}\) [95\% CI]} \\
+\midrule
+Regional & Pearson & \(0.504 \pm 0.097\) & \(0.457 \pm 0.097\) & \(+0.047\pm0.098\) & 69\% & \(8.2\times10^{-10}\) & \(+0.49\) [\(+0.34\), \(+0.64\)] \\
+Regional & Fisher--Lee & \(0.442 \pm 0.114\) & \(0.375 \pm 0.095\) & \(+0.067\pm0.113\) & 73\% & \(7.9\times10^{-13}\) & \(+0.59\) [\(+0.44\), \(+0.74\)] \\
+Brain-state & Pearson & \(0.425 \pm 0.045\) & \(0.422 \pm 0.035\) & \(+0.003\pm0.038\) & 53\% & \(0.186\) & \(+0.08\) [\(-0.07\), \(+0.23\)] \\
+Brain-state & Fisher--Lee & \(0.483 \pm 0.073\) & \(0.447 \pm 0.060\) & \(+0.035\pm0.072\) & 67\% & \(7.0\times10^{-9}\) & \(+0.49\) [\(+0.35\), \(+0.64\)] \\
+\bottomrule
+\end{tabular}%
+}
+\caption{
+    \textbf{Rest-versus-movie comparison of \(\mathbf{f_d}\).}
+    \(f_d\), the fraction of a dataset's matrix entries exceeding its own circular-shift surrogate threshold, for regional connectivity and brain-state similarity under each measure.
+    R and M give the mean \(\pm\) s.d. across the 177 participants after averaging each participant's four runs within condition, and R \(-\) M gives the mean \(\pm\) s.d. of the paired per-participant differences.
+    R \(>\) M is the percentage of participants for whom \(f_d\) was higher at rest.
+    \(q\) is the Benjamini--Hochberg-adjusted \(p\) value from two-sided Wilcoxon signed-rank tests, corrected across the 4 domain-measure combinations shown.
+    \(d_{RM}\) and its 95\% confidence interval give the standardised size of the paired rest-versus-movie difference (Section~\ref{subsec:Methods|Statistical Comparisons}).
+}
+\label{tab:connectivity-dataset-summary}
+\end{table}
+
+\begin{figure}[!p]
+\centering
+\includegraphics[width=\textwidth]{content/figures/connectivity_variance.pdf}
+\caption{
+    \textbf{Variance decomposition of \(\mathbf{f_d}\).}
+    \(f_d\) for each domain and measure, decomposed into participant, condition, and run fractions.
+    Each segment gives its fraction of variance followed by that fraction's share of the measure's total standard deviation, in the measure's own units, and the value above each bar gives the total standard deviation.
+    The decomposition is described in Section~\ref{subsec:Methods|Connectivity and Similarity Analysis}.
+}
+\label{fig:connectivity-variance}
+\end{figure}
+\FloatBarrier
+
+\subsection{Regional Connectivity}\label{app:Connectivity and Similarity Analysis|Regional Connectivity}
+
+Even the weakest dataset exceeded the nominal rate by 5.1 times for Pearson and 3.9 times for Fisher--Lee connectivity.
+Because regional identity is aligned across datasets, the connectivity matrices could also be pooled by run and condition, testing every individual entry rather than just each dataset's overall \(f_d\) (Figure~\ref{fig:connectivity-matrices}, Table~\ref{tab:connectivity-pooled-region}).
+For Pearson connectivity, 98.6\% of condition-level matrix entries exceeded the surrogate threshold at rest and 98.4\% during movie-watching, while the run-level fractions ranged from 95.7\% to 97.3\%.
+For Fisher--Lee connectivity, more than 99.99\% of entries exceeded the threshold in both conditions, and every run exceeded 99.9\%.
+Both the BOLD-signal and phase representations therefore retained widespread, reproducible interregional structure, with phase relationships clearing the pooled, group-level threshold even more consistently than the BOLD signal.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/connectivity_matrices.pdf}
+\caption{
+    \textbf{Condition-level regional connectivity matrices.}
+    Group mean (a--d) and between-participant s.d. (e--h) for Pearson (a, b, e, f) and Fisher--Lee (c, d, g, h) connectivity, at rest and during movie-watching, across 177 participants after averaging each participant's four runs within condition.
+    Matrix diagonals are masked.
+    Exact numbers are given in Table~\ref{tab:connectivity-pooled-region}.
+}
+\label{fig:connectivity-matrices}
+\end{figure}
+
+\begin{table}[htbp!]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr}
+\toprule
+Condition & Measure & \multicolumn{1}{c}{Association} & \multicolumn{1}{c}{Variability} & \multicolumn{1}{c}{Threshold} & \multicolumn{1}{c}{Fraction above} \\
+\midrule
+R & Pearson & \(0.227 \pm 0.158\) & \(0.156 \pm 0.027\) & 0.0094 & 0.986 \\
+R & Fisher--Lee & \(0.105 \pm 0.067\) & \(0.064 \pm 0.027\) & 0.0301 & \(>0.9999\) \\
+M & Pearson & \(0.202 \pm 0.148\) & \(0.143 \pm 0.027\) & 0.0092 & 0.984 \\
+M & Fisher--Lee & \(0.086 \pm 0.060\) & \(0.051 \pm 0.026\) & 0.0288 & \(>0.9999\) \\
+\bottomrule
+\end{tabular*}
+\caption{
+    \textbf{Regional connectivity pooled by condition.}
+    Association gives the mean \(\pm\) s.d. across off-diagonal entries in the group matrix, and Variability gives the mean \(\pm\) s.d. across the corresponding between-participant s.d. matrix.
+    Threshold gives the circular-shift surrogate reference for each condition, and Fraction above gives the fraction of absolute off-diagonal entries exceeding it.
+}
+\label{tab:connectivity-pooled-region}
+\end{table}
+
+\sectionbreak

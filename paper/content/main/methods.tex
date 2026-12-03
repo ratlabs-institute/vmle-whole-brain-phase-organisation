@@ -1,0 +1,541 @@
+% !TEX root = ../../styles/springer/main_physical_springer.tex
+\section{Methods} \label{sec:methods}
+
+\subsection{Data Collection}\label{subsec:Methods|Data Collection}
+We analysed data from the Human Connectome Project (HCP) Young Adult S1200 release \citep{vanessen2013wuminn, marcus2011informatics, smith2013resting}.
+We included all 177 participants with complete data for the four 7T resting-state runs (R1--R4) and four 7T movie-watching runs (M1--M4), yielding 1,416 datasets.
+We used the HCP-distributed, minimally preprocessed \citep{glasser2013minimal}, and ICA-FIX-denoised \citep{salimikhorshidi2014automatic} CIFTI dense timeseries, in the 2\,mm grayordinate-space version.
+Cortical surfaces were aligned using MSMSulc \citep{robinson2014msm}.
+
+All runs were acquired with a repetition time of 1\,s.
+The resting-state runs nominally contained 900 timepoints each, although one participant's R2 recording contained 887 available timepoints.
+M1--M4 contained 921, 918, 915, and 901 timepoints, respectively \citep{hcp7tprotocol, vu2017tradeoffs}.
+For each run, the input data were represented as a dense timeseries matrix \(Y\in\mathbb{R}^{T\times G}\), with \(T\) timepoints and \(G\) grayordinates.
+
+HCP 7T runs additionally alternate phase-encoding direction, anterior-to-posterior (AP) and posterior-to-anterior (PA), across repetitions in a fixed pattern for every participant.
+Resting-state runs follow the order PA, AP, PA, AP, and movie-watching runs follow AP, PA, PA, AP \citep{hcp7tprotocol}.
+Preliminary testing found small but measurable differences between phase-encoding directions in some summary statistics, though none meaningfully affected the results presented, and we treat this as a contributor to run-specific variability rather than a confound in its own right.
+Since both conditions pool the same two PA and two AP runs, any such difference is expected to cancel in the comparison between conditions.
+
+\subsubsection{Movie-Watching Stimuli}\label{subsubsec:Methods|Data Collection|Movie-Watching Stimuli}
+Each of the four movie-watching runs (M1--M4) presented three or four short clips, 1 to 4.3\,minutes each, followed by a repeated validation clip, separated by 20-second rest blocks before, between, and after them \citep{hcp7tprotocol}.
+M1 and M3 drew their clips from independent films distributed under a Creative Commons licence.
+M1's clips were \emph{Two Men}, \emph{Welcome to Bridgeville}, \emph{Pockets}, and \emph{Inside the Human Body}.
+M3's clips were \emph{Off the Shelf}, \emph{Mrs.\ Meyer's Clean Day}, and \emph{Northwest Passage}, plus one further unnamed clip.
+M2 and M4 instead drew theirs from Hollywood films, reusing excerpts previously assembled by Cutting et al.~\citep{cutting2012perceiving}.
+M2's clips were \emph{Inception}, \emph{The Social Network}, and \emph{Ocean's Eleven}.
+M4's clips were \emph{Home Alone}, \emph{Erin Brockovich}, and \emph{The Empire Strikes Back}.
+
+\subsection{Atlas Construction}\label{subsec:Methods|Atlas Construction}
+We parcellated the cortex using the 400-region Schaefer local--global parcellation \citep{schaefer2018local} and the subcortex using the 50-region Tian S3 parcellation \citep{tian2020topographic}, using the combined 450-region atlas as released by Tian et al.\ in its 7-network version \citep{tian2020topographic}, in which each cortical region is labelled with one of the 7 Yeo networks \citep{yeo2011organization}.
+For network-level analyses, the 50 subcortical regions were treated as a single additional network, giving a total of 8 networks.
+
+The atlas was a CIFTI-2 dense-label (\texttt{.dlabel.nii}) file defined on the standard HCP \(G=91{,}282\)-grayordinate axis \citep{vanessen2012parcellations,glasser2013minimal}.
+Cortical labels were defined on the \texttt{fs\_LR} 32k surface mesh, and subcortical labels on 2\,mm voxels in MNI152 nonlinear volume space.
+Each timeseries was parcellated by taking the unweighted mean over the grayordinates assigned to each region.
+For region \(n\) with grayordinate set \(\Omega_n\), this was calculated as
+\begin{equation}
+X_{t,n}=\frac{1}{|\Omega_n|}\sum_{g\in\Omega_n}Y_{t,g},
+\end{equation}
+giving the regional timeseries matrix \(X\in\mathbb{R}^{T\times N}\) used in subsequent analyses.
+
+\subsubsection{Network Definition}\label{subsubsec:Methods|Atlas Construction|Network Definition}
+
+\begin{table}[htbp]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr}
+\toprule
+& Index & Regions \\
+\midrule
+\textbf{Global} & \textbf{0} & \textbf{450}\\
+\midrule
+Control & 1 & 52 \\
+Default Mode & 2 & 91 \\
+Dorsal Attention & 3 & 46 \\
+Limbic & 4 & 26 \\
+Salience/Ventral Attention & 5 & 47 \\
+Somatomotor & 6 & 77 \\
+Subcortex & 7 & 50 \\
+Visual & 8 & 61 \\
+\bottomrule
+\end{tabular*}
+\caption{
+    \textbf{Network definitions.}
+    Index gives the integer identifying the global representation and each of the 8 networks in subsequent figures and tables, and Regions gives the number of regions assigned to each, the global representation containing all 450.
+}
+\label{tab:networks}
+\end{table}
+
+Table~\ref{tab:networks} shows the network definitions used in this work.
+The \emph{global} representation is the full 450-region atlas, and is not considered a \emph{network} in its own right.
+
+\subsection{Variance Decomposition}\label{subsec:Methods|Variance Decomposition}
+
+Several analyses report how much of a measure's variance is attributable to differences between participants, between conditions, and between runs within a condition.
+Consider a measure \(y_{s,c,r}\) for participant \(s\), condition \(c\), rest or movie, and run \(r\), one of the four within that condition, with grand mean \(\bar y\), participant means \(\bar y_s\), and participant-condition means \(\bar y_{s,c}\).
+Its total sum of squares, \(SS_{\text{total}}=\sum_{s,c,r}(y_{s,c,r}-\bar y)^2\), splits into three nested terms,
+\begin{align}
+SS_{\text{participant}} &= 8\sum_s (\bar y_s - \bar y)^2,\\
+SS_{\text{condition}} &= 4\sum_{s,c} (\bar y_{s,c} - \bar y_s)^2,\\
+SS_{\text{run}} &= \sum_{s,c,r} (y_{s,c,r} - \bar y_{s,c})^2,
+\end{align}
+which sum exactly to \(SS_{\text{total}}\) because every participant contributed 2 conditions of 4 runs each.
+Their shares of \(SS_{\text{total}}\) give the participant, condition, and run fractions of variance, the run term being the residual.
+Where a participant contributed fewer than 4 runs in a condition, as for the few datasets excluded from the second-order analysis (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}), the weights 8 and 4 were replaced by each participant's and participant-condition's actual run counts.
+In figures, each fraction is also shown multiplied by the measure's total standard deviation across all datasets, expressing it in the measure's own units.
+
+\subsection{Statistical Comparisons}\label{subsec:Methods|Statistical Comparisons}
+
+Rest-versus-movie differences were assessed per participant, after averaging each participant's runs within each condition.
+Each paired difference was tested with a two-sided Wilcoxon signed-rank test \citep{wilcoxon1945individual}, with Benjamini--Hochberg correction \citep{benjamini1995controlling} applied within the family of comparisons stated for each analysis.
+Its effect size is reported as \(d_{RM}\), the mean paired difference divided by its standard deviation, with a 95\% confidence interval given by the \(t\)-based interval of the mean difference divided by the same standard deviation, which treats the paired differences as approximately normal.
+As \(d_{RM}\) describes effect size rather than significance, it is not corrected for multiplicity, and it is unrelated to the direction fraction \(d\) (Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}).
+These conventions apply to every rest-versus-movie comparison in this work unless stated otherwise.
+
+\subsection{Preprocessing}\label{subsec:Methods|Preprocessing}
+To extract the instantaneous phase from each regional timeseries, we used the Hilbert transform, applied independently to each region.
+A Hilbert-derived instantaneous phase has a stable oscillatory interpretation only if the signal is sufficiently narrowband \citep{boashash1992analytic} and its analytic amplitude stays away from zero, since phase is ill-defined as a signal's magnitude approaches zero.
+This motivated both the preprocessing applied and its validation.
+
+Each parcellated timeseries \(X\) was preprocessed in three steps.
+First, the temporal mean was removed,
+\begin{equation}
+X \leftarrow X - \bar X,
+\end{equation}
+where \(\bar X\) is each region's temporal mean.
+Second, each regional signal was band-pass filtered to the slow-4 frequency range of 0.027--0.073\,Hz \citep{zuo2010oscillating}, using a fourth-order Butterworth filter applied forward and backward to obtain a zero-phase response.
+Third, each regional signal was z-scored,
+\begin{equation}
+X \leftarrow (X - \bar X)/\sigma_X,
+\end{equation}
+where \(\sigma_X\) is each region's temporal standard deviation.
+The resulting \(X\in\mathbb{R}^{T\times N}\) is the BOLD signal used in subsequent analyses and is the discrete matrix representation of the continuous trajectory \(\mathbf{x}(t)\).
+
+The Hilbert transform then gave the analytic signal, with instantaneous amplitude and phase
+\begin{align}
+Z &= X+i\mathcal{H}[X],\\
+A &= |Z|,\\
+\Phi &= \operatorname{arg}(Z)\in\mathbb{T}^{T\times N},
+\end{align}
+where \(\mathcal{H}[\cdot]\) denotes the Hilbert transform, \(A\) is the instantaneous amplitude envelope, and \(\Phi\) is the phase signal used in subsequent analyses, the discrete representation of the continuous phase trajectory \(\boldsymbol{\phi}(t)\).
+To avoid edge effects from the preprocessing steps and to give every dataset the same number of timepoints, \(X\), \(A\), and \(\Phi\) were each trimmed to their central 800 timepoints, removing the same number of timepoints from the start and end of each run, with any odd-numbered remainder removed from the end.
+Each of the 1,416 datasets was processed independently, giving \(T=800\) timepoints and \(N=450\) regions.
+
+
+\subsubsection{Preprocessing Validation}\label{subsubsec:Methods|Preprocessing|Preprocessing Validation}
+
+We assessed whether the preprocessed signals satisfied the spectral and amplitude conditions required for phase analysis using four metrics, \(\gamma\), \(V_1\), \(V_2\), and \(V_3\), each computed on the central 800 timepoints.
+Three of these, \(\gamma\), \(V_1\), and \(V_2\), share a common form given by the fraction of a signal's power within a frequency range \([a,b]\).
+Power spectral density \(S(f)\) was estimated using Welch's method with 400-sample Hann segments, 50\% overlap, and constant detrending \citep{welch1967use}.
+The power fraction was calculated as
+\begin{equation}
+\rho(a,b) = \frac{\int_a^b S(f)\,df}{\int_0^{f_N} S(f)\,df},
+\end{equation}
+where \(f_N\) is the Nyquist frequency.
+\(\gamma\) was defined as \(\rho(0.027,0.073)\) for the demeaned, unfiltered signal and measured the fraction of its power already present in the selected passband.
+\(V_1\) was defined as \(\rho(0.027,0.073)\) after band-pass filtering and measured the concentration of the filtered signal within the intended band.
+\(V_2\) was defined as \(\rho(0,0.027)\) for the amplitude envelope \(A\) and measured whether the envelope varies more slowly than the oscillation itself, as a narrowband phase interpretation assumes \citep{boashash1992analytic}.
+The fourth metric,
+\begin{equation}
+V_3 = \frac{1}{T}\left|\left\{t\in\{1,\ldots,T\}\mid A(t)<0.01\,\overline{A}\right\}\right|,
+\end{equation}
+measured the fraction of timepoints at which the amplitude envelope fell below 1\% of its temporal mean \(\overline{A}\), where phase becomes ill-conditioned and therefore locally unstable.
+For the pooled spectra, each run's Welch spectrum of the demeaned, unfiltered signal was averaged over regions and normalised to unit total power, then averaged across all runs and participants of each condition.
+
+Each metric was averaged over regions within each run, and rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction across the four metrics.
+Their variance was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
+
+\subsection{Surrogate Data}\label{subsec:Methods|Surrogate Data}
+
+Two surrogate constructions were used throughout this work, wherever an observed quantity needed a reference distribution \citep{theiler1992testing}.
+
+\subsubsection{Circular-Shift Surrogate}\label{subsubsec:Methods|Surrogate Data|Circular-Shift Surrogate}
+
+For a matrix \(U\) with timepoints in rows and regions in columns, a circular-shift surrogate shifts each region \(i\) in time by an independently sampled integer \(s_i\sim\operatorname{Uniform}\{0,\ldots,T-1\}\),
+\begin{equation}
+\widetilde U_{t,i}=U_{(t-s_i)\bmod T,i}.
+\end{equation}
+This preserves each region's own values, spectrum, and autocorrelation, while disrupting its temporal alignment with the other regions.
+
+\subsubsection{Uniform Surrogate}\label{subsubsec:Methods|Surrogate Data|Random Surrogate}
+
+A uniform surrogate instead replaces the dataset entirely with \(T\times N\) phases drawn independently and uniformly from \([0,2\pi)\), giving no structure between timepoints or regions.
+Because this surrogate depends only on \((T,N)\), not on any participant, run, or condition, a single shared set of 100 draws was used for every dataset rather than one per dataset.
+
+\subsection{Connectivity and Similarity Analysis}\label{subsec:Methods|Connectivity and Similarity Analysis}
+
+For each dataset, we tested whether the BOLD signal and its phase representation retained structured relationships, both between regions and between brain states at different moments.
+We assessed this using two complementary matrices, one in the region domain and one in the timepoint domain.
+For either the BOLD signal matrix \(X\in\mathbb{R}^{T\times N}\) or phase matrix \(\Phi\in\mathbb{T}^{T\times N}\), denoted here by \(U\), a measure \(f\) was applied to pairs of columns in the region domain or pairs of rows in the timepoint domain.
+For the BOLD signal, \(f\) was Pearson correlation, and for phase, \(f\) was the Fisher--Lee circular correlation \citep{fisher1983correlation, fisher1993statistical}, a signed circular analogue of Pearson correlation that is invariant to the choice of phase origin.
+
+Each observed matrix was compared against a null distribution built from the same dataset's own surrogate data.
+For each dataset, we generated \(K=100\) independent circular-shift surrogates of \(U\) (Section~\ref{subsubsec:Methods|Surrogate Data|Circular-Shift Surrogate}), and from each surrogate \(\widetilde U\) recomputed both the regional and timepoint matrices using the same formulas as for the real data.
+This gave \(K=100\) null matrices per domain and dataset, denoted \(M_{\mathrm{null}}^{(d,k)}\) for dataset \(d\) and surrogate iteration \(k\).
+For dataset \(d\), the surrogate threshold \(\tau_d\) was the 95th percentile of the absolute off-diagonal entries pooled across these \(K\) null matrices,
+\begin{equation}
+\tau_d
+=
+Q_{0.95}
+\left(
+\left\{
+\left|[M_{\mathrm{null}}^{(d,k)}]_{ij}\right|
+\,\middle|\,
+k=1,\ldots,K,\ i\neq j
+\right\}
+\right).
+\end{equation}
+
+We then summarised the global amount of structure in the observed matrix as the fraction of its entries exceeding this threshold,
+\begin{equation}
+f_d
+=
+\frac{1}{n(n-1)}
+\sum_{i\neq j}
+\mathbf{1}
+\left[
+\left|[M^{(d)}]_{ij}\right|>\tau_d
+\right],
+\end{equation}
+where \(n=N\) in the region domain and \(n=T\) in the timepoint domain.
+Because \(\tau_d\) is set at the 95th percentile of the null, a dataset with no structure beyond its own surrogate distribution is expected to show \(f_d\approx0.05\), and departures from this nominal rate are reported as multiples of it.
+The variance of \(f_d\) was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}, for both domains and both measures.
+Rest-versus-movie differences in \(f_d\) were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied across the 4 domain-measure combinations, regional connectivity and brain-state similarity crossed with BOLD signal and phase.
+
+\subsubsection{Regional Connectivity}\label{subsubsec:Methods|Connectivity and Similarity Analysis|Regional Connectivity}
+
+For either representation, a measure \(f\) applied to pairs of columns gives the regional connectivity matrix
+\begin{equation}
+[M_{\mathrm{region}}]_{ij}=f\big(U_{:,i},U_{:,j}\big),
+\qquad
+M_{\mathrm{region}}\in\mathbb{R}^{N\times N},
+\end{equation}
+measuring association between complete regional timeseries.
+
+Regional identities are aligned across datasets, so regional matrices could be pooled across participants, at two levels, by run and by condition.
+By run, one run's matrix was averaged directly across the 177 participants.
+By condition, each participant's four run-level matrices were first averaged and then averaged across the 177 participants, giving the condition-level group matrix \(\overline M_c\).
+The between-participant standard deviation of the condition-level matrices was computed alongside this group mean.
+At each pooling level, each surrogate's matrices were averaged over the same datasets, giving \(K\) group-level null matrices whose absolute off-diagonal entries set that level's own 95th-percentile threshold, and the fraction of the group matrix's absolute off-diagonal entries exceeding it was reported.
+All pooling was performed separately for rest and movie-watching, and for the BOLD signal and phase representations.
+
+\subsubsection{Brain-State Similarity}\label{subsubsec:Methods|Connectivity and Similarity Analysis|Brain-state Similarity}
+
+Applying the same measure to pairs of rows instead gives the brain-state similarity matrix
+\begin{equation}
+[M_{\mathrm{time}}]_{tt'}=f\big(U_{t,:},U_{t',:}\big),
+\qquad
+M_{\mathrm{time}}\in\mathbb{R}^{T\times T},
+\end{equation}
+measuring similarity between global configurations observed at different moments within the same trajectory.
+
+Unlike regions, timepoint identity is not aligned across participants or runs, since a given timepoint in one run has no counterpart in another.
+Brain-state similarity matrices were therefore not pooled across datasets.
+Each was compared only with a null distribution from its own dataset, and its \(f_d\) summarised by run, condition, and representation, averaging each participant's runs for condition-level summaries.
+
+\subsection{Complex Trajectory Summary Statistics}\label{subsec:Methods|Complex Trajectory Summary Statistics}
+
+Any complex-valued trajectory can be written in its polar form,
+\begin{equation}
+z(t) = r(t)e^{i\theta(t)},
+\end{equation}
+with radius \(r(t)\) and phase \(\theta(t)\).
+Its instantaneous angular velocity was calculated from the unwrapped phase,
+\begin{equation}
+\omega(t) = \frac{d}{dt}\operatorname{unwrap}\left[\theta(t)\right],
+\end{equation}
+giving an instantaneous frequency \(\omega(t)/2\pi\) in Hz, whose sign gives the trajectory's instantaneous direction of rotation.
+
+Each trajectory was summarised by five quantities, the mean and standard deviation of \(r(t)\) across time (\(\bar r\), \(\sigma_r\)), the mean and standard deviation of the instantaneous frequency (\(\bar f\), \(\sigma_f\)), and the direction fraction,
+\begin{equation}
+d = \max\left(\frac{1}{T}\sum_t \mathbf{1}[\omega(t)>0],\ 1-\frac{1}{T}\sum_t\mathbf{1}[\omega(t)>0]\right)\in\left[\tfrac{1}{2},1\right],
+\end{equation}
+the fraction of timepoints rotating in the trajectory's more common direction.
+A value of \(d=1\) indicates a rotation direction that never reverses.
+
+For the radius and phase to have a meaningful oscillatory interpretation, and for the frequency to be well-defined at all, the trajectory must exhibit oscillatory dynamics.
+This was assessed by the direction fraction \(d\) together with visual inspection, every trajectory being plotted in the complex plane and as separate radius and phase traces over time.
+Each was checked for discontinuities, reversals, or collapses of the radius inconsistent with stable, predominantly unidirectional rotation.
+
+\subsubsection{Coupling Between Trajectories}\label{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}
+
+Given two complex-valued trajectories, \(z_j(t)=r_j(t)e^{i\theta_j(t)}\) and \(z_k(t)=r_k(t)e^{i\theta_k(t)}\), their coupling was assessed in a sliding window of length \(w=60\)~TR, or 60~seconds.
+A sliding window was used because the relationship between two trajectories may itself change over time, which a single value computed over the whole run would average away.
+The window length was chosen to span about 1.6 cycles of the slow-4 band's slowest frequency (0.027~Hz, period 37~TR).
+
+For a window starting at timepoint \(t_0\), covering \(t\in\{t_0,\ldots,t_0+w-1\}\), we quantified two coupling measures, radius correlation and phase-locking.
+The radius correlation was defined as the Pearson correlation between the two trajectories' radii within that window,
+\begin{equation}
+c_{jk}(t_0) = \frac{\sum_{t=t_0}^{t_0+w-1} (r_j(t)-\bar r_j(t_0))(r_k(t)-\bar r_k(t_0))}{\sqrt{\sum_{t=t_0}^{t_0+w-1} (r_j(t)-\bar r_j(t_0))^2}\sqrt{\sum_{t=t_0}^{t_0+w-1} (r_k(t)-\bar r_k(t_0))^2}},
+\end{equation}
+where \(\bar r_j(t_0)\) and \(\bar r_k(t_0)\) are each radius's mean within that window.
+Phase-locking was measured by the phase-locking value \citep{lachaux1999measuring} between the two trajectories' phases within the same window,
+\begin{equation}
+p_{jk}(t_0) = \left|\frac{1}{w}\sum_{t=t_0}^{t_0+w-1} e^{i(\theta_j(t) - \theta_k(t))}\right|.
+\end{equation}
+Sliding the window by 1 TR across the recording gives each measure as a function of \(t_0\), summarised by its mean and standard deviation across all windows.
+Chance levels were estimated cohort-wide by coupling the first-order vMLE mode of each run with the global and network order parameters of the same participant's other runs, which keeps each trajectory's own dynamics but removes any relationship between them, giving means of about 0 for radius correlation and 0.49 for phase-locking across 9,912 pairings per target.
+
+\subsection{Kuramoto Order Parameter}\label{subsec:Methods|Kuramoto Order Parameter}
+
+The Kuramoto order parameter \citep{kuramoto1984chemical}, widely used to quantify collective synchrony in functional neuroimaging \citep{hellyer2014control,lee2018restingstate,deco2017metastability}, reduces a set of regional phases to their complex circular mean.
+For the global representation and each of the 8 networks, indexed \(k=0,\ldots,8\) as in Table~\ref{tab:networks}, with \(N_k\) regions and phases \(\phi_n(t)\), this is
+\begin{equation}
+z_k(t) = r_k(t)e^{i\Psi_k(t)} = \frac{1}{N_k}\sum_{n\in k} e^{i\phi_n(t)}.
+\end{equation}
+The radius \(r_k(t)\in[0,1]\) measures the instantaneous synchrony of the regions in \(k\), equal to 1 when all share the same phase and near 0 when their phases are spread evenly, and the phase \(\Psi_k(t)\in\mathbb{T}\) gives their mean phase.
+As the radius expected for unrelated phases shrinks with the number of regions, roughly as \(1/\sqrt{N_k}\), radii were compared between conditions within each network rather than between networks of different size.
+
+This reduction was applied to the global representation and each network in every dataset, yielding 9 order-parameter trajectories per dataset, 12,744 in total.
+Each trajectory was summarised by \(\bar r\), \(\sigma_r\), \(\bar f\), \(\sigma_f\), and \(d\) and inspected visually as in Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}.
+Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied separately for each statistic across the 8 networks, and across the global comparison's four statistics as a separate family.
+The variance of \(\bar r\), \(\sigma_r\), \(\bar f\), and \(\sigma_f\), globally and per network, was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
+The global and network order parameters also served as the reference trajectories for the coupling analyses of the vMLE modes (Sections~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis} and~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}).
+
+\subsection{von Mises Laplacian Eigenmaps}\label{subsec:Methods|von Mises Laplacian Eigenmaps}
+
+Laplacian eigenmaps \citep{belkin2001laplacian,belkin2003laplacian,belkin2006convergence,belkin2008towards} builds an embedding from an approximation of the intrinsic geometry of a low-dimensional manifold \(\mathcal{M}\), embedded in a higher-dimensional feature space \(\mathcal{F}\supseteq\mathcal{M}\), from a finite sample of points \(\mathbf{x}(t) \in \mathcal{M}\).
+In continuum form, the problem is to find a map \(f:\mathcal{M}\to\mathbb{R}\) that keeps nearby points on \(\mathcal{M}\) close under \(f\), posed as minimising the Dirichlet energy
+\begin{equation}
+H[f] = \int_{\mathcal{M}} \lVert\nabla f(x)\rVert^2\,dx,
+\end{equation}
+subject to a normalisation that removes the trivial constant solution.
+By Stokes' theorem, \(\int_{\mathcal{M}}\lVert\nabla f\rVert^2\,dx=\int_{\mathcal{M}} f\,\mathcal{L}f\,dx\), where \(\mathcal{L}f=-\operatorname{div}(\nabla f)\) is the Laplace--Beltrami operator on \(\mathcal{M}\), so minimising \(H\) is equivalent to finding the eigenfunctions of \(\mathcal{L}\), ordered by increasing eigenvalue \citep{belkin2003laplacian}.
+
+\(\mathcal{L}\) is reconstructed from a finite sample through its relationship to the heat equation on \(\mathcal{M}\), \((\partial_s+\mathcal{L})u=0\), whose solution for initial condition \(u(x,0)=f(x)\) is given by the heat kernel \(H_s\) as \(u(x,s)=\int_{\mathcal{M}}H_s(x,y)f(y)\,dy\).
+Since \((\partial_s+\mathcal{L})u=0\), the definition of the derivative at \(s=0\) gives
+\begin{equation}
+\mathcal{L}f(x) = \lim_{s\to0}\frac{1}{s}\left(f(x)-\int_{\mathcal{M}}H_s(x,y)f(y)\,dy\right).
+\end{equation}
+In geodesic coordinates, the heat kernel admits the small-\(s\) expansion \(H_s(x,y)=(4\pi s)^{-k/2}e^{-\lVert x-y\rVert^2/4s}\bigl(\varphi(x,y)+O(s)\bigr)\) for \(k=\dim\mathcal{M}\), with \(\varphi(x,x)=1\) \citep{belkin2003laplacian}.
+The Gaussian is therefore only the leading-order term of \(H_s\), an approximation that becomes exact only in the limit \(s\to0\).
+Discretising this limit over \(T\) sampled points \(\mathbf{x}_t\) gives the weighted graph built from the Gaussian affinity
+\begin{equation}
+A_{tt'}(\kappa)
+\propto
+\exp\!\left(-\frac{\lVert\mathbf{x}_t-\mathbf{x}_{t'}\rVert^2}{\kappa}\right),
+\qquad \kappa>0,
+\end{equation}
+with bandwidth \(\kappa\propto s\) setting the spatial scale treated as local.
+This affinity defines the unnormalised graph Laplacian
+\begin{equation}
+L_{\mathrm{un}}=D-A, \qquad D=\operatorname{diag}(A\mathbf{1}).
+\end{equation}
+As \(T\to\infty\), with \(\kappa=\kappa_T\to0\) at a matching rate so that locality is preserved as the sample grows dense enough to still support it, \(L_{\mathrm{un}}\) converges to \(\mathcal{L}\) \citep{belkin2006convergence}.
+Its eigenvectors solve the eigenproblem
+\begin{equation}
+L_{\mathrm{un}}v_i=\lambda_iv_i, \quad \lambda_1\leq\lambda_2\leq\cdots\leq\lambda_T, \quad i=1,\ldots,T,
+\end{equation}
+giving \(T\) unit-norm eigenvectors \(v_i\in\mathbb{R}^T\), with eigenvalues \(\lambda_i=v_i^{\mathsf T}L_{\mathrm{un}}v_i\), the discrete analogue of the Dirichlet energy \(H\) above, ordered by increasing size.
+A small eigenvalue means its eigenvector changes little between strongly connected points, while a large eigenvalue means it captures progressively finer structure.
+
+If \(\mathcal{M}\) is low-dimensional, only a small number of coordinates are needed to describe it, the only question being which ones.
+The smoothest, smallest-eigenvalue, eigenvectors are the right choice, since they best preserve \(\mathcal{M}\)'s local geometry, so a small handful of them gives each point new, low-dimensional coordinates.
+
+Read as a set, these are the low-dimensional coordinates of \(\mathcal{M}\)'s geometry just described, while read in the order of \(\mathbf{x}_t\), they trace \(\mathbf{x}(t)\) as a trajectory.
+This duality lets Laplacian eigenmaps study both the geometry of \(\mathcal{M}\) and the dynamics of \(\mathbf{x}(t)\) in a single framework.
+
+However, applying this construction to a phase trajectory \(\boldsymbol{\phi}(t)\in\mathbb{T}^N\) runs into the classical problem of circular data.
+The phase vector is circular, so \(\phi_n\) and \(\phi_n-2\pi\) are the same phase, but the Gaussian kernel treats them as distant, making the embedding depend on an arbitrary choice of angular origin.
+Prior work avoided this by embedding phase-coherence matrices rather than the phases themselves \citep{ruequeralt2021decoding}.
+Von Mises Laplacian eigenmaps (vMLE) instead keeps the phases and the same construction throughout, redefining distance directly from phase differences.
+
+\subsubsection{The von Mises Affinity}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|The Von Mises Affinity}
+
+To respect the circularity of phase data, we build the affinity directly from the von Mises density, the circular equivalent of the Gaussian \citep{fisher1993statistical}.
+For a single phase timeseries, \(N=1\), the von Mises density in \(\phi(t)\), with mean direction \(\phi(t')\) and concentration \(1/\kappa\), is 
+\begin{equation}\label{eq:von-mises-density}
+f\bigl(\phi(t)\bigr) \propto \exp\!\left(\frac{\cos(\phi(t)-\phi(t'))}{\kappa}\right).
+\end{equation}
+
+Extending this to \(N\) regional phases, the density must depend on all \(N\) phase differences jointly.
+We combine them through their mean cosine rather than their sum, so that the result stays on the same fixed \([-1,1]\) scale regardless of how many regions \(N\) the data happen to have,
+\begin{equation}
+S_{tt'}
+=
+\frac{1}{N}\sum_{n=1}^{N}
+\cos\!\bigl(\phi_n(t)-\phi_n(t')\bigr)
+\in[-1,1],
+\end{equation}
+collected into the timepoint-similarity matrix \(S\in\mathbb{R}^{T\times T}\), with \(S_{tt'}=1\) for identical phase configurations, \(S_{tt'}=-1\) for opposite configurations, and \(S_{tt'}=0\) for no overall phase similarity.
+Because it depends only on phase differences, \(S\) is unaffected by phase wrapping or by a fixed phase offset applied to any region across the complete trajectory, exactly the invariance a Gaussian kernel on raw phases would lack.
+
+The affinity follows directly, using the same exponential form as the Gaussian kernel,
+\begin{equation}
+A_{tt'}(\kappa)
+=
+\exp\!\left(-\frac{1-S_{tt'}}{\kappa}\right),
+\qquad \kappa>0,
+\end{equation}
+with dissimilarity \(1-S_{tt'}\in[0,2]\).
+At \(N=1\), \(S_{tt'}=\cos(\phi(t)-\phi(t'))\), so \(A_{tt'}(\kappa)=e^{-1/\kappa}\exp\bigl(\cos(\phi(t)-\phi(t'))/\kappa\bigr)\), exactly Equation~\eqref{eq:von-mises-density} up to the constant \(e^{-1/\kappa}\).
+The kernel is strictly positive, so every pair of timepoints is connected for every \(\kappa>0\), and \(\kappa\) sets only the strength of that connection.
+
+\subsubsection{Equivalence to a Gaussian Kernel on the Torus}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Equivalence to a Gaussian Kernel on the Torus}
+
+For any \(N\), not only \(N=1\), this affinity is exactly a Gaussian kernel, once phases are mapped into a particular Euclidean embedding.
+Consider this embedding of the torus,
+\begin{equation}
+\mathbf{u}(t)
+=
+\bigl(\cos\boldsymbol{\phi}(t),\sin\boldsymbol{\phi}(t)\bigr)
+\in\mathbb{R}^{2N}.
+\end{equation}
+Each region contributes one point on the unit circle to \(\mathbf{u}(t)\), so its squared norm is simply the number of regions,
+\begin{equation}
+\lVert\mathbf{u}(t)\rVert^2=\sum_{n=1}^{N}\bigl(\cos^2\phi_n(t)+\sin^2\phi_n(t)\bigr)=N,
+\end{equation}
+for every \(t\).
+Its dot product with another timepoint recovers \(S_{tt'}\) directly, by the same cosine angle-difference identity used above,
+\begin{equation}
+\mathbf{u}(t)\cdot\mathbf{u}(t')=\sum_{n=1}^{N}\cos\bigl(\phi_n(t)-\phi_n(t')\bigr)=N\,S_{tt'}.
+\end{equation}
+Together these give the squared distance between any two embedded timepoints,
+\begin{equation}
+\lVert\mathbf{u}(t)-\mathbf{u}(t')\rVert^2
+=
+\lVert\mathbf{u}(t)\rVert^2+\lVert\mathbf{u}(t')\rVert^2-2\,\mathbf{u}(t)\cdot\mathbf{u}(t')
+=
+2N(1-S_{tt'}).
+\end{equation}
+The affinity therefore becomes
+\begin{equation}
+A_{tt'}(\kappa)
+=
+\exp\!\left(
+-\frac{\lVert\mathbf{u}(t)-\mathbf{u}(t')\rVert^2}{2N\kappa}
+\right),
+\end{equation}
+the conventional Gaussian-kernel construction on \(\mathbf{u}(t)\), with Gaussian bandwidth \(2N\kappa\).
+This shows that the von Mises affinity is equivalent to the Gaussian affinity on the Euclidean embedding of the torus.
+The Laplacian eigenmaps framework, and its convergence results in the corresponding limit, therefore carry over to vMLE.
+
+\subsubsection{Normalised Graph Laplacian and Embedding}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Normalised Graph Laplacian and Embedding}
+
+We normalise \(A\) symmetrically rather than row-stochastically, \(\widehat{A}=D^{-1/2}AD^{-1/2}\) with \(D=\operatorname{diag}(A\mathbf{1})\), because only the symmetric result has an orthonormal eigenbasis under the standard inner product, which the embedding below depends on \citep{belkin2003laplacian}.
+This gives the normalised graph Laplacian \(L=I-\widehat{A}\), which shares eigenvectors with \(\widehat{A}\), its eigenvalues \(\lambda\) related to those of \(\widehat{A}\), \(\mu\), by \(\lambda=1-\mu\).
+Since this construction depends only on \(A\), and \(A\) is identical whether built from the von Mises affinity or from the Gaussian kernel on \(\mathbf{u}(t)\), \(L\) itself is the same matrix either way, not merely an analogous one.
+
+The largest eigenvalue of \(\widehat{A}\) is \(1\), corresponding to the trivial Laplacian eigenvalue \(0\) and an eigenvector proportional to \(D^{1/2}\mathbf{1}\), the symmetric-normalised form of the constant vector, so we discard it as carrying no information distinguishing timepoints, leaving at most \(T-1\) nontrivial eigenvectors.
+The next \(J\) of these, re-indexed from \(1\) and ordered by increasing eigenvalue \(\lambda_1\leq\lambda_2\leq\cdots\leq\lambda_J\) (\(J\le T-1\)), define the embedding
+\begin{equation}
+Y=\sqrt{T}\,\bigl[v_1\ \cdots\ v_J\bigr]
+\in\mathbb{R}^{T\times J},
+\end{equation}
+\(\sqrt{T}\) rescaling each unit-norm eigenvector to unit temporal mean square, so coordinates stay on the same scale regardless of \(T\).
+This matters because every eigenvector's raw scale, fixed at unit \(\ell_2\) norm, would otherwise shrink as \(1/\sqrt{T}\) with recording length, an artefact of \(T\) rather than anything in the data itself.
+A consequence is that each eigenvector pair, written in polar form (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation}), has a squared radius with a temporal mean of exactly 2,
+\begin{equation}
+    \overline{r^2}=\frac{1}{T}\sum_{t=1}^{T}r(t)^2=\bar r^2+\sigma_r^2=2,
+\end{equation}
+so its radius temporal s.d.\ is fixed by its mean radius, \(\sigma_r^2=2-\bar r^2\), and the two statistics carry the same information for vMLE modes, unlike for the order parameter.
+
+\subsubsection{Bandwidth Range}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Bandwidth Range}
+
+In finite data, \(\kappa\) trades off two failure modes.
+If \(\kappa\) is too small, a point's neighbourhood holds too few strongly weighted samples to represent local geometry reliably.
+If \(\kappa\) is too large, affinities become too uniform to capture any local variation.
+Because larger \(\kappa\) only flattens affinities further with no natural ceiling, we fix a practical upper bound from the known range of the dissimilarity itself, rather than from \(\kappa\) directly.
+Since \(1-S_{tt'}\le2\), the smallest affinity attainable at a given \(\kappa\) is \(A_{tt'}(\kappa)=\exp(-2/\kappa)\), and setting \(\kappa=2\) makes this minimum \(e^{-1}\approx0.37\), so even the least similar pair of configurations retains roughly a third of the maximum affinity rather than being driven toward zero.
+We therefore treat \(\kappa\in(0,2]\) as the practical range of the bandwidth, its upper limit fixed on this basis rather than as a theoretical bound.
+This ceiling is only a stopping point for the search, since the selection in Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation} favours the smallest \(\kappa\) the data can support, locality being what lets the graph Laplacian approximate the manifold's geometry.
+
+\subsubsection{Modal Representation}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation}
+
+If the timepoint graph contains an approximately circular component, its eigenvectors are expected to occur in consecutive, near-degenerate pairs, each pair analogous to the sine--cosine pair representing one harmonic of an ideal ring graph.
+For an exactly degenerate pair, the two eigenvectors span a two-dimensional eigenspace, but the choice of basis within it is arbitrary up to rotation and reflection.
+For a near-degenerate pair, the eigenvectors are fixed up to sign in exact arithmetic, but their orientation becomes increasingly sensitive to perturbation as the eigenvalue gap shrinks.
+
+Each candidate pair \(p\), formed from embedding coordinates \(2p-1\) and \(2p\), is represented as a complex-valued trajectory,
+\begin{equation}
+z_p(t)=Y_{t,2p-1}+iY_{t,2p}=r_p(t)e^{i\theta_p(t)},
+\qquad p=1,\ldots,P,
+\end{equation}
+and the \(P\) pairs together define the paired representation
+\begin{equation}
+Z(t)=\begin{bmatrix}z_1(t) & z_2(t) & \cdots & z_P(t)\end{bmatrix}.
+\end{equation}
+We fix the handedness of each pair by choosing the sign of its second coordinate so that its signed swept area is positive,
+\begin{equation}
+\sum_{t=1}^{T-1}
+\bigl(x_ty_{t+1}-y_tx_{t+1}\bigr)>0,
+\qquad
+z_p(t)=x_t+iy_t,
+\end{equation}
+left unchanged on the exact tie, which did not occur in practice.
+This convention fixes only the direction of rotation, leaving the angular origin of each pair unconstrained.
+
+Applied to an arbitrary dataset, this pairing is not guaranteed to reflect genuine circular structure, since the ring-graph argument motivating it is an idealisation rather than a property guaranteed by the data.
+Each candidate pair is therefore confirmed or rejected individually, using the resolution ratio
+\begin{equation}
+\rho_p=\frac{\lambda_{2p+1}-\lambda_{2p}}{\lambda_{2p}-\lambda_{2p-1}},
+\end{equation}
+which compares the gap to the following eigenvalue with the pair's own internal gap, a large \(\rho_p\) indicating a tight pair well separated from the next eigenvalue.
+A pair is considered \emph{resolved} when its \(\rho_p\) exceeds the 95th percentile of that same pair's own \(\rho_p\) values, recomputed across 100 uniform surrogates (Section~\ref{subsubsec:Methods|Surrogate Data|Random Surrogate}).
+A resolved pair is considered a \emph{mode} when its upper eigenvalue \(\lambda_{2p}\) falls below the 5th percentile of that same pair's own \(\lambda_{2p}\) values, recomputed across 100 circular-shift surrogates (Section~\ref{subsubsec:Methods|Surrogate Data|Circular-Shift Surrogate}).
+Restricting \(Z(t)\) to its first \(M\) consecutive modes defines the \emph{modal representation}, so every coordinate it retains is a data-supported mode rather than an assumed one.
+
+Mode status can depend on the bandwidth \(\kappa\) (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Bandwidth Range}), so it was evaluated across a grid of 200 bandwidths, \(\kappa\in\{0.01,0.02,\ldots,2.00\}\), each tested against both surrogates.
+We define the \emph{order} of a dataset at a given \(\kappa\), written \(\operatorname{order}(\kappa)\), as the number of consecutive modes counting from the first, with the first candidate pair that fails to qualify as a mode terminating the count.
+For each dataset and target order \(M\), \(\kappa_M\) is fixed as the smallest bandwidth in the first stable interval satisfying
+\begin{equation}
+\operatorname{order}(\kappa_M)\geq M,
+\end{equation}
+where a stable interval is a set of at least two consecutive grid points sharing the same order, guarding against isolated, noise-driven detections at a single bandwidth.
+This selects the smallest bandwidth that stably supports the target order and therefore retains the most local affinity weighting, consistent with the local-kernel construction of Laplacian eigenmaps.
+The \(M\)th-order modal representation is then defined at this dataset-specific bandwidth as
+\begin{equation}
+Z^{(M)}_{\mathrm{modal}}(t)
+=
+\begin{bmatrix}
+z_1(t;\kappa_M) & \cdots & z_M(t;\kappa_M)
+\end{bmatrix},
+\qquad
+M\leq\operatorname{order}(\kappa_M)\leq P,
+\end{equation}
+containing exactly the first \(M\) modes, ordered by smoothness.
+
+\(P\) is bounded above by the available eigenvectors, since at most \(T-1\) nontrivial eigenvectors exist and the resolution ratio requires one further eigenvalue, \(\lambda_{2P+1}\), giving \(P\le\lfloor(T-2)/2\rfloor\).
+Within this limit, \(P\) is a free choice rather than a quantity derived from the data, and we computed \(P=10\) candidate pairs, 21 nontrivial eigenvalues, for every dataset and bandwidth.
+The highest order observed anywhere in the cohort was the eighth (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}), so this limit was never binding.
+
+The order at every grid point gives each dataset's order profile across \(\kappa\), and its maximum order is the highest order reached anywhere on the grid.
+Maximum order was compared between rest and movie-watching following Section~\ref{subsec:Methods|Statistical Comparisons}.
+For each target order, the fraction of datasets reaching it anywhere on the grid whose \(\kappa_M\) came from a stable interval was also recorded.
+For display, each dataset's first 20 nontrivial eigenvalues at every \(\kappa\) were averaged within each participant's runs per condition and then across participants, and compared with the mean spectrum of the 100 shared uniform surrogates and with a reduced circular-shift reference.
+That reference, used only for display, averaged 20 circular-shift surrogates of each participant's first run per condition on a coarser grid of about 41 bandwidths, interpolated onto the full grid, the formal test above using the full per-dataset surrogates.
+
+\subsubsection{First-Order Analysis}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}
+
+The first-order modal representation (\(M=1\), Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation}) gives one complex-valued trajectory \(z_1(t)\) per dataset, at the dataset-specific bandwidth \(\kappa_1\).
+The trajectory summary statistics \(\bar r_1\), \(\sigma_{r_1}\), \(\bar f_1\), \(\sigma_{f_1}\), and \(d_1\), defined in Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}, were derived from this trajectory, and the trajectories of one randomly selected participant are shown as examples.
+Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied across these 5 statistics.
+The variance of each was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
+
+Coupling between \(z_1(t)\) and the global and each of the 8 networks' order parameters (Section~\ref{subsec:Methods|Kuramoto Order Parameter}) was assessed using the sliding-window radius correlation and phase-locking value (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}), with the variance of both measures, globally and per network, decomposed following Section~\ref{subsec:Methods|Variance Decomposition}.
+Each network's coupling with \(z_1(t)\) was compared between rest and movie-watching following Section~\ref{subsec:Methods|Statistical Comparisons}, Benjamini--Hochberg corrected across the 8 networks within each measure.
+The global comparison was tested on its own and left uncorrected.
+
+To test whether the 8 networks organise consistently with respect to the first-order representation alone, each network's mean coupling with \(z_1(t)\) across all datasets of a condition was clustered using \(k\)-means with 50 initialisations and a fixed seed of 0, separately for each coupling measure and condition, with \(k\) selected by silhouette score \citep{rousseeuw1987silhouettes} swept from \(k=2\) to \(7\), as silhouette is undefined for a single cluster.
+Because silhouette cannot compare against a single cluster, whether \(k=2\) improved on no split at all was tested separately for the cohort-mean clustering with a gap statistic \citep{tibshirani2001estimating}, comparing within-cluster log-inertia at each \(k\) against 500 reference datasets drawn uniformly over the same range, \(k=2\) accepted over \(k=1\) when its reduction in log-inertia exceeded one reference standard error.
+Clustering was performed at two levels, on the cohort-mean values and, separately, on each dataset's own 8 networks with 10 initialisations per dataset, with the silhouette-best \(k\) selected independently at each level and each network's own silhouette value reported as its fit to its cluster.
+The resulting pooled clusters were labelled C1, the cluster containing the dorsal attention, salience/ventral attention, somatomotor, and visual networks, and C2, the cluster containing the control, default mode, and limbic networks, and their core networks served as reference groups for the per-dataset clustering, with subcortex, whose cluster membership varied, excluded from both.
+For each network, we computed the fraction of datasets in which it shared a cluster with each reference group, excluding it from its own reference group's fraction, the absolute difference between the two fractions giving its group-preference strength.
+As a robustness check, the per-dataset clustering also gave, for every pair of networks, the fraction of datasets in which that pair shared a cluster.
+
+\subsubsection{Second-Order Analysis}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}
+
+The second-order modal representation (\(M=2\), Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation}) gives two complex-valued trajectories \(z_1(t)\) and \(z_2(t)\) for each dataset resolved to at least the second order, at the dataset-specific bandwidth \(\kappa_2\).
+Each mode's trajectory summary statistics \(\bar r_m\), \(\sigma_{r_m}\), \(\bar f_m\), \(\sigma_{f_m}\), and \(d_m\) (\(m=1,2\)) were derived, compared between conditions, and their variance decomposed (Section~\ref{subsec:Methods|Variance Decomposition}) as for the first-order representation, Benjamini--Hochberg corrected separately within each mode's 5 statistics.
+Each mode's coupling with the global and each network's order parameter, its variance decomposition, and rest-versus-movie comparison followed the same procedure as the first-order representation, applied separately within each mode.
+
+Mutual coupling between \(z_1(t)\) and \(z_2(t)\), radius correlation and phase-locking, was assessed with the same sliding-window procedure and compared between conditions following Section~\ref{subsec:Methods|Statistical Comparisons}.
+Each dataset's mode-2-to-mode-1 mean-frequency ratio was plotted against both coupling measures across all qualifying datasets, and the two coupling regimes were separated at the ratio where the mean radius correlation, binned in steps of 0.1, crossed zero.
+This ratio was also compared between rest and movie-watching, alongside the two coupling measures, Benjamini--Hochberg corrected across these 3 metrics as one family, each reported with the mean and s.d. of its paired difference and \(d_{RM}\) with its 95\% confidence interval.
+Within each condition, the ratio was further summarised by its median across participants.
+To test whether the 8 networks organise consistently with respect to both modes, the same clustering procedure (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}) was applied, each network's point now its mean coupling with modes 1 and 2 jointly, each axis standardised across the 8 networks, replacing the single first-order value.
+
+\subsection{Software}\label{subsec:Methods|Software}
+
+All data acquisition, preprocessing, analysis, and visualisation were performed in Python 3.12, using NumPy 2.5 \citep{harris2020array}, SciPy 1.18 \citep{virtanen2020scipy}, pandas 3.0 \citep{mckinney2010data}, scikit-learn 1.8 \citep{pedregosa2011scikitlearn}, statsmodels 0.15 \citep{seabold2010statsmodels}, and Matplotlib 3.11 \citep{hunter2007matplotlib}, with nibabel 5.4, h5py 3.16, and boto3 1.43 for data access and storage.

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper."
+title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
+type: software
+authors:
+  - family-names: Akhmadejev
+    given-names: Marat
+    affiliation: "Department of Physics and Technology, University of Bergen"
+  - family-names: Grüner
+    given-names: Renate
+    affiliation: "Department of Physics and Technology, University of Bergen"
+url: "https://ratlabs-institute.github.io/downloads/papers/vmle-whole-brain-phase-organisation.pdf"

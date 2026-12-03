@@ -1,0 +1,8 @@
+# Let LaTeX and BibTeX find this style's files here (including ratpress.cls) and the shared content, figures, and refs.bib in paper/.
+use Cwd;
+my $style = getcwd();
+# On Windows, latexmk reports the folder as /c/...; TeX needs C:/...
+$style =~ s{^/([a-zA-Z])/}{$1:/} if $^O =~ /cygwin|msys|MSWin32/;
+(my $paper = $style) =~ s{/styles/[^/]+$}{};
+ensure_path('TEXINPUTS', $style, $paper);
+ensure_path('BIBINPUTS', $paper);

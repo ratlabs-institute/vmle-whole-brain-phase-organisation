@@ -1,0 +1,160 @@
+% !TEX root = ../../styles/springer/main_physical_springer.tex
+\section{Kuramoto Order Parameter Analysis}\label{app:Kuramoto Order Parameter}
+
+The global order parameter and those of the 8 networks (Section~\ref{subsec:Methods|Kuramoto Order Parameter}) were derived from each of the 1,416 datasets, giving nine complex-valued trajectories per dataset, each summarised by its mean radius, radius temporal s.d., mean frequency, frequency temporal s.d., and direction fraction (Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}).
+All rotated predominantly unidirectionally, with direction fraction at least 0.93 in every dataset, and visual inspection of all trajectories showed this rotation to be around the origin and clearly oscillatory, giving each order parameter a well-defined radius, phase, and mean frequency (Figure~\ref{fig:order-parameter-example}, Table~\ref{tab:order-parameter-network-d}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/order_parameter_summary.pdf}
+\caption{
+    \textbf{Order-parameter summary statistics at rest and during movie-watching.}
+    Mean radius (a, b), radius temporal s.d. (c, d), mean frequency (e, f), and frequency temporal s.d. (g, h), at rest (a, c, e, g) and during movie-watching (b, d, f, h), for the global order parameter and each of the 8 networks, across 177 participants after averaging each participant's four runs per condition.
+    Networks are numbered as in the key below the panels.
+    Boxes show the median and interquartile range, whiskers the 5th and 95th percentiles, and diamonds the mean \(\pm\) s.d.
+    Exact numbers are given in Table~\ref{tab:order-parameter-by-condition}.
+} \label{fig:order-parameter-summary}
+\end{figure}
+
+Globally, mean radius was reliably higher at rest than during movie-watching (0.383 versus 0.352), with no reliable condition difference in radius temporal s.d., mean frequency, or frequency temporal s.d. (Figure~\ref{fig:order-parameter-summary}, Table~\ref{tab:order-parameter-by-condition}).
+At the network level, mean radius was reliably higher at rest in 6 of the 8 networks, with no reliable difference in control or subcortex, and mean frequency was reliably higher during movie-watching in 6 of the 8, reversed in visual and with no reliable difference in limbic.
+Radius temporal s.d.\ differed reliably only in visual and subcortex, both higher during movie-watching, and frequency temporal s.d.\ only in visual, higher at rest.
+For every statistic, globally and across networks, the across-participant s.d.\ of the paired differences exceeded the mean condition difference itself, so condition effects, where reliable, were small relative to individual variation.
+Condition accounted for a minority of variance in every statistic, globally and in every network, its largest share most often in mean radius and, for visual, in radius temporal s.d., with the remainder split between participant and run (Figure~\ref{fig:order-parameter-variance}).
+
+\FloatBarrier
+
+\subsection{Supplementary Kuramoto Order Parameter Analysis}\label{app:Kuramoto Order Parameter|Supplementary}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/order_parameter_example.pdf}
+\caption{
+    \textbf{Example global order-parameter trajectories.}
+    Trajectories of one randomly selected participant (159239) across all four resting-state runs (R1--R4, a--d) and all four movie-watching runs (M1--M4, e--h), shown on the unit disk and coloured by time.
+    Radius \(r(t)\) (i--l) and phase \(\Psi(t)\) (m--p) are shown over time, with the rest and movie runs of the same index overlaid.
+    Annotations below each disk give the temporal mean \(\pm\) s.d. of radius and frequency, together with the direction fraction \(d\).
+}
+\label{fig:order-parameter-example}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[tp]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrr}
+\toprule
+ID & Network & R & M & Minimum \\
+\midrule
+0 & Global & \(0.980\pm0.004\) & \(0.980\pm0.004\) & \(0.942\) \\
+\midrule
+6 & Somatomotor & \(0.979\pm0.004\) & \(0.979\pm0.004\) & \(0.941\) \\
+5 & Salience/Ventral Attention & \(0.980\pm0.004\) & \(0.980\pm0.004\) & \(0.952\) \\
+3 & Dorsal Attention & \(0.979\pm0.004\) & \(0.979\pm0.004\) & \(0.944\) \\
+8 & Visual & \(0.980\pm0.004\) & \(0.981\pm0.004\) & \(0.951\) \\
+2 & Default Mode & \(0.980\pm0.004\) & \(0.980\pm0.004\) & \(0.950\) \\
+4 & Limbic & \(0.972\pm0.005\) & \(0.973\pm0.005\) & \(0.934\) \\
+1 & Control & \(0.979\pm0.004\) & \(0.980\pm0.004\) & \(0.946\) \\
+7 & Subcortex & \(0.978\pm0.005\) & \(0.978\pm0.005\) & \(0.942\) \\
+\bottomrule
+\end{tabular*}
+\caption{
+    \textbf{Order-parameter direction fraction.}
+    Direction fraction for the global order parameter and each of the 8 networks, at rest (R) and during movie-watching (M), across 177 participants.
+    R and M give the mean \(\pm\) s.d. across participants after averaging each participant's four runs within condition.
+    Minimum is the lowest direction fraction observed in any individual dataset, across both conditions.
+}
+\label{tab:order-parameter-network-d}
+\end{table}
+\FloatBarrier
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{content/figures/order_parameter_variance.pdf}
+\caption{
+    \textbf{Variance decomposition of the order-parameter summary statistics.}
+    Mean radius (a), radius temporal s.d.\ (b), mean frequency (c), and frequency temporal s.d.\ (d), globally and for each of the 8 networks, decomposed into participant, condition, and run fractions.
+    Each segment gives its fraction of variance followed by that fraction's share of the statistic's total standard deviation, in the statistic's own units, and the value above each bar gives the total standard deviation.
+    The decomposition is described in Section~\ref{subsec:Methods|Kuramoto Order Parameter}.
+}
+\label{fig:order-parameter-variance}
+\end{figure}
+\FloatBarrier
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+ID & Network & R & M & R \(-\) M & R \(>\) M & \(q\) & \(d_{RM}\) [95\% CI] \\
+\midrule
+\multicolumn{8}{l}{\textit{Mean radius}} \\
+\midrule
+0 & Global & \(0.383\pm0.068\) & \(0.352\pm0.061\) & \(+0.031\pm0.063\) & 68\% & \(2.1\times10^{-8}\) & \(+0.49\) [\(+0.34\), \(+0.64\)] \\
+\midrule
+6 & Somatomotor & \(0.612\pm0.083\) & \(0.542\pm0.072\) & \(+0.070\pm0.081\) & 79\% & \(7.0\times10^{-19}\) & \(+0.87\) [\(+0.72\), \(+1.02\)] \\
+5 & Salience/Ventral Attention & \(0.607\pm0.050\) & \(0.561\pm0.048\) & \(+0.046\pm0.048\) & 85\% & \(2.3\times10^{-21}\) & \(+0.97\) [\(+0.82\), \(+1.12\)] \\
+3 & Dorsal Attention & \(0.596\pm0.048\) & \(0.566\pm0.041\) & \(+0.030\pm0.045\) & 73\% & \(3.3\times10^{-13}\) & \(+0.66\) [\(+0.51\), \(+0.81\)] \\
+8 & Visual & \(0.610\pm0.058\) & \(0.586\pm0.041\) & \(+0.024\pm0.057\) & 66\% & \(9.5\times10^{-7}\) & \(+0.42\) [\(+0.27\), \(+0.57\)] \\
+2 & Default Mode & \(0.489\pm0.046\) & \(0.469\pm0.048\) & \(+0.020\pm0.048\) & 63\% & \(6.5\times10^{-7}\) & \(+0.42\) [\(+0.27\), \(+0.57\)] \\
+4 & Limbic & \(0.369\pm0.050\) & \(0.356\pm0.047\) & \(+0.013\pm0.044\) & 62\% & \(5.3\times10^{-4}\) & \(+0.29\) [\(+0.14\), \(+0.44\)] \\
+1 & Control & \(0.513\pm0.046\) & \(0.513\pm0.049\) & \(-0.001\pm0.043\) & 51\% & \(0.86\) & \(-0.02\) [\(-0.17\), \(+0.13\)] \\
+7 & Subcortex & \(0.393\pm0.053\) & \(0.397\pm0.055\) & \(-0.004\pm0.046\) & 45\% & \(0.12\) & \(-0.09\) [\(-0.24\), \(+0.05\)] \\
+\midrule
+\multicolumn{8}{l}{\textit{Radius temporal s.d.}} \\
+\midrule
+0 & Global & \(0.169\pm0.020\) & \(0.167\pm0.022\) & \(+0.002\pm0.019\) & 54\% & \(0.206\) & \(+0.09\) [\(-0.06\), \(+0.24\)] \\
+\midrule
+6 & Somatomotor & \(0.207\pm0.013\) & \(0.207\pm0.013\) & \(-0.000\pm0.016\) & 51\% & \(0.91\) & \(-0.02\) [\(-0.17\), \(+0.13\)] \\
+5 & Salience/Ventral Attention & \(0.203\pm0.009\) & \(0.204\pm0.011\) & \(-0.001\pm0.013\) & 47\% & \(0.67\) & \(-0.08\) [\(-0.22\), \(+0.07\)] \\
+3 & Dorsal Attention & \(0.209\pm0.009\) & \(0.209\pm0.010\) & \(+0.000\pm0.011\) & 48\% & \(0.91\) & \(+0.00\) [\(-0.15\), \(+0.15\)] \\
+8 & Visual & \(0.201\pm0.011\) & \(0.212\pm0.008\) & \(-0.010\pm0.014\) & 21\% & \(6.0\times10^{-16}\) & \(-0.75\) [\(-0.89\), \(-0.60\)] \\
+2 & Default Mode & \(0.194\pm0.011\) & \(0.194\pm0.014\) & \(-0.000\pm0.014\) & 49\% & \(0.86\) & \(-0.03\) [\(-0.18\), \(+0.12\)] \\
+4 & Limbic & \(0.162\pm0.014\) & \(0.161\pm0.015\) & \(+0.002\pm0.014\) & 53\% & \(0.30\) & \(+0.14\) [\(-0.01\), \(+0.29\)] \\
+1 & Control & \(0.202\pm0.011\) & \(0.200\pm0.012\) & \(+0.002\pm0.011\) & 53\% & \(0.22\) & \(+0.17\) [\(+0.02\), \(+0.32\)] \\
+7 & Subcortex & \(0.170\pm0.015\) & \(0.173\pm0.017\) & \(-0.003\pm0.013\) & 38\% & \(0.0072\) & \(-0.23\) [\(-0.38\), \(-0.08\)] \\
+\midrule
+\multicolumn{8}{l}{\textit{Mean frequency (mHz)}} \\
+\midrule
+0 & Global & \(44.78\pm2.35\) & \(45.13\pm2.34\) & \(-0.35\pm2.25\) & 46\% & \(0.206\) & \(-0.16\) [\(-0.31\), \(-0.01\)] \\
+\midrule
+6 & Somatomotor & \(44.36\pm2.08\) & \(44.87\pm2.14\) & \(-0.51\pm2.42\) & 41\% & \(0.015\) & \(-0.21\) [\(-0.36\), \(-0.06\)] \\
+5 & Salience/Ventral Attention & \(45.02\pm1.89\) & \(45.82\pm2.03\) & \(-0.80\pm2.26\) & 37\% & \(3.9\times10^{-5}\) & \(-0.35\) [\(-0.50\), \(-0.20\)] \\
+3 & Dorsal Attention & \(44.58\pm1.73\) & \(45.20\pm1.89\) & \(-0.62\pm2.27\) & 43\% & \(0.004\) & \(-0.27\) [\(-0.42\), \(-0.12\)] \\
+8 & Visual & \(45.02\pm1.98\) & \(44.43\pm1.68\) & \(+0.59\pm2.13\) & 59\% & \(0.0012\) & \(+0.28\) [\(+0.13\), \(+0.42\)] \\
+2 & Default Mode & \(44.64\pm1.83\) & \(45.46\pm1.85\) & \(-0.82\pm2.03\) & 36\% & \(4.8\times10^{-6}\) & \(-0.40\) [\(-0.55\), \(-0.26\)] \\
+4 & Limbic & \(45.32\pm1.84\) & \(45.45\pm1.88\) & \(-0.13\pm2.20\) & 48\% & \(0.52\) & \(-0.06\) [\(-0.21\), \(+0.09\)] \\
+1 & Control & \(44.72\pm1.84\) & \(45.59\pm1.89\) & \(-0.87\pm2.11\) & 34\% & \(4.8\times10^{-6}\) & \(-0.41\) [\(-0.56\), \(-0.27\)] \\
+7 & Subcortex & \(46.81\pm2.28\) & \(47.25\pm2.43\) & \(-0.44\pm2.23\) & 42\% & \(0.021\) & \(-0.20\) [\(-0.35\), \(-0.05\)] \\
+\midrule
+\multicolumn{8}{l}{\textit{Frequency temporal s.d.\ (mHz)}} \\
+\midrule
+0 & Global & \(25.1\pm2.6\) & \(25.3\pm2.4\) & \(-0.2\pm3.1\) & 49\% & \(0.365\) & \(-0.06\) [\(-0.21\), \(+0.08\)] \\
+\midrule
+6 & Somatomotor & \(25.3\pm2.4\) & \(25.6\pm2.5\) & \(-0.3\pm3.1\) & 46\% & \(0.47\) & \(-0.08\) [\(-0.23\), \(+0.07\)] \\
+5 & Salience/Ventral Attention & \(25.5\pm2.2\) & \(26.1\pm2.2\) & \(-0.5\pm3.1\) & 43\% & \(0.088\) & \(-0.17\) [\(-0.32\), \(-0.02\)] \\
+3 & Dorsal Attention & \(25.6\pm2.3\) & \(25.9\pm2.0\) & \(-0.3\pm2.8\) & 40\% & \(0.13\) & \(-0.12\) [\(-0.27\), \(+0.03\)] \\
+8 & Visual & \(25.5\pm2.4\) & \(24.7\pm2.1\) & \(+0.8\pm3.0\) & 59\% & \(0.0095\) & \(+0.28\) [\(+0.13\), \(+0.43\)] \\
+2 & Default Mode & \(25.6\pm2.3\) & \(25.8\pm2.3\) & \(-0.2\pm3.3\) & 44\% & \(0.46\) & \(-0.07\) [\(-0.22\), \(+0.08\)] \\
+4 & Limbic & \(29.9\pm2.8\) & \(30.1\pm3.0\) & \(-0.2\pm3.4\) & 40\% & \(0.28\) & \(-0.07\) [\(-0.21\), \(+0.08\)] \\
+1 & Control & \(26.0\pm2.2\) & \(25.8\pm2.5\) & \(+0.2\pm3.1\) & 55\% & \(0.46\) & \(+0.05\) [\(-0.10\), \(+0.20\)] \\
+7 & Subcortex & \(27.9\pm2.5\) & \(27.7\pm2.5\) & \(+0.2\pm3.3\) & 50\% & \(0.57\) & \(+0.05\) [\(-0.10\), \(+0.20\)] \\
+\bottomrule
+\end{tabular}%
+}
+\renewcommand{\arraystretch}{1}
+\caption{
+    \textbf{Rest-versus-movie comparison of the order-parameter summary statistics.}
+    Statistics for the global order parameter and each of the 8 networks, at rest (R) and during movie-watching (M), across 177 participants.
+    R and M give the mean \(\pm\) s.d. across participants after averaging each participant's four runs per condition, and R \(-\) M gives the mean \(\pm\) s.d. of the paired per-participant differences.
+    R \(>\) M is the percentage of participants for whom the statistic was higher at rest.
+    \(q\) is the Benjamini--Hochberg-adjusted \(p\) value from two-sided Wilcoxon signed-rank tests, with the global row corrected within its own four statistics and the 8 networks corrected separately within each statistic.
+    \(d_{RM}\) and its 95\% confidence interval give the standardised size of the paired rest-versus-movie difference (Section~\ref{subsec:Methods|Statistical Comparisons}).
+}
+\label{tab:order-parameter-by-condition}
+\end{table}
+\FloatBarrier
+\cleardoublepage

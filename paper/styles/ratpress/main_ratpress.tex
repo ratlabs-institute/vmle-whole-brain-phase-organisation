@@ -1,0 +1,53 @@
+% The paper in the RatPress style, shared by both versions.
+% Build main_digital_ratpress.tex or main_physical_ratpress.tex; each sets \ifdigitalbuild and reads this file.
+\ifcsname ifdigitalbuild\endcsname\else
+  \errmessage{Build main_digital_ratpress.tex or main_physical_ratpress.tex rather than this file}
+\fi
+
+\ifdigitalbuild
+  \documentclass{ratpress}
+\else
+  \documentclass[print]{ratpress}
+\fi
+
+% Title, authors, links, keywords, and draft status
+\input{content/metadata}
+
+% Paper-specific additions
+\input{packages}
+
+\title{\papertitle}
+\author{\firstauthor\textsuperscript{1,a} and \secondauthor\textsuperscript{1}}
+\affiliation{\textsuperscript{1}\affiliationdepartment, \affiliationinstitution, \affiliationcountry}
+\correspondence{\textsuperscript{a}\href{mailto:\firstauthoremail}{\firstauthoremail}}
+\keywords{\paperkeywords}
+
+\ifdigitalbuild\else
+  \setcounter{tocdepth}{2}
+\fi
+
+\begin{document}
+
+\maketitle
+\ifdigitalbuild\else
+  \thispagestyle{empty}
+\fi
+\begin{abstract}
+\input{content/main/abstract}
+\end{abstract}
+
+% Table of contents, physical version only
+\ifdigitalbuild\else
+  \cleardoublepage
+  \pagestyle{empty}
+  \nolinenumbers
+  \tableofcontents
+  \linenumbers
+  \cleardoublepage
+  \pagestyle{scrheadings}
+  \setcounter{page}{1}
+\fi
+
+\input{content/body}
+
+\end{document}

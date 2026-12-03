@@ -1,0 +1,2 @@
+filename,filetype,path,atlas_family,type,coverage,mesh_or_volume,coordinate_space,origin,resolution,n_rois,target_modality,source
+Schaefer7Networks-Tian_400parcels-S3_dense-fsLR32k.dlabel.nii,dlabel.nii,data/processing/atlases/schaefer_tian/,SchaeferTian,functional,full-brain,dense-fsLR32k,HCP 91k: fs_LR 32k surface + MNI 2 mm volume,standard,450,450,fMRI,yetianmed/subcortex (pre-built)

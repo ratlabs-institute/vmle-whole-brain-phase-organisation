@@ -1,0 +1,49 @@
+% !TEX root = ../../styles/springer/main_physical_springer.tex
+\section{Introduction}\label{sec:introduction}
+
+Neural activity does not explore every possible pattern of coordination between neural populations with equal likelihood.
+Measurements and analyses have instead revealed highly structured dynamics, concentrated within a comparatively small subset of all conceivable configurations, consistent with a hypothesised low-dimensional manifold underlying brain-state dynamics \citep{gao2015simplicity,gallego2017neural,chaudhuri2019intrinsic,shine2019human}.
+
+This can be formalised by modelling the brain state, at a chosen spatial scale, as a network of interacting neural populations whose activity evolves over time.
+At each sampled time point \(t_i\), the activities of \(N\) neural populations jointly define the brain state \(\mathbf{x}(t_i)\), a point in an \(N\)-dimensional feature space \(\mathcal{F}\coloneqq\mathbb{R}^N\) defined by the chosen modality and scale.
+As this state evolves in time, it traces a trajectory \(\mathbf{x}(t)\) through \(\mathcal{F}\), confined to its state space \(\mathcal{M}\subseteq\mathcal{F}\), hypothesised to satisfy \(\dim\mathcal{M}\ll N\) \citep{gao2015simplicity,chaudhuri2019intrinsic}.
+In this formulation, the geometry of \(\mathcal{M}\) characterises the organisation of accessible brain states, while the trajectory \(\mathbf{x}(t)\) describes its temporal evolution within it, both central to studying brain-state dynamics.
+Our goal is to construct a low-dimensional representation of \(\mathbf{x}(t)\) that is intrinsic to the geometry of \(\mathcal{M}\), continuous in time, takes a consistent form across trajectories, and follows predictable dynamics, enabling instantaneous states to be compared directly across trajectories at any point in time.
+To our knowledge, no representation of brain-state dynamics has yet been shown to combine all four properties.
+
+The motivation for this goal is twofold.
+First, since \(\mathbf{x}(t)\) is hypothesised to be confined to a low-dimensional state space \(\mathcal{M}\), constructing a representation that is intrinsic to the geometry of \(\mathcal{M}\) could make the information held in \(\mathcal{M}\) and \(\mathbf{x}(t)\) more directly accessible, consistent with how dimensionality reduction has broadly revealed interpretable low-dimensional structure in neural activity data \citep{cunningham2014dimensionality}.
+Second, such a representation could help bridge the gap between analysis and modelling of brain-state dynamics, an open problem in computational neuroscience \citep{duncker2021dynamics}.
+
+We chose Laplacian eigenmaps as the dimensionality-reduction framework to reach this goal, as it constructs a temporally continuous embedding from an approximation of \(\mathcal{M}\)'s geometry built from sampled datapoints \citep{belkin2001laplacian, belkin2003laplacian, belkin2006convergence, belkin2008towards}.
+Laplacian eigenmaps has also been applied widely to neural activity data, including both functional magnetic resonance imaging (fMRI) and electrophysiological recordings, revealing interpretable structure related to brain states and behaviour \citep{gonzalezcastillo2023manifold,sun2019effective,erem2016extensions,ruequeralt2021decoding}.
+However, these applications have not produced a representation that is both consistent and predictable, limiting the analytical power of the resulting embeddings.
+To address this, we introduce von Mises Laplacian eigenmaps (vMLE; Section~\ref{subsec:Methods|von Mises Laplacian Eigenmaps}), a toroidal formulation of the framework that targets the phase of the given signal.
+
+Targeting phase is motivated by the hypothesised role of timing in neural activity.
+At the level of an individual neuron, action potentials can be treated as stereotyped events, making their timing a central degree of freedom in neural activity \citep{dayan2001theoretical}.
+We hypothesise that timing plays an analogous role in the coordination among neural populations that jointly define the brain state \(\mathbf{x}(t)\).
+Brain-state dynamics also exhibit metastability and recurrence \citep{friston1997transients,tognoli2014metastable,deco2016metastability,hancock2024metastability}, raising the possibility that oscillatory structure contributes to this coordination.
+Phase captures both, its differences quantifying relative timing and phase itself providing a principled coordinate for characterising any oscillatory structure that may be present.
+
+Moving to phase also transforms the brain state formulation into its toroidal form.
+The phases of the \(N\) neural populations' activity jointly define the brain's phase state \(\boldsymbol{\phi}(t_i)\) in a toroidal feature space \(\mathcal{F}_\phi\coloneqq\mathbb{T}^N\), with one circular coordinate per population (\(\mathbb{T}=\mathbb{R}/2\pi\mathbb{Z}\)).
+As the phases evolve, they trace a trajectory \(\boldsymbol{\phi}(t)\) through \(\mathcal{F}_\phi\), confined by definition to its phase state space \(\mathcal{M}_\phi\subseteq\mathcal{F}_\phi\), which we hypothesise to be a low-dimensional manifold.
+
+The conventional Gaussian kernel of Laplacian eigenmaps relies on Euclidean distance, which misrepresents wrapped angular data such as phase.
+To our knowledge, the only prior application of Laplacian eigenmaps to neural phase data, by Ru\'e-Queralt et al.~\citep{ruequeralt2021decoding}, avoided this by embedding phase-coherence matrices rather than the phases.
+vMLE instead embeds the phases directly by replacing the Gaussian kernel with a von Mises kernel, hence the name, making it the circular analogue of Laplacian eigenmaps.
+
+In this work, we show that vMLE constructs a data-supported, low-dimensional \emph{modal} representation of \(\boldsymbol{\phi}(t)\) that is intrinsic to the approximated geometry of \(\mathcal{M}_\phi\), continuous in time, takes a consistent form across trajectories, and follows predictable dynamics.
+Beyond these properties, we demonstrate its analytical potential, showing that it gives access to functionally meaningful, condition-dependent information held in \(\mathcal{M}_\phi\) and \(\boldsymbol{\phi}(t)\).
+
+To demonstrate this, we examine resting state and movie-watching in the Human Connectome Project Young Adult cohort \citep{vanessen2013wuminn}, using repeated 7T recordings of fMRI, a well-established indirect measure of neural activity with whole-brain coverage and repeated temporal sampling \citep{logothetis2001neurophysiological}.
+Resting state provides an unconstrained setting without a structured external stimulus, whereas movie-watching provides continuous, shared sensory input without conventional task and motor demands.
+Movie-watching elicits temporally aligned cortical responses across viewers \citep{hasson2004intersubject}, giving an a priori reason to expect its dynamics to differ from rest \citep{finn2021movie}.
+Functional brain organisation, however, also varies widely, both between participants \citep{finn2015functional} and within participants across sessions \citep{noble2019decade}, so to identify condition-dependent signals, we compare conditions after averaging each participant's repeated recordings, across a large cohort.
+
+We analyse the four resting-state (R1--R4) and four movie-watching (M1--M4) runs of 177 participants \citep{hcp7tprotocol}, 1,416 datasets in total (Section~\ref{subsec:Methods|Data Collection}).
+We parcellate each dataset with the Schaefer 400 cortical and Tian S3 subcortical atlases \citep{schaefer2018local,tian2020topographic}, with cortical regions assigned to the 7 Yeo networks \citep{yeo2011organization} and subcortical regions treated as one combined network (Section~\ref{subsec:Methods|Atlas Construction}).
+Regional signals are demeaned, band-pass filtered to the slow-4 range (\(0.027\)--\(0.073\,\mathrm{Hz}\)) \citep{zuo2010oscillating}, and z-scored, before instantaneous phases are extracted using the Hilbert transform (Section~\ref{subsec:Methods|Preprocessing}).
+A validation of the extracted phases found them sufficiently well defined for phase analysis in every dataset (Section~\ref{subsubsec:Methods|Preprocessing|Preprocessing Validation}; Appendix~\ref{app:Preprocessing Validation}).
+We then formalise vMLE's modal representation and probe its first two modes, using the global and network Kuramoto order parameters \citep{kuramoto1984chemical} for insight into what the modes capture about the underlying brain-state dynamics (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps}), with supporting analyses of brain-state recurrence and of the order parameters themselves in Appendices~\ref{app:Connectivity and Similarity Analysis} and~\ref{app:Kuramoto Order Parameter} respectively.

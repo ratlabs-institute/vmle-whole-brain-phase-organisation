@@ -1,0 +1,76 @@
+% ratpress settings for this paper (a copy of the framework's file; it takes precedence here).
+%
+% Every visual choice of the style is a variable here, and changing one carries through the whole document.
+% The class reads the copy of this file next to the main document if there is one, and this copy otherwise.
+% Any variable left out keeps the default shown here.
+
+% ============================================================================
+% Language, for hyphenation and words such as "Contents"
+% ============================================================================
+\rpset{language}{british}
+
+% ============================================================================
+% Typefaces
+% ============================================================================
+\rpset{font}{gelasio}           % text and matching maths: gelasio (Georgia-style), charter, pagella, libertine, or cm
+\rpset{labelfont}{inter}        % labels, captions, the header, and the author line: inter or heros
+
+% ============================================================================
+% Sizes
+% ============================================================================
+\rpset{bodysize}{10.5pt}
+\rpset{linespacing}{1.15}       % multiple of the font's natural line spacing
+\rpset{titlesize}{24pt}
+\rpset{captionsize}{9pt}
+\rpset{tablesize}{9pt}
+\rpset{footnotesize}{8.5pt}
+\rpset{headersize}{7.5pt}
+
+% ============================================================================
+% Page and paragraphs
+% ============================================================================
+\rpset{paper}{a4}
+\rpset{textwidth}{150mm}
+\rpset{textheight}{232mm}
+\rpset{bindingoffset}{6mm}      % extra inner margin in the print version
+\rpset{parskip}{0.6\baselineskip} % space between paragraphs, which are not indented
+\rpset{sectionstart}{newpage}     % newpage: each section starts a new page (a right-hand page in print)
+                                % flow: sections follow on directly
+
+% ============================================================================
+% Colour, as HTML hex codes; the palette of akhmadejev.github.io
+% ============================================================================
+\rpset{textcolor}{202020}       % text, headings, and links
+\rpset{mutedcolor}{6B6A66}      % quiet details: header, page and line numbers, affiliation, small labels
+\rpset{rulecolor}{D3D0C9}       % thin rules: under the title and the header
+
+% ============================================================================
+% Floats
+% ============================================================================
+\rpset{floats}{anchored}        % anchored: a figure or table only ever appears between two paragraphs,
+                                %           at the first paragraph break where it fits, so none
+                                %           interrupts a paragraph
+                                % natural: LaTeX places floats freely, which may interrupt a paragraph
+\rpset{floatgap}{0.25}          % anchored only: the most of a page left empty when a waiting float
+                                % moves on to the next page
+\rpset{floatscope}{section}       % anchored only: a figure or table never moves past the next heading
+                                % at this level or above: section, subsection, or subsubsection
+
+% ============================================================================
+% Numbering
+% ============================================================================
+\rpset{theoremnumbering}{section} % section (2.1, 2.2, ...) or document (1, 2, ...); each kind counts on its own
+\rpset{equationnumbering}{document}
+
+% ============================================================================
+% Running header and line numbers
+% ============================================================================
+\rpset{headerleft}{RatPress\enspace\textperiodcentered\enspace\ifdigitalbuild Digital\else Physical\fi}
+\rpset{headercenter}{\draftversion}
+\rpset{headerright}{\draftdate}
+\rpset{linenumbers}{true}       % true or false
+
+% ============================================================================
+% References
+% ============================================================================
+\rpset{bibstyle}{unsrtnat}      % numbered, in order of first citation

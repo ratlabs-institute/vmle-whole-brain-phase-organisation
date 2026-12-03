@@ -1,0 +1,7 @@
+# Store text files with LF line endings, whatever the platform.
+* text=auto
+
+# Binary files.
+*.pdf binary
+*.nii binary
+*.ttf binary

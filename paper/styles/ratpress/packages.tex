@@ -1,0 +1,27 @@
+% Paper-specific additions for main_ratpress.tex.
+
+% Commands from the Springer template that the shared content uses.
+\providecommand{\backmatter}{}
+\newcommand{\bmhead}[1]{\minisec{#1}}
+\newcommand{\layoutbreak}{}  % a page break only the Springer layout needs
+% Sections start a new right-hand page in print and simply flow in the digital version
+% (the class itself starts each top-level section on a new page).
+\newcommand{\sectionbreak}{\ifdigitalbuild\else\cleardoublepage\fi}
+% The class already lists the references in the table of contents.
+\newcommand{\beforereferences}{}
+
+% The content's \FloatBarrier commands are tuned for the Springer layout; the class places floats itself.
+\renewcommand{\FloatBarrier}{}
+
+% Figures are drawn at this page's text width (150 mm). Only a figure taller than the page
+% allows is scaled down; every figure in the content sets its width, so this only ever shrinks one.
+\setkeys{Gin}{height=0.85\textheight,keepaspectratio}
+
+% Figures that get a page of their own.
+\rpfullpage{content/figures/vmle_first_order_networks.pdf}
+\rpfullpage{content/figures/vmle_second_order_networks.pdf}
+
+% A slightly tighter gap between a float and its caption, so the longest appendix table fits the page.
+\setlength{\abovecaptionskip}{6pt}
+
+% The header text (\draftversion and \draftdate) comes from content/metadata.tex.
