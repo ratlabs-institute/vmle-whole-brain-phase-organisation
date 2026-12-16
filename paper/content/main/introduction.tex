@@ -1,11 +1,11 @@
-% !TEX root = ../../styles/springer/main_physical_springer.tex
+% !TEX root = ../../styles/ratpress/main_digital_ratpress.tex
 \section{Introduction}\label{sec:introduction}
 
 Neural activity does not explore every possible pattern of coordination between neural populations with equal likelihood.
 Measurements and analyses have instead revealed highly structured dynamics, concentrated within a comparatively small subset of all conceivable configurations, consistent with a hypothesised low-dimensional manifold underlying brain-state dynamics \citep{gao2015simplicity,gallego2017neural,chaudhuri2019intrinsic,shine2019human}.
 
 This can be formalised by modelling the brain state, at a chosen spatial scale, as a network of interacting neural populations whose activity evolves over time.
-At each sampled time point \(t_i\), the activities of \(N\) neural populations jointly define the brain state \(\mathbf{x}(t_i)\), a point in an \(N\)-dimensional feature space \(\mathcal{F}\coloneqq\mathbb{R}^N\) defined by the chosen modality and scale.
+At each sampled timepoint \(t_i\), the activities of \(N\) neural populations jointly define the brain state \(\mathbf{x}(t_i)\), a point in an \(N\)-dimensional feature space \(\mathcal{F}\coloneqq\mathbb{R}^N\) defined by the chosen modality and scale.
 As this state evolves in time, it traces a trajectory \(\mathbf{x}(t)\) through \(\mathcal{F}\), confined to its state space \(\mathcal{M}\subseteq\mathcal{F}\), hypothesised to satisfy \(\dim\mathcal{M}\ll N\) \citep{gao2015simplicity,chaudhuri2019intrinsic}.
 In this formulation, the geometry of \(\mathcal{M}\) characterises the organisation of accessible brain states, while the trajectory \(\mathbf{x}(t)\) describes its temporal evolution within it, both central to the study of brain-state dynamics.
 Our goal is to construct a low-dimensional representation of \(\mathbf{x}(t)\) that is intrinsic to the geometry of \(\mathcal{M}\), continuous in time, takes a consistent form across trajectories, and follows predictable dynamics, enabling instantaneous states to be compared directly across trajectories at any point in time.
@@ -15,7 +15,7 @@ The motivation for this goal is twofold.
 First, since \(\mathbf{x}(t)\) is hypothesised to be confined to a low-dimensional state space \(\mathcal{M}\), constructing a representation that is intrinsic to the geometry of \(\mathcal{M}\) could make the information held in \(\mathcal{M}\) and \(\mathbf{x}(t)\) more directly accessible, consistent with how dimensionality reduction has broadly revealed interpretable low-dimensional structure in neural activity data \citep{cunningham2014dimensionality}.
 Second, such a representation could help bridge the gap between analysis and modelling of brain-state dynamics, an open problem in computational neuroscience \citep{duncker2021dynamics}.
 
-We chose Laplacian eigenmaps as the dimensionality-reduction framework to reach this goal, as it constructs a temporally continuous embedding from an approximation of \(\mathcal{M}\)'s geometry built from sampled datapoints \citep{belkin2001laplacian, belkin2003laplacian, belkin2006convergence, belkin2008towards}.
+We chose Laplacian eigenmaps as the dimensionality-reduction framework to reach this goal, as it constructs a temporally continuous embedding from an approximation of \(\mathcal{M}\)'s geometry built from sampled data points \citep{belkin2001laplacian, belkin2003laplacian, belkin2006convergence, belkin2008towards}.
 Laplacian eigenmaps has also been applied widely to neural activity data, including both functional magnetic resonance imaging (fMRI) and electrophysiological recordings, revealing interpretable structure related to brain states and behaviour \citep{gonzalezcastillo2023manifold,sun2019effective,erem2016extensions,ruequeralt2021decoding}.
 However, these applications have not produced a representation that is both consistent and predictable, limiting the analytical power of the resulting embeddings.
 To address this, we introduce von Mises Laplacian eigenmaps (vMLE; Section~\ref{subsec:Methods|von Mises Laplacian Eigenmaps}), a toroidal formulation of the framework that targets the phase of the given signal.
@@ -48,3 +48,24 @@ Regional signals are demeaned, band-pass filtered to the slow-4 range (\(0.027\)
 A validation of the extracted phases found them sufficiently well defined for phase analysis in every dataset (Section~\ref{subsubsec:Methods|Preprocessing|Preprocessing Validation}; Appendix~\ref{app:Preprocessing Validation}).
 We then formalise vMLE's modal representation and probe its first two modes, using the global and network Kuramoto order parameters \citep{kuramoto1984chemical} for insight into what the modes capture about the underlying brain-state dynamics (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps}).
 Supporting analyses of brain-state recurrence and of the order parameters themselves are given in Appendices~\ref{app:Connectivity and Similarity Analysis} and~\ref{app:Kuramoto Order Parameter} respectively.
+Figure~\ref{fig:vmle-framework} gives an overview of the approach and its main result.
+
+\begin{figure}[t]
+\centering
+\providecommand{\tallfigurelimit}{0.85\textheight}% a style may set a lower limit for its taller figures
+\includegraphics[width=\textwidth,height=\tallfigurelimit,keepaspectratio]{content/figures/vmle_framework.pdf}
+\caption{
+    \textbf{vMLE turns the brain's regional phases into a few rotating modes, which different networks follow.}
+    (\textbf{a}) At each moment, the phases \(\phi\) of all 450 regions together form one brain state, shown on the cortex at four moments 10~TR apart in one resting-state run of a representative participant.
+    (\textbf{b}) Each brain state is a point in state space, here the first three principal components of \((\cos\phi,\sin\phi)\), and over time the states trace a trajectory, the last 30~TR fading as in the colour bar, with the current state in vermilion as in \textbf{c} and \textbf{d}.
+    (\textbf{c}) vMLE links every pair of moments by the von Mises affinity \(A_{tt'}\), largest for the most similar phase configurations, \(S_{tt'}\) close to 1, the bandwidth \(\kappa\), here 0.4, setting how fast it falls with dissimilarity.
+    Below, the current moment is linked to others at their dissimilarity \(1-S_{tt'}\), drawn by affinity, at a small and a large \(\kappa\).
+    (\textbf{d}) The graph Laplacian's eigenvectors give every moment new coordinates, ordered by smoothness, and as the brain keeps returning to similar states, the smallest nontrivial eigenvalues come in near-equal pairs, each pair, like the sine and cosine of one oscillation, giving one complex-valued mode that rotates around the origin.
+    Mode 1 and mode 2 are drawn as discs with the trail of \textbf{b}, together forming \(Z(t)\), with each mode's phase \(\theta(t)\), where it is in its cycle, and radius \(r(t)\), how strongly it is expressed, below.
+    (\textbf{e}) The modes were compared with each network's Kuramoto order parameter, its regions' mean phase and synchrony.
+    Maps give each cortical network's cohort-mean coupling with the two second-order modes across 177 participants, at rest, during movie-watching, and their difference, the bottom row giving mode 1 minus mode 2, where 0 is chance level and 1 perfect coupling.
+    (\textbf{f}) Each network's coupling with mode 1 against that with mode 2, at rest (filled) and during movie-watching (open), coloured by its \(k\)-means cluster, with dotted lines at chance level.
+    Sensory and attention networks follow mode 1 most closely, while mode 2 is clearly followed only by the default mode network at rest, a coupling that weakens markedly during movie-watching.
+}
+\label{fig:vmle-framework}
+\end{figure}

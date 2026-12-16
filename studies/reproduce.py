@@ -52,6 +52,8 @@ STEPS = [
     ("analyse", "studies/order_parameter/analyse_conditions.py", []),
     ("analyse", "studies/order_parameter/check_phase_encoding.py", []),
     ("analyse", "studies/vmle/analyse_mode_order.py", []),
+    # The chance levels come first: every coupling analysis is taken relative to them.
+    ("analyse", "studies/vmle/analyse_chance_levels.py", []),
     ("analyse", "studies/vmle/analyse_conditions.py", []),
     ("analyse", "studies/vmle/analyse_first_order_coupling.py", []),
     ("analyse", "studies/vmle/analyse_first_order_clusters.py", []),
@@ -60,8 +62,8 @@ STEPS = [
     ("analyse", "studies/vmle/analyse_second_order_clusters.py", []),
     ("analyse", "studies/vmle/check_second_order_cluster_count.py", []),
     ("analyse", "studies/vmle/analyse_second_order_regimes.py", []),
-    ("analyse", "studies/vmle/analyse_chance_levels.py", []),
     # Figures: drawn from the saved results and copied into paper/content/figures.
+    ("figure", "studies/vmle/figure_framework.py", []),
     ("figure", "studies/preprocessing_validation/figure_summary.py", []),
     ("figure", "studies/preprocessing_validation/figure_spectrum.py", []),
     ("figure", "studies/preprocessing_validation/figure_variance.py", []),

@@ -4,10 +4,8 @@ The coupling between the two modes depends on the mode-2-to-mode-1 mean-frequenc
 (figure_second_order_mode_coupling.py). This script computes the regime summary reported
 in the Results:
 
-1. Bin the per-dataset ratio (width BIN_WIDTH) and take the mean radius
-   correlation per bin (bins with at least MIN_BIN_COUNT datasets); the ratio
-   at which this binned mean crosses zero, by linear interpolation between
-   bin centres, separates the two regimes.
+1. The ratio at which the mean radius correlation, binned in steps of 0.1, crosses
+   zero (figure_second_order_mode_coupling.regime_crossing) separates the two regimes.
 2. Mean radius correlation and phase-locking below the crossing and near a
    ratio of 2 (within NEAR_TWO of 2).
 3. Number of datasets beyond the crossing, per condition.
@@ -15,10 +13,15 @@ in the Results:
    both coupling measures (qualifying runs averaged per participant and
    condition, paired test as elsewhere), repeated for a range of fixed
    cutoffs as a robustness check.
+5. Within datasets below the crossing only, the rest-versus-movie comparison of each network's
+   and the global order parameter's combined coupling with each mode, as in
+   analyse_conditions.py (Benjamini-Hochberg corrected across the 9 targets per mode), to
+   check that the second-order condition effects are not driven by the harmonic datasets,
+   which are mostly at rest.
 
 Reads the per-dataset table through figure_second_order_mode_coupling.load_dataset(), prints
-the results, and writes binned_radius_correlation.csv, regimes.csv,
-beyond_crossing_counts.csv and near_one_condition_comparison.csv to
+the results, and writes regimes.csv, beyond_crossing_counts.csv and
+near_one_condition_comparison.csv and alternating_network_comparison.csv to
 results/second_order_regimes/.
 
 Usage
@@ -30,31 +33,17 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
+from statsmodels.stats.multitest import multipletests
 
-import figure_second_order_mode_coupling as summary  # data loading and paired test
+import combined_coupling as cc
+import figure_second_order_mode_coupling as summary  # data loading, regime crossing and paired test
 
-RESULTS = Path(__file__).parent / "results" / "second_order_regimes"
-BIN_WIDTH = 0.1
-MIN_BIN_COUNT = 10
+HERE = Path(__file__).parent
+RESULTS = HERE / "results" / "second_order_regimes"
 NEAR_TWO = 0.15
 ROBUSTNESS_CUTOFFS = [1.2, 1.3, 1.4, 1.5]
 MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
-
-
-def zero_crossing(data: pd.DataFrame) -> tuple[float, pd.DataFrame]:
-    edges = np.arange(np.floor(data.frequency_ratio.min() * 10) / 10, data.frequency_ratio.max() + BIN_WIDTH, BIN_WIDTH)
-    binned = data.assign(bin=pd.cut(data.frequency_ratio, edges)).groupby("bin", observed=True)
-    table = binned.agg(n=("radius_correlation_mean", "size"), radius=("radius_correlation_mean", "mean"),
-                       locking=("phase_locking_mean", "mean")).reset_index()
-    table["centre"] = [interval.mid for interval in table["bin"]]
-    table = table[table.n >= MIN_BIN_COUNT].reset_index(drop=True)
-    for i in range(len(table) - 1):
-        a, b = table.loc[i], table.loc[i + 1]
-        if a.radius < 0 <= b.radius:
-            return float(a.centre + (0 - a.radius) * (b.centre - a.centre) / (b.radius - a.radius)), table
-    raise RuntimeError("Binned radius correlation never crosses zero.")
 
 
 def near_one_comparison(data: pd.DataFrame, cutoff: float) -> list[dict]:
@@ -69,12 +58,33 @@ def near_one_comparison(data: pd.DataFrame, cutoff: float) -> list[dict]:
     return rows
 
 
+def alternating_network_comparison(data: pd.DataFrame, crossing: float) -> pd.DataFrame:
+    """Rest versus movie of each target's combined coupling with each mode, in the datasets
+    below the crossing only."""
+    coupling = HERE / "results" / "second_order_coupling"
+    networks = cc.read_network_coupling(coupling / "mode_network_dataset.csv", 2)
+    whole = cc.add_coupling(pd.read_csv(coupling / "mode_order_parameter_dataset.csv"), "Global", 2).assign(network="Global")
+    table = pd.concat([networks, whole])
+    table["subject"] = table["subject"].astype(str)
+    keep = data.loc[data.frequency_ratio < crossing, ["subject", "run"]].astype(str)
+    table = table.merge(keep, on=["subject", "run"])
+    per_subject = table.groupby(["mode", "network", "subject", "condition"])[cc.COUPLING].mean().reset_index()
+    rows = []
+    for (mode, network), group in per_subject.groupby(["mode", "network"]):
+        wide = group.pivot(index="subject", columns="condition", values=cc.COUPLING).dropna()
+        result = summary.paired_comparison(wide["rest"].to_numpy(), wide["movie"].to_numpy())
+        rows.append({"mode": mode, "network": network, "n_participants": len(wide),
+                     "rest_mean": wide["rest"].mean(), "movie_mean": wide["movie"].mean(), **result})
+    result = pd.DataFrame(rows)
+    result["q"] = result.groupby("mode")["p"].transform(lambda p: multipletests(p, method="fdr_bh")[1])
+    return result
+
+
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     data = summary.load_dataset()
 
-    crossing, bins = zero_crossing(data)
-    bins.drop(columns="bin").to_csv(RESULTS / "binned_radius_correlation.csv", index=False)
+    crossing = summary.regime_crossing(data)
 
     below = data[data.frequency_ratio < crossing]
     near_two = data[(data.frequency_ratio - 2).abs() <= NEAR_TWO]
@@ -94,6 +104,12 @@ def main() -> None:
     print(regimes.round(3).to_string(index=False))
     print(f"beyond crossing: {counts.to_dict()} of {len(data)} ({len(beyond) / len(data):.1%})")
     print(pd.DataFrame(comparisons).round(3).to_string(index=False))
+
+    alternating = alternating_network_comparison(data, crossing)
+    alternating.to_csv(RESULTS / "alternating_network_comparison.csv", index=False)
+    print("\nRest versus movie coupling with each mode, datasets below the crossing only:")
+    columns = ["mode", "network", "n_participants", "rest_mean", "movie_mean", "cohens_d", "q"]
+    print(alternating[columns].round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

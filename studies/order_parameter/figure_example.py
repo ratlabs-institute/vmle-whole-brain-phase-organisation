@@ -5,8 +5,7 @@ Paper figure: order_parameter_example.pdf (Appendix C).
 
 Reads results/single_<run>_Schaefer400_trajectory.npy and single_subject_summary.csv,
 written by compute_example.py. For each of the four rest runs (R1-R4) and four movie runs
-(M1-M4), draws the trajectory on the unit disk, coloured by time and annotated with its
-mean radius, mean frequency and direction fraction, and below them the radius r(t) and
+(M1-M4), draws the trajectory on the unit disk, coloured by time, and below them the radius r(t) and
 mean phase Psi(t) of each run index, rest and movie overlaid.
 Saves results/illustration_Functional.pdf.
 
@@ -48,31 +47,13 @@ def load_trajectory(run: str, atlas_label: str) -> np.ndarray:
     return np.load(RESULTS_DIR / f"single_{run}_{atlas_label}_trajectory.npy")
 
 
-def summary_row(summary: pd.DataFrame, run: str, atlas_label: str) -> pd.Series:
-    return summary[(summary["run"] == run) & (summary["atlas_label"] == atlas_label)].iloc[0]
-
-
-def annotate(panel: plt.Axes, row: pd.Series) -> None:
-    """Print a row's mean +- std radius, frequency, and direction consistency below a trajectory panel."""
-    text = (
-        f"r = {row['mean_radius']:.2f} $\\pm$ {row['std_radius']:.2f}\n"
-        f"f = {row['mean_frequency_hz']:.3f} $\\pm$ {row['std_frequency_hz']:.3f} Hz\n"
-        f"d = {row['direction_fraction']:.2f}"
-    )
-    panel.text(
-        0.5, -0.12, text,
-        transform=panel.transAxes,
-        ha="center", va="top", fontsize=5,
-    )
-
-
 def _wrapped_for_plotting(time: np.ndarray, phase: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Break a wrapped phase's line at each +-2pi wraparound, so the plot doesn't draw a vertical jump line across it."""
     jumps = np.where(np.abs(np.diff(phase)) > np.pi)[0] + 1
     return np.insert(time.astype(float), jumps, np.nan), np.insert(phase, jumps, np.nan)
 
 
-def plot_main_examples(summary: pd.DataFrame, atlas_label: str, display_name: str) -> Path:
+def plot_main_examples(atlas_label: str, display_name: str) -> Path:
     """Four columns, one per run index (1-4): a rest disk and a movie disk
     stacked on top (rows 1-2), then that index's rest and movie radius and
     phase traces overlaid together below (rows 3-4). Run index is given once
@@ -81,8 +62,8 @@ def plot_main_examples(summary: pd.DataFrame, atlas_label: str, display_name: st
     trajectories = {run: load_trajectory(run, atlas_label) for run in ALL_RUNS}
     n_columns = len(RUN_INDICES)
 
-    figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 123), constrained_layout=True)
-    grid = figure.add_gridspec(4, n_columns, height_ratios=[1, 1, 0.8, 0.8], hspace=0.15, wspace=0.3)
+    figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 114), constrained_layout=True)
+    grid = figure.add_gridspec(4, n_columns, height_ratios=[1, 1, 0.8, 0.8], hspace=0.08, wspace=0.3)
 
     disk_axes = {condition: [] for condition in CONDITIONS}
     points = None
@@ -94,7 +75,6 @@ def plot_main_examples(summary: pd.DataFrame, atlas_label: str, display_name: st
             # Anchor the equal-aspect disk to the left edge of its box, so it
             # stays aligned with the column positions set below.
             panel.set_anchor("W")
-            annotate(panel, summary_row(summary, run, atlas_label))
             disk_axes[condition].append(panel)
 
     all_disk_axes = disk_axes["rest"] + disk_axes["movie"]
@@ -200,7 +180,7 @@ def main() -> None:
 
     with plt.rc_context(STYLE):
         for atlas_label, display_name in ATLAS_DISPLAY_NAMES.items():
-            output = plot_main_examples(summary, atlas_label, display_name)
+            output = plot_main_examples(atlas_label, display_name)
     publish_figure(output, "order_parameter_example.pdf")
 
 

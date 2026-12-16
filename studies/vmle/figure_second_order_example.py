@@ -2,7 +2,7 @@
 
 Paper figure: vmle_second_order_example.pdf (Appendix D, second-order analysis).
 
-Reads trajectories.npz, coordinate_metrics.csv and selections.csv from
+Reads trajectories.npz from
 results/second_order_example/, written by compute_second_order_example.py.
 
 Usage
@@ -19,7 +19,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path as CurvePath
@@ -61,39 +60,14 @@ def _wrapped_for_plotting(
     return np.insert(time.astype(float), jumps, np.nan), np.insert(phase, jumps, np.nan)
 
 
-def _metric_row(metrics: pd.DataFrame, run: str, mode: int) -> pd.Series:
-    return metrics[(metrics.run == run) & (metrics["mode"] == mode)].iloc[0]
-
-
-def _annotate_mode(panel: plt.Axes, row: pd.Series, kappa: float, mode: int) -> None:
-    panel.text(
-        0.5,
-        -0.12,
-        (
-            rf"$\kappa={kappa:.2f}$" + "\n"
-            rf"$r_{mode}={row.mean_radius:.2f}\pm{row.std_radius:.2f}$" + "\n"
-            rf"$f_{mode}={1000 * row.mean_frequency_hz:.0f}\pm"
-            rf"{1000 * row.std_frequency_hz:.0f}$ mHz" + "\n"
-            rf"$d_{mode}={row.direction_fraction:.2f}$"
-        ),
-        transform=panel.transAxes,
-        ha="center",
-        va="top",
-        fontsize=5,
-        linespacing=1.0,
-    )
-
-
 def plot_trajectories() -> Path:
     """Two mode blocks (rows 1-4 mode 1, rows 5-8 mode 2), each laid out like the
     first-order example figure: four columns, one per run index, a rest disk and a movie
-    disk, each annotated with its selected kappa and summary statistics, then that
+    disk, then that
     index's rest and movie radius and phase traces overlaid. Run index is given once as
     a column header, condition as a row label left of each mode's disk rows, and mode as
     a label with a brace left of each block. Panel letters run on continuously through
     both blocks (a-z, then aa-ff)."""
-    metrics = pd.read_csv(RESULTS / "coordinate_metrics.csv")
-    selections = pd.read_csv(RESULTS / "selections.csv").set_index("run")
     archive = np.load(RESULTS / "trajectories.npz")
     trajectories = {key: archive[key] for key in archive.files}
     n_columns = len(RUN_INDICES)
@@ -104,12 +78,11 @@ def plot_trajectories() -> Path:
     }
 
     with plt.rc_context(STYLE):
-        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 195), constrained_layout=True)
-        # Disk rows only need to hold the disk (see DISK_SCALE below) and its
-        # annotation. An empty spacer row (ratio MODE_GAP) separates the two
+        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 186), constrained_layout=True)
+        # Disk rows only need to hold the disk (see DISK_SCALE below). An empty spacer row (ratio MODE_GAP) separates the two
         # mode blocks.
         MODE_GAP = 0.8
-        block_ratios = [1.45, 1.45, 1.0, 1.0]
+        block_ratios = [1.5, 1.5, 1.0, 1.0]
         height_ratios = block_ratios + [MODE_GAP] + block_ratios
         grid = figure.add_gridspec(
             len(height_ratios), n_columns, height_ratios=height_ratios, hspace=0.3, wspace=0.18,
@@ -129,10 +102,6 @@ def plot_trajectories() -> Path:
                     panel = figure.add_subplot(grid[base_row + row, col])
                     trajectory = trajectories[f"{run}_mode{mode}"]
                     points = draw_trajectory(panel, trajectory, radius=display_radius[mode], point_size=0.2)
-                    _annotate_mode(
-                        panel, _metric_row(metrics, run, mode),
-                        float(selections.loc[run, "selected_kappa"]), mode,
-                    )
                     disk_axes[mode][condition].append(panel)
             points_by_mode[mode] = points
 

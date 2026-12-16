@@ -18,10 +18,10 @@ NETWORKS_NUMBERED = ["Cont", "Default", "DorsAttn", "Limbic", "SalVentAttn", "So
 NETWORK_NUMBER = {network: index + 1 for index, network in enumerate(NETWORKS_NUMBERED)}
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",

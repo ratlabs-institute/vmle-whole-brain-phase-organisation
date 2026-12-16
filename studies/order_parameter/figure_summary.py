@@ -24,20 +24,19 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.lines import Line2D
 
 from analysis import networks as d
 from analysis.paths import publish_figure
 from analysis.viz.style import (
     DOUBLE_COLUMN_MM,
     LIGHT_GREY,
-    MEAN_COLOR,
     STYLE,
     figure_size,
     footnote,
     label_panels,
     save_figure,
-    style_box,
+    box_legend_handles,
+    stat_box,
 )
 
 HERE = Path(__file__).parent
@@ -58,10 +57,10 @@ NETWORK_ORDER = [
 ]
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
@@ -78,8 +77,6 @@ METRICS = [
     ("std_frequency_mhz", r"Frequency temporal s.d. (mHz)"),
 ]
 WHOLE_BRAIN_COLOUR = LIGHT_GREY
-MEDIAN_COLOUR = "black"
-MEAN_COLOUR = MEAN_COLOR
 
 
 def per_subject_condition_values() -> pd.DataFrame:
@@ -109,23 +106,8 @@ def summarise(per_subject: pd.DataFrame) -> pd.DataFrame:
 
 
 def _box_and_diamond(axis, position: float, values: np.ndarray, colour: str) -> None:
-    artists = axis.boxplot(
-        [values],
-        positions=[position],
-        widths=0.6,
-        patch_artist=True,
-        showfliers=False,
-        whis=(5, 95),
-        medianprops={"color": MEDIAN_COLOUR, "linewidth": 1.1},
-        whiskerprops={"linewidth": 0.7},
-        capprops={"linewidth": 0.7},
-    )
-    style_box(artists, colour, alpha=0.72)
-    axis.errorbar(
-        [position], [values.mean()], yerr=[values.std()],
-        fmt="D", markersize=2.5, markerfacecolor=MEAN_COLOUR, markeredgecolor=MEAN_COLOUR,
-        ecolor=MEAN_COLOUR, elinewidth=0.7, capsize=1.5, linewidth=0, zorder=5,
-    )
+    """One box in the shared style (analysis.viz.style.stat_box)."""
+    stat_box(axis, position, values, colour)
 
 
 def plot_summary(per_subject: pd.DataFrame) -> Path:
@@ -164,13 +146,7 @@ def plot_summary(per_subject: pd.DataFrame) -> Path:
             axes[(row, 0)].set_ylim(shared_low, shared_high)
             axes[(row, 1)].set_ylim(shared_low, shared_high)
 
-        handles = [
-            Line2D([0], [0], color=MEDIAN_COLOUR, linewidth=1.1, label="Median"),
-            Line2D(
-                [0], [0], marker="D", color=MEAN_COLOUR, markersize=2,
-                linewidth=0, label="Mean $\\pm$ s.d.",
-            ),
-        ]
+        handles = box_legend_handles()
 
         # The median/mean legend sits alone at the top (row 0 of `gs`); the
         # network key is a one-line footnote along the bottom edge.

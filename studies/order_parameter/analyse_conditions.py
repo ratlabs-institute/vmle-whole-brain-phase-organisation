@@ -3,7 +3,7 @@ statistics, at the network level (7 Yeo networks + subcortex), extending the
 four primary metrics already in network_comparisons_low.csv.
 
 Also reproduces the parts of Appendix C not stored elsewhere:
-- d_RM and its 95% CI for every row of the rest-versus-movie table, global and
+- d_z and its 95% CI for every row of the rest-versus-movie table, global and
   network;
 - the global row's q, Benjamini-Hochberg corrected across its own four
   statistics (mean radius, radius s.d., mean frequency, frequency s.d.);
@@ -43,7 +43,7 @@ GLOBAL_FAMILY = ["mean_radius", "std_radius", "mean_frequency_hz", "std_frequenc
 
 
 def add_effect_sizes(comparisons: pd.DataFrame, per_subject: pd.DataFrame, grouping: list[str]) -> pd.DataFrame:
-    """Append d_RM and its 95% CI to each row of a paired_comparisons table."""
+    """Append d_z and its 95% CI to each row of a paired_comparisons table."""
     rows = []
     for _, row in comparisons.iterrows():
         subset = per_subject

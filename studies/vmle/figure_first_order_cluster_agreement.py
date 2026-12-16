@@ -6,8 +6,8 @@ Instead of averaging over participants and runs before clustering the 8 networks
 this clusters each dataset's (one participant, one run) 8 networks separately by their
 coupling with the first-order mode (k-means, k=2), then measures how often datasets agree.
 Since k-means labels are arbitrary per dataset, agreement is pairwise: for every pair of
-networks, the fraction of datasets in which the two share a cluster. Repeated for both
-coupling measures (radius correlation, phase-locking) and both conditions.
+networks, the fraction of datasets in which the two share a cluster. Repeated for the three
+coupling measures (the combined coupling, radius correlation, phase-locking) and both conditions.
 
 Reads results/first_order_coupling/dataset_network_coupling.csv. Prints each co-clustering
 matrix with the mean within- and between-group rates (sensory/attention C1, transmodal C2,
@@ -33,16 +33,18 @@ from sklearn.cluster import KMeans
 
 from analysis.paths import publish_figure
 from analysis.viz.style import (
+    white_text,
     DOUBLE_COLUMN_MM,
     STYLE,
     figure_size,
     footnote,
     label_panels,
     save_figure,
-    text_colour_on,
 )
 
 import analyse_second_order_clusters as d
+
+import combined_coupling as cc
 
 HERE = Path(__file__).parent
 
@@ -52,17 +54,19 @@ RESULTS = HERE / "results" / "first_order_cluster_agreement"
 # (transmodal).
 ID_ORDERED_NETWORKS = ["SomMot", "SalVentAttn", "DorsAttn", "Vis", "Subcortex", "Default", "Limbic", "Cont"]
 CONDITIONS = ["rest", "movie"]
-MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
-MEASURE_LABELS = {"radius_correlation_mean": "Radius correlation", "phase_locking_mean": "Phase-locking"}
+MEASURES = cc.MEASURES
+# The figure shows the combined coupling only; the tables also cover its two components.
+PLOTTED = [cc.COUPLING]
+MEASURE_LABELS = cc.LABELS
 NETWORKS = ["SalVentAttn", "SomMot", "DorsAttn", "Vis", "Subcortex", "Cont", "Default", "Limbic"]
 SENSORY = ["SalVentAttn", "SomMot", "DorsAttn", "Vis"]
 TRANSMODAL = ["Cont", "Default", "Limbic"]
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
@@ -174,20 +178,20 @@ def build_membership_table(matrices: dict[tuple[str, str], pd.DataFrame], n_data
 
 
 def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Path:
-    """Four heatmaps (measure x condition) of the co-clustering matrix, with networks
+    """Heatmaps (plotted measure x condition) of the co-clustering matrix, with networks
     ordered sensory/attention, subcortex, transmodal so the two-block structure is
     visible. Networks are identified by their number, with the network key as a
     one-line footnote at the bottom. Same layout as figure_second_order_cluster_agreement.py."""
     n_networks = len(NETWORKS)
     with plt.rc_context(STYLE):
         figure, axes = plt.subplots(
-            2, 2, figsize=figure_size(DOUBLE_COLUMN_MM, 148), constrained_layout=True,
-            sharex=True, sharey=True,
+            len(PLOTTED), 2, figsize=figure_size(DOUBLE_COLUMN_MM, 92 * len(PLOTTED)), constrained_layout=True,
+            sharex=True, sharey=True, squeeze=False,
         )
 
         tick_labels = [str(d.NETWORK_NUMBER[network]) for network in NETWORKS]
         image = None
-        for row, measure in enumerate(MEASURES):
+        for row, measure in enumerate(PLOTTED):
             for col, condition in enumerate(CONDITIONS):
                 axis = axes[row, col]
                 matrix = matrices[(measure, condition)]
@@ -197,7 +201,7 @@ def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Pa
                         value = matrix.iloc[r, c]
                         axis.text(
                             c, r, f"{value:.2f}", ha="center", va="center", fontsize=5,
-                            color=text_colour_on(plt.get_cmap("viridis")(value)),
+                            **white_text(),
                         )
                 for boundary in (3.5, 4.5):
                     axis.axhline(boundary, color="white", linewidth=1.1)
@@ -206,7 +210,7 @@ def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Pa
                 axis.set_yticks(range(n_networks), tick_labels, fontsize=6)
                 if col != 0:
                     plt.setp(axis.get_yticklabels(), visible=False)
-                if row != len(MEASURES) - 1:
+                if row != len(PLOTTED) - 1:
                     plt.setp(axis.get_xticklabels(), visible=False)
 
         colourbar = figure.colorbar(
@@ -214,7 +218,7 @@ def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Pa
         )
         colourbar.ax.tick_params()
         colourbar.set_label("co-clustering fraction", labelpad=4)
-        label_panels(axes.flatten())
+        label_panels(list(axes.flatten()))
 
         figure.get_layout_engine().set(rect=(0, 0, 0.90, 0.95))
         figure.canvas.draw()
@@ -225,7 +229,7 @@ def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Pa
                 centre_x, bbox.y1 + 0.015, condition.title(),
                 ha="center", va="bottom", fontsize=8, fontweight="bold",
             )
-        for row, measure in enumerate(MEASURES):
+        for row, measure in enumerate(PLOTTED if len(PLOTTED) > 1 else []):
             bbox = axes[row, 1].get_position()
             centre_y = (bbox.y0 + bbox.y1) / 2
             figure.text(
@@ -243,7 +247,7 @@ def plot_agreement_heatmaps(matrices: dict[tuple[str, str], pd.DataFrame]) -> Pa
 
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    dataset = pd.read_csv(SOURCE)
+    dataset = cc.read_network_coupling(SOURCE, 1)
 
     rows = []
     matrices = {}

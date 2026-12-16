@@ -1,16 +1,16 @@
 % Paper-specific additions for main_ratpress.tex.
 
-% Commands from the Springer template that the shared content uses.
+% Commands the content uses.
 \providecommand{\backmatter}{}
 \newcommand{\bmhead}[1]{\minisec{#1}}
-\newcommand{\layoutbreak}{}  % a page break only the Springer layout needs
+\newcommand{\layoutbreak}{}  % no manual page breaks are needed here
 % Sections start a new right-hand page in print and simply flow in the digital version
 % (the class itself starts each top-level section on a new page).
 \newcommand{\sectionbreak}{\ifdigitalbuild\else\cleardoublepage\fi}
 % The class already lists the references in the table of contents.
 \newcommand{\beforereferences}{}
 
-% The content's \FloatBarrier commands are tuned for the Springer layout; the class places floats itself.
+% The class places floats itself, so the content's \FloatBarrier commands do nothing.
 \renewcommand{\FloatBarrier}{}
 
 % Figures are drawn at this page's text width (150 mm). Only a figure taller than the page

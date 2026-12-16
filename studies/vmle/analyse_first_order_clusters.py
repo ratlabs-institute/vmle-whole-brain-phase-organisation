@@ -1,6 +1,7 @@
 """Two-group k-means clustering of the 8 networks by their first-order coupling.
 
-For each coupling measure (radius correlation, phase-locking) and condition (rest, movie),
+For each coupling measure (the combined coupling of combined_coupling.py, radius correlation,
+phase-locking) and condition (rest, movie),
 each network's mean coupling with the first-order mode is averaged over participants and
 runs, and the 8 values are split into two clusters (k-means, k=2, 1-D). A k=1..7 sweep
 checks which k has the best silhouette score. figure_first_order_networks.py imports this
@@ -24,21 +25,23 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_samples, silhouette_score
 
+import combined_coupling as cc
+
 HERE = Path(__file__).parent
 
 SOURCE = HERE / "results" / "first_order_coupling" / "dataset_network_coupling.csv"
 RESULTS = HERE / "results" / "first_order_clusters"
 
-MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
-MEASURE_LABELS = {"radius_correlation_mean": "Radius correlation", "phase_locking_mean": "Phase-locking"}
+MEASURES = cc.MEASURES
+MEASURE_LABELS = cc.LABELS
 CONDITIONS = ["rest", "movie"]
 NETWORKS = ["SalVentAttn", "SomMot", "DorsAttn", "Vis", "Subcortex", "Cont", "Default", "Limbic"]
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
@@ -87,7 +90,7 @@ def k_sweep(values: pd.Series, k_max: int, seed: int) -> pd.DataFrame:
 
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    dataset = pd.read_csv(SOURCE)
+    dataset = cc.read_network_coupling(SOURCE, 1)
 
     cluster_rows = []
     sweep_rows = []

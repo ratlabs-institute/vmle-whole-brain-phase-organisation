@@ -30,12 +30,12 @@ from analysis.paths import publish_figure
 from analysis.viz.style import (
     CONNECTIVITY_COLORS,
     DOUBLE_COLUMN_MM,
-    MEAN_COLOR,
     STYLE,
     figure_size,
     label_panels,
     save_figure,
-    style_box,
+    box_legend_handles,
+    stat_box,
 )
 
 RESULTS = Path(__file__).with_name("results")
@@ -46,7 +46,6 @@ METHODS = {"correlation": "Pearson", "fisher": "Fisher–Lee"}
 # Not blue/orange, which mean rest/movie elsewhere in the paper: these colours
 # distinguish the two correlation measures.
 COLORS = CONNECTIVITY_COLORS
-MEAN_COLOUR = MEAN_COLOR
 
 # This figure is a single wide panel with a lot of empty vertical space, so
 # its labels and legend can run larger than the shared default STYLE without
@@ -152,7 +151,7 @@ def plot_pooled_region() -> list[Path]:
                 )
             )
         axes[0, 0].set_ylabel("Mean", fontweight="bold")
-        axes[1, 0].set_ylabel("S.D.", fontweight="bold")
+        axes[1, 0].set_ylabel("s.d.", fontweight="bold")
         mean_colorbar = fig.colorbar(
             mean_images[0], ax=list(axes[0, :]), shrink=0.8, aspect=35, pad=0.015
         )
@@ -194,26 +193,8 @@ def _boxplot(
         for condition in ("rest", "movie")
     ]
     positions = np.arange(len(LABELS)) + offset
-    artists = ax.boxplot(
-        values,
-        positions=positions,
-        widths=0.28,
-        patch_artist=True,
-        showfliers=False,
-        whis=(5, 95),
-        medianprops={"color": "black", "linewidth": 0.8},
-        whiskerprops={"linewidth": 0.7},
-        capprops={"linewidth": 0.7},
-    )
-    style_box(artists, COLORS[method], alpha=0.72)
-
-    means = [series.mean() for series in values]
-    stds = [series.std() for series in values]
-    ax.errorbar(
-        positions, means, yerr=stds,
-        fmt="D", markersize=2, markerfacecolor=MEAN_COLOUR, markeredgecolor=MEAN_COLOUR,
-        ecolor=MEAN_COLOUR, elinewidth=0.6, capsize=1.5, linewidth=0, zorder=5,
-    )
+    for position, series in zip(positions, values, strict=True):
+        stat_box(ax, position, series, COLORS[method], width=0.28)
 
     worst = [series.min() for series in values]
     ax.scatter(positions, worst, marker="x", color="black", s=12, linewidths=0.8, zorder=6)
@@ -245,12 +226,7 @@ def plot_dataset_summaries() -> list[Path]:
             Line2D([0], [0], color=COLORS[method], linewidth=6, label=title)
             for method, title in METHODS.items()
         ]
-        handles.append(
-            Line2D(
-                [0], [0], marker="D", color=MEAN_COLOUR, markersize=3,
-                linewidth=0, label="Mean $\\pm$ s.d.",
-            )
-        )
+        handles.extend(box_legend_handles())
         handles.append(
             Line2D([0], [0], color="0.35", linestyle="--", linewidth=0.8, label="Nominal reference")
         )
@@ -258,7 +234,7 @@ def plot_dataset_summaries() -> list[Path]:
             Line2D([0], [0], marker="x", color="black", markersize=4, linewidth=0, label="Minimum")
         )
         fig.legend(
-            handles=handles, loc="outside upper center", ncol=5,
+            handles=handles, loc="outside upper center", ncol=6,
             handlelength=1.2, fontsize=8,
         )
         label_panels(axes)

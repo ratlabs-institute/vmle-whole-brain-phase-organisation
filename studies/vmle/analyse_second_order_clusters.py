@@ -1,13 +1,14 @@
 """Two-group k-means clustering of the 8 networks by their coupling with the two second-order modes.
 
-For each coupling measure (radius correlation, phase-locking) and condition (rest, movie),
+For each coupling measure (the combined coupling of combined_coupling.py, radius correlation,
+phase-locking) and condition (rest, movie),
 each network's mean coupling with mode 1 and with mode 2 is averaged over participants and
 runs, and the 8 (mode 1, mode 2) points are split into two clusters (k-means, k=2, on
 standardised coordinates). Cluster 0 is always the one with the lower mean mode 2 value.
 
 figure_second_order_networks.py and the other vMLE figure scripts import this module for the
 network means and clustering, the network numbering, the two cluster colour maps
-(CLUSTER_CMAPS), the cluster hulls and the inset-table helpers.
+(CLUSTER_CMAPS), the shared axis limits and the cluster hulls.
 
 Reads results/second_order_coupling/mode_network_dataset.csv, written by
 compute_second_order_coupling.py. Prints each panel's cluster labels and silhouette scores,
@@ -35,13 +36,15 @@ from sklearn.preprocessing import StandardScaler
 
 from analysis.networks import NETWORK_FULL_NAME, NETWORK_NUMBER, NETWORKS_NUMBERED
 
+import combined_coupling as cc
+
 HERE = Path(__file__).parent
 
 SOURCE = HERE / "results" / "second_order_coupling" / "mode_network_dataset.csv"
 RESULTS = HERE / "results" / "second_order_clusters"
 CONDITIONS = ["rest", "movie"]
-MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
-BLOCK_MEASURE_LABELS = {"radius_correlation_mean": "Radius correlation", "phase_locking_mean": "Phase-locking (PLV)"}
+MEASURES = cc.MEASURES
+BLOCK_MEASURE_LABELS = cc.LABELS
 CLUSTER_CMAPS = (
     mcolors.LinearSegmentedColormap.from_list("cluster0", ["#FBF3D0", "#D9A441"]),  # soft yellow
     mcolors.LinearSegmentedColormap.from_list("cluster1", ["#DCEAF5", "#4A7FB5"]),  # soft blue
@@ -116,55 +119,27 @@ def rounded_hull(vertices: np.ndarray, radius: float, arc_points: int = 16) -> n
     return np.array(outline)
 
 
-def draw_cluster_hull(axis, mode1: pd.Series, mode2: pd.Series, members: list[str], colour: str, round_radius: float) -> None:
-    """Shade a smoothed, rounded-corner hull around a cluster's members."""
-    points = np.column_stack([mode1.loc[members].to_numpy(), mode2.loc[members].to_numpy()])
-    if len(members) >= 3:
-        hull_vertices = points[ConvexHull(points).vertices]
-        outline = rounded_hull(hull_vertices, round_radius)
-    else:
+def hull_outline(points: np.ndarray, radius: float) -> np.ndarray:
+    """Rounded outline at distance radius around a set of points: their convex hull for
+    three or more, a capsule for two, a circle for one."""
+    points = np.asarray(points, dtype=float)
+    if len(points) >= 3:
+        return rounded_hull(points[ConvexHull(points).vertices], radius)
+    if len(points) == 2:
         centroid = points.mean(axis=0)
-        outline = rounded_hull(centroid + (points - centroid) * 1.001, round_radius) if len(members) == 2 else points
-    axis.add_patch(Polygon(outline, closed=True, facecolor=colour, alpha=0.12, edgecolor="none", zorder=0))
+        return rounded_hull(centroid + (points - centroid) * 1.001, radius)
+    angles = np.linspace(0, 2 * np.pi, 48, endpoint=False)
+    return points[0] + radius * np.column_stack([np.cos(angles), np.sin(angles)])
 
 
-def fmt_compact(value: float) -> str:
-    return f"{value:.2f}"
-
-
-HEADER_HEIGHT_SCALE = 1.3  # header row height relative to a body row, so its text clears both rules
-TABLE_FONTSIZE = 5
-
-
-def style_table(table, n_body_rows: int) -> None:
-    """Style an inset table like the paper's booktabs tables: white background, bold
-    header, and rules above and below the header and below the last row."""
-    table.auto_set_font_size(False)
-    table.set_fontsize(TABLE_FONTSIZE)
-    for (row, _), cell in table.get_celld().items():
-        cell.set_facecolor("white")
-        cell.set_edgecolor("black")
-        cell.set_linewidth(0.7)
-        if row == 0:
-            cell.get_text().set_weight("bold")
-            cell.set_height(cell.get_height() * HEADER_HEIGHT_SCALE)
-            cell.visible_edges = "BT"
-        elif row == n_body_rows:
-            cell.visible_edges = "B"
-        else:
-            cell.visible_edges = ""
-
-
-def build_cell_text(mode1, mode2, std1, std2, silhouette) -> list[list[str]]:
-    return [
-        [
-            str(NETWORK_NUMBER[n]),
-            f"{fmt_compact(mode1[n])}±{fmt_compact(std1[n])}",
-            f"{fmt_compact(mode2[n])}±{fmt_compact(std2[n])}",
-            fmt_compact(silhouette[n]),
-        ]
-        for n in NETWORKS_NUMBERED
-    ]
+def draw_marker_hull(axis, centres: np.ndarray, colour: str, radius_points: float) -> None:
+    """Shade a rounded hull around markers drawn at centres (data units), rounded by
+    radius_points on the page, so markers of that radius lie fully inside it whatever the
+    axis scale. Call once the axes' size and limits are final."""
+    pixels = axis.transData.transform(np.asarray(centres, dtype=float))
+    outline = hull_outline(pixels, radius_points * axis.figure.dpi / 72)
+    axis.add_patch(Polygon(axis.transData.inverted().transform(outline), closed=True,
+                           facecolor=colour, alpha=0.2, edgecolor="none", zorder=0))
 
 
 def shared_limits(pairs: list[tuple[pd.Series, pd.Series]], margin: float = 0.12) -> tuple[tuple[float, float], tuple[float, float]]:
@@ -220,7 +195,7 @@ def build_table(rows: list[dict]) -> str:
 
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    dataset = pd.read_csv(SOURCE)
+    dataset = cc.read_network_coupling(SOURCE, 2)
     table_rows = []
 
     for measure in MEASURES:

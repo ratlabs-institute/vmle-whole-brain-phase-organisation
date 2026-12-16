@@ -9,7 +9,7 @@ surrogates on a coarser kappa grid, from compute_spectrum_shift_null.py). Each p
 four runs per condition are averaged first, and the 20 non-trivial eigenvalues are shown
 individually.
 
-Top row: 1 - eigenvalue against kappa, rest and movie, with both null references.
+Top row: each eigenvalue against kappa, rest and movie, with both null references.
 Bottom rows: the spectrum as bars against rank at four representative kappas, with both
 null references. Also writes results/spectrum/spectrum_columns_table.csv, the numbers
 behind the bar panels.
@@ -106,8 +106,8 @@ def plot_combined(kappas, pooled_by_subject, n_values, null_mean, null_std, shif
     ranks = np.arange(1, n_values + 1)
 
     with plt.rc_context(STYLE):
-        fig = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 195), constrained_layout=True)
-        outer_gs = fig.add_gridspec(2, 1, height_ratios=[0.45, 3.55], hspace=0.12)
+        fig = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 188), constrained_layout=True)
+        outer_gs = fig.add_gridspec(2, 1, height_ratios=[0.36, 3.55], hspace=0.08)
         colourbar_gs = outer_gs[0].subgridspec(3, 1, hspace=1.1)
         gs = outer_gs[1].subgridspec(3, 4, height_ratios=[1.35, 1, 1], hspace=0.55, wspace=0.35)
 
@@ -119,30 +119,30 @@ def plot_combined(kappas, pooled_by_subject, n_values, null_mean, null_std, shif
             shift_mean, shift_std = shift_null[condition]
             for index in range(n_values):
                 color = colors[index]
-                ax.plot(kappas, 1 - mean[:, index], color=color, linewidth=0.8, label=f"{index + 1}", zorder=2)
+                ax.plot(kappas, mean[:, index], color=color, linewidth=0.8, label=f"{index + 1}", zorder=2)
                 ax.fill_between(
-                    kappas, 1 - (mean[:, index] - std[:, index]), 1 - (mean[:, index] + std[:, index]),
+                    kappas, mean[:, index] - std[:, index], mean[:, index] + std[:, index],
                     color=color, alpha=0.1, linewidth=0, zorder=1,
                 )
                 ax.plot(
-                    kappas, 1 - null_mean[:, index], color=null_colors[index], linewidth=0.7,
+                    kappas, null_mean[:, index], color=null_colors[index], linewidth=0.7,
                     linestyle="--", alpha=0.9, zorder=3,
                 )
                 ax.plot(
-                    kappas, 1 - shift_mean[:, index], color=shift_colors[index], linewidth=0.7,
+                    kappas, shift_mean[:, index], color=shift_colors[index], linewidth=0.7,
                     linestyle=":", alpha=0.9, zorder=4,
                 )
-            null_lower = (1 - (null_mean + null_std)).min(axis=1)
-            null_upper = (1 - (null_mean - null_std)).max(axis=1)
+            null_lower = (null_mean - null_std).min(axis=1)
+            null_upper = (null_mean + null_std).max(axis=1)
             ax.fill_between(kappas, null_lower, null_upper, color=NULL_COLOR, alpha=0.18, linewidth=0, zorder=2.5)
-            shift_lower = (1 - (shift_mean + shift_std)).min(axis=1)
-            shift_upper = (1 - (shift_mean - shift_std)).max(axis=1)
+            shift_lower = (shift_mean - shift_std).min(axis=1)
+            shift_upper = (shift_mean + shift_std).max(axis=1)
             ax.fill_between(kappas, shift_lower, shift_upper, color=pink_red(0.6), alpha=0.18, linewidth=0, zorder=3.5)
             ax.set_title(CONDITION_LABELS[condition], loc="center", fontsize=8, fontweight="bold")
             ax.set_xlabel(r"bandwidth $\kappa$")
-            ax.set_yscale("log")
+            ax.set_ylim(0, 1.02)
             ax.set_xlim(kappas[0], kappas[-1])
-        top_axes[0].set_ylabel(r"$1-\lambda$ (log scale)")
+        top_axes[0].set_ylabel("eigenvalue")
         null_proxies = [
             plt.Line2D([0], [0], color="black", linewidth=0.8, linestyle="-", label="data"),
             plt.Line2D([0], [0], color="black", linewidth=0.8, linestyle="--", label="uniform surrogate"),
@@ -194,6 +194,8 @@ def plot_combined(kappas, pooled_by_subject, n_values, null_mean, null_std, shif
                     ax.set_title(rf"$\mathbf{{\kappa={kappas[kappa_index]:.2f}}}$", fontsize=8)
                 if col == 0:
                     ax.set_ylabel("eigenvalue")
+                    # No group mean minus one s.d. falls below 0.41, so the axis starts at 0.3.
+                    ax.set_ylim(0.3, 1.02)
                 if row == 1:
                     ax.set_xlabel("rank")
         bar_axes = []

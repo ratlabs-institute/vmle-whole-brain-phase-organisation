@@ -1,4 +1,4 @@
-% !TEX root = ../../styles/springer/main_physical_springer.tex
+% !TEX root = ../../styles/ratpress/main_digital_ratpress.tex
 \section{Methods} \label{sec:methods}
 
 \subsection{Data Collection}\label{subsec:Methods|Data Collection}
@@ -7,7 +7,7 @@ We included all 177 participants with complete data for the four 7T resting-stat
 We used the HCP-distributed, minimally preprocessed \citep{glasser2013minimal}, and ICA-FIX-denoised \citep{salimikhorshidi2014automatic} CIFTI dense timeseries, in the 2\,mm grayordinate-space version.
 Cortical surfaces were aligned using MSMSulc \citep{robinson2014msm}.
 
-All runs were acquired with a repetition time of 1\,s.
+All runs were acquired with a repetition time (TR) of 1\,s.
 The resting-state runs nominally contained 900 timepoints each, although one participant's R2 recording contained 887 available timepoints.
 M1--M4 contained 921, 918, 915, and 901 timepoints, respectively \citep{hcp7tprotocol, vu2017tradeoffs}.
 For each run, the input data were represented as a dense timeseries matrix \(Y\in\mathbb{R}^{T\times G}\), with \(T\) timepoints and \(G\) grayordinates.
@@ -46,15 +46,15 @@ giving the regional timeseries matrix \(X\in\mathbb{R}^{T\times N}\) used in sub
 \renewcommand{\arraystretch}{1.5}
 \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrr}
 \toprule
-& Index & Regions \\
+& ID & Regions \\
 \midrule
 \textbf{Global} & \textbf{0} & \textbf{450}\\
 \midrule
 Control & 1 & 52 \\
-Default Mode & 2 & 91 \\
-Dorsal Attention & 3 & 46 \\
+Default mode & 2 & 91 \\
+Dorsal attention & 3 & 46 \\
 Limbic & 4 & 26 \\
-Salience/Ventral Attention & 5 & 47 \\
+Salience/ventral attention & 5 & 47 \\
 Somatomotor & 6 & 77 \\
 Subcortex & 7 & 50 \\
 Visual & 8 & 61 \\
@@ -80,17 +80,24 @@ SS_{\text{participant}} &= 8\sum_s (\bar y_s - \bar y)^2,\\
 SS_{\text{condition}} &= 4\sum_{s,c} (\bar y_{s,c} - \bar y_s)^2,\\
 SS_{\text{run}} &= \sum_{s,c,r} (y_{s,c,r} - \bar y_{s,c})^2,
 \end{align}
-which sum exactly to \(SS_{\text{total}}\) because every participant contributed 2 conditions of 4 runs each.
-Their shares of \(SS_{\text{total}}\) give the participant, condition, and run fractions of variance, the run term being the residual.
-Where a participant contributed fewer than 4 runs in a condition, as for the few datasets excluded from the second-order analysis (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}), the weights 8 and 4 were replaced by each participant's and participant-condition's actual run counts.
-In figures, each fraction is also shown multiplied by the measure's total standard deviation across all datasets, expressing it in the measure's own units.
+which sum exactly to \(SS_{\text{total}}\).
+Each term's share of \(SS_{\text{total}}\) is not its share of variance, as it grows with its degrees of freedom, \(176\), \(177\), and \(1{,}062\), so pure noise alone would give about 12\%, 12\%, and 75\%.
+We therefore estimated the participant, condition, and run variance components by the method of moments, equating each mean square \(MS=SS/\mathrm{df}\) to its expectation,
+\begin{align}
+\mathrm{E}[MS_{\text{run}}] &= \sigma^2_{\text{run}},\\
+\mathrm{E}[MS_{\text{condition}}] &= \sigma^2_{\text{run}} + 4\sigma^2_{\text{condition}},\\
+\mathrm{E}[MS_{\text{participant}}] &= \sigma^2_{\text{run}} + 4\sigma^2_{\text{condition}} + 8\sigma^2_{\text{participant}},
+\end{align}
+setting negative estimates to 0, and report each component's fraction of their sum, which is near 0 for a factor with no effect.
+Where a participant contributed fewer than 4 runs in a condition, as for the few datasets excluded from the second-order analysis (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}), the weights and coefficients were those of the unbalanced design \citep{searle1992variance}.
+In figures, each component is also shown as its standard deviation, in the measure's own units.
 
 \subsection{Statistical Comparisons}\label{subsec:Methods|Statistical Comparisons}
 
 Rest-versus-movie differences were assessed per participant, after averaging each participant's runs within each condition.
 Each paired difference was tested with a two-sided Wilcoxon signed-rank test \citep{wilcoxon1945individual}, with Benjamini--Hochberg correction \citep{benjamini1995controlling} applied within the family of comparisons stated for each analysis.
-Its effect size is reported as \(d_{RM}\), the mean paired difference divided by its standard deviation, with a 95\% confidence interval given by the \(t\)-based interval of the mean difference divided by the same standard deviation, which treats the paired differences as approximately normal.
-As \(d_{RM}\) describes effect size rather than significance, it is not corrected for multiplicity, and it is unrelated to the direction fraction \(d\) (Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}).
+Its effect size is reported as \(d_z\), the mean paired difference divided by its standard deviation, with an approximate 95\% confidence interval given by the \(t\)-based interval of the mean difference divided by the same standard deviation, which treats the paired differences as approximately normal and their standard deviation as fixed.
+As \(d_z\) describes effect size rather than significance, it is not corrected for multiplicity, and it is unrelated to the direction fraction \(d\) (Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}).
 These conventions apply to every rest-versus-movie comparison in this work unless stated otherwise.
 
 \subsection{Preprocessing}\label{subsec:Methods|Preprocessing}
@@ -104,13 +111,13 @@ First, the temporal mean was removed,
 X \leftarrow X - \bar X,
 \end{equation}
 where \(\bar X\) is each region's temporal mean.
-Second, each regional signal was band-pass filtered to the slow-4 frequency range of 0.027--0.073\,Hz \citep{zuo2010oscillating}, using a fourth-order Butterworth filter applied forward and backward to obtain a zero-phase response.
+Second, each regional signal was band-pass filtered to the slow-4 frequency range of 0.027--0.073\,Hz \citep{zuo2010oscillating}, using a Butterworth band-pass filter designed from a fourth-order prototype and applied forward and backward to obtain a zero-phase response.
 Third, each regional signal was z-scored,
 \begin{equation}
 X \leftarrow (X - \bar X)/\sigma_X,
 \end{equation}
 where \(\sigma_X\) is each region's temporal standard deviation.
-The resulting \(X\in\mathbb{R}^{T\times N}\) is the BOLD signal used in subsequent analyses and is the discrete matrix representation of the continuous trajectory \(\mathbf{x}(t)\).
+The resulting \(X\in\mathbb{R}^{T\times N}\) is the blood-oxygen-level-dependent (BOLD) signal used in subsequent analyses and is the discrete matrix representation of the continuous trajectory \(\mathbf{x}(t)\).
 
 The Hilbert transform then gave the analytic signal, with instantaneous amplitude and phase
 \begin{align}
@@ -275,7 +282,19 @@ Phase-locking was measured by the phase-locking value \citep{lachaux1999measurin
 p_{jk}(t_0) = \left|\frac{1}{w}\sum_{t=t_0}^{t_0+w-1} e^{i(\theta_j(t) - \theta_k(t))}\right|.
 \end{equation}
 Sliding the window by 1 TR across the recording gives each measure as a function of \(t_0\), summarised by its mean and standard deviation across all windows.
-Chance levels were estimated cohort-wide by coupling the first-order vMLE mode of each run with the global and network order parameters of the same participant's other runs, which keeps each trajectory's own dynamics but removes any relationship between them, giving means of about 0 for radius correlation and 0.49 for phase-locking across 9,912 pairings per target.
+Chance levels were estimated cohort-wide by coupling each vMLE mode of each run with the global and network order parameters of the same participant's other runs, which keeps each trajectory's own dynamics but removes any relationship between them, separately for the first-order mode and each second-order mode at the run's own selected bandwidth.
+This gave means of about 0 for radius correlation and 0.49 for phase-locking for the first-order mode and second-order mode 1, and 0.45 for phase-locking for mode 2, across 9,912 and 9,856 pairings per target for the first and second order, respectively.
+The chance levels of the coupling between the two second-order modes were estimated likewise, by coupling mode 1 of each run with mode 2 of the same participant's other runs, giving about 0 for radius correlation and 0.46 for phase-locking.
+
+For the coupling of the vMLE modes with the order parameters, the two measures were combined into a single coupling measure.
+Each measure's mean across windows was first rescaled so that its chance level is 0 and perfect coupling 1, and the two were then averaged,
+\begin{equation}
+C_{jk} = \frac{1}{2}\left(\frac{\bar c_{jk}-c_0}{1-c_0}+\frac{\bar p_{jk}-p_0}{1-p_0}\right),
+\end{equation}
+where \(\bar c_{jk}\) and \(\bar p_{jk}\) are the means of \(c_{jk}(t_0)\) and \(p_{jk}(t_0)\) across all windows, and \(c_0\) and \(p_0\) their chance levels for the same mode and order parameter.
+The combined coupling is therefore 0 on average for unrelated trajectories, with 5th and 95th percentiles of \(-0.14\) and 0.15 across the chance pairings of single datasets, and of \(-0.20\) and 0.16 for second-order mode 2, and 1 when the two trajectories' radii are perfectly correlated and their phases perfectly locked.
+Its two components were also analysed separately and are reported in Appendix~\ref{app:von Mises Laplacian Eigenmaps}.
+For the coupling between two vMLE modes, the two measures were kept separate, as they need not change together when the modes rotate at different frequencies (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}).
 
 \subsection{Kuramoto Order Parameter}\label{subsec:Methods|Kuramoto Order Parameter}
 
@@ -289,7 +308,7 @@ As the radius expected for unrelated phases shrinks with the number of regions, 
 
 This reduction was applied to the global representation and each network in every dataset, yielding 9 order-parameter trajectories per dataset, 12,744 in total.
 Each trajectory was summarised by \(\bar r\), \(\sigma_r\), \(\bar f\), \(\sigma_f\), and \(d\) and inspected visually as in Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}.
-Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied separately for each statistic across the 8 networks, and across the global comparison's four statistics as a separate family.
+Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied separately for each statistic across the 8 networks, and across the global comparison's four statistics, \(\bar r\), \(\sigma_r\), \(\bar f\), and \(\sigma_f\), as a separate family.
 The variance of \(\bar r\), \(\sigma_r\), \(\bar f\), and \(\sigma_f\), globally and per network, was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
 The global and network order parameters also served as the reference trajectories for the coupling analyses of the vMLE modes (Sections~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis} and~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}).
 
@@ -387,6 +406,7 @@ Each region contributes one point on the unit circle to \(\mathbf{u}(t)\), so it
 \lVert\mathbf{u}(t)\rVert^2=\sum_{n=1}^{N}\bigl(\cos^2\phi_n(t)+\sin^2\phi_n(t)\bigr)=N,
 \end{equation}
 for every \(t\).
+The state space in Figure~\ref{fig:vmle-framework}b shows this embedding for one run, projected onto its first three principal components.
 Its dot product with another timepoint recovers \(S_{tt'}\) directly, by the same cosine angle-difference identity used above,
 \begin{equation}
 \mathbf{u}(t)\cdot\mathbf{u}(t')=\sum_{n=1}^{N}\cos\bigl(\phi_n(t)-\phi_n(t')\bigr)=N\,S_{tt'}.
@@ -413,9 +433,9 @@ The Laplacian eigenmaps framework, and its convergence results in the correspond
 
 \subsubsection{Normalised Graph Laplacian and Embedding}\label{subsubsec:Methods|von Mises Laplacian Eigenmaps|Normalised Graph Laplacian and Embedding}
 
-We normalise \(A\) symmetrically rather than row-stochastically, \(\widehat{A}=D^{-1/2}AD^{-1/2}\) with \(D=\operatorname{diag}(A\mathbf{1})\), because only the symmetric result has an orthonormal eigenbasis under the standard inner product, which the embedding below depends on \citep{belkin2003laplacian}.
+We normalise \(A\) symmetrically rather than row-stochastically, \(\widehat{A}=D^{-1/2}AD^{-1/2}\) with \(D=\operatorname{diag}(A\mathbf{1})\), because only the symmetric result has an orthonormal eigenbasis under the standard inner product, which the embedding below depends on \citep{vonluxburg2007tutorial}.
 This gives the normalised graph Laplacian \(L=I-\widehat{A}\), which shares eigenvectors with \(\widehat{A}\), its eigenvalues \(\lambda\) related to those of \(\widehat{A}\), \(\mu\), by \(\lambda=1-\mu\).
-Its eigenvectors approximate those of \(\mathcal{L}\) when the timepoints sample \(\mathcal{M}\) uniformly, and otherwise those of a version of \(\mathcal{L}\) weighted by the sampling density.
+Its eigenvectors approximate those of \(\mathcal{L}\) when the timepoints sample \(\mathcal{M}\) uniformly, and otherwise those of a version of \(\mathcal{L}\) weighted by the sampling density \citep{coifman2006diffusion}.
 Since this construction depends only on \(A\), and \(A\) is identical whether built from the von Mises affinity or from the Gaussian kernel on \(\mathbf{u}(t)\), \(L\) itself is the same matrix either way, not merely an analogous one.
 
 The largest eigenvalue of \(\widehat{A}\) is \(1\), corresponding to the trivial Laplacian eigenvalue \(0\) and an eigenvector proportional to \(D^{1/2}\mathbf{1}\), the symmetric-normalised form of the constant vector, so we discard it as carrying no information distinguishing timepoints, leaving at most \(T-1\) nontrivial eigenvectors.
@@ -438,7 +458,7 @@ In finite data, \(\kappa\) trades off two failure modes.
 If \(\kappa\) is too small, a point's neighbourhood holds too few strongly weighted samples to represent local geometry reliably.
 If \(\kappa\) is too large, affinities become too uniform to capture any local variation.
 Because larger \(\kappa\) only flattens affinities further with no natural ceiling, we fix a practical upper bound from the known range of the dissimilarity itself, rather than from \(\kappa\) directly.
-Since \(1-S_{tt'}\le2\), the smallest affinity attainable at a given \(\kappa\) is \(A_{tt'}(\kappa)=\exp(-2/\kappa)\), and setting \(\kappa=2\) makes this minimum \(e^{-1}\approx0.37\), so even the least similar pair of configurations retains roughly a third of the maximum affinity rather than being driven toward zero.
+Since \(1-S_{tt'}\le2\), the smallest affinity attainable at a given \(\kappa\) is \(A_{tt'}(\kappa)=\exp(-2/\kappa)\), and setting \(\kappa=2\) makes this minimum \(e^{-1}\approx0.37\), so even the least similar pair of configurations retains roughly a third of the maximum affinity rather than being driven towards zero.
 We therefore treat \(\kappa\in(0,2]\) as the practical range of the bandwidth, its upper limit fixed on this basis rather than as a theoretical bound.
 This ceiling is only a stopping point for the search, since the selection in Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation} favours the smallest \(\kappa\) the data can support, locality being what lets the graph Laplacian approximate the manifold's geometry.
 
@@ -515,11 +535,11 @@ The trajectory summary statistics \(\bar r_1\), \(\sigma_{r_1}\), \(\bar f_1\), 
 Rest-versus-movie differences were compared following Section~\ref{subsec:Methods|Statistical Comparisons}, with Benjamini--Hochberg correction applied across these 5 statistics.
 The variance of the first four was decomposed into participant, condition, and run components following Section~\ref{subsec:Methods|Variance Decomposition}.
 
-Coupling between \(z_1(t)\) and the global and each of the 8 networks' order parameters (Section~\ref{subsec:Methods|Kuramoto Order Parameter}) was assessed using the sliding-window radius correlation and phase-locking value (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}), with the variance of both measures, globally and per network, decomposed following Section~\ref{subsec:Methods|Variance Decomposition}.
+Coupling between \(z_1(t)\) and the global and each of the 8 networks' order parameters (Section~\ref{subsec:Methods|Kuramoto Order Parameter}) was assessed using the combined coupling and its two components, the sliding-window radius correlation and phase-locking value (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}), with the variance of all three measures, globally and per network, decomposed following Section~\ref{subsec:Methods|Variance Decomposition}.
 Each network's coupling with \(z_1(t)\) was compared between rest and movie-watching following Section~\ref{subsec:Methods|Statistical Comparisons}, Benjamini--Hochberg corrected across the 8 networks within each measure.
 The global comparison was tested on its own and left uncorrected.
 
-To test whether the 8 networks organise consistently with respect to the first-order representation alone, each network's mean coupling with \(z_1(t)\) across all datasets of a condition was clustered using \(k\)-means with 50 initialisations and a fixed seed of 0, separately for each coupling measure and condition, with \(k\) selected by silhouette score \citep{rousseeuw1987silhouettes} swept from \(k=2\) to \(7\).
+To test whether the 8 networks organise consistently with respect to the first-order representation alone, each network's mean coupling with \(z_1(t)\) across all datasets of a condition was clustered using \(k\)-means with 50 initialisations and a fixed seed of 0, separately for each condition, on the combined coupling and on each of its two components, with \(k\) selected by silhouette score \citep{rousseeuw1987silhouettes} swept from \(k=2\) to \(7\).
 Because silhouette cannot compare against a single cluster, whether \(k=2\) improved on no split at all was tested separately for the cohort-mean clustering with a gap statistic \citep{tibshirani2001estimating}, comparing within-cluster log-inertia at each \(k\) against 500 reference datasets drawn uniformly over the same range, \(k=2\) accepted over \(k=1\) when its gap exceeded that of \(k=1\) by more than one reference standard error.
 Clustering was performed at two levels, on the cohort-mean values and, separately, on each dataset's own 8 networks with 10 initialisations per dataset, with the silhouette-best \(k\) selected independently at each level and each network's own silhouette value reported as its fit to its cluster.
 The resulting pooled clusters were labelled C1, containing the dorsal attention, salience/ventral attention, somatomotor, and visual networks, and C2, containing the control, default mode, and limbic networks.
@@ -533,9 +553,9 @@ The second-order modal representation (\(M=2\), Section~\ref{subsubsec:Methods|v
 Each mode's trajectory summary statistics \(\bar r_m\), \(\sigma_{r_m}\), \(\bar f_m\), \(\sigma_{f_m}\), and \(d_m\) (\(m=1,2\)) were derived, compared between conditions, and their variance decomposed (Section~\ref{subsec:Methods|Variance Decomposition}) as for the first-order representation, Benjamini--Hochberg corrected separately within each mode's 5 statistics.
 Each mode's coupling with the global and each network's order parameter, its variance decomposition, and rest-versus-movie comparison followed the same procedure as the first-order representation, applied separately within each mode.
 
-Mutual coupling between \(z_1(t)\) and \(z_2(t)\), radius correlation and phase-locking, was assessed with the same sliding-window procedure and compared between conditions following Section~\ref{subsec:Methods|Statistical Comparisons}.
+Mutual coupling between \(z_1(t)\) and \(z_2(t)\) was assessed by radius correlation and phase-locking, kept separate rather than combined, with the same sliding-window procedure and compared between conditions following Section~\ref{subsec:Methods|Statistical Comparisons}.
 Each dataset's mode-2-to-mode-1 mean-frequency ratio was plotted against both coupling measures across all qualifying datasets, and the two coupling regimes were separated at the ratio where the mean radius correlation, binned in steps of 0.1, crossed zero.
-This ratio was also compared between rest and movie-watching, alongside the two coupling measures, Benjamini--Hochberg corrected across these 3 metrics as one family, each reported with the mean and s.d. of its paired difference and \(d_{RM}\) with its 95\% confidence interval.
+This ratio was also compared between rest and movie-watching, alongside the two coupling measures, Benjamini--Hochberg corrected across these 3 metrics as one family, each reported with the mean and s.d.\ of its paired difference and \(d_z\) with its 95\% confidence interval.
 Within each condition, the ratio was further summarised by its median across participants.
 To test whether the 8 networks organise consistently with respect to both modes, the same clustering procedure (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}) was applied, each network's point now its mean coupling with modes 1 and 2 jointly, each axis standardised across the 8 networks, replacing the single first-order value.
 

@@ -1,8 +1,9 @@
 """Coupling of the two second-order modes with the order parameter, globally and per network.
 
 For each participant, condition (rest, movie), mode (1, 2) and category (global or one of
-the 8 networks), averages over runs the mode's radius correlation and phase-locking with
-the whole-brain order parameter (global) or with each network's own order parameter.
+the 8 networks), averages over runs the mode's coupling (combined_coupling.py) and its two
+components, radius correlation and phase-locking, with the whole-brain order parameter
+(global) or with each network's own order parameter.
 figure_second_order_networks.py imports this module for these per-participant values and
 for the shared network order, names and colours.
 
@@ -22,7 +23,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from analysis.viz.style import LIGHT_GREY, MEAN_COLOR
+from analysis.viz.style import LIGHT_GREY
+
+import combined_coupling as cc
 
 HERE = Path(__file__).parent
 
@@ -43,39 +46,37 @@ NETWORK_ORDER = [
 ]
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
 }
 CONDITIONS = ["rest", "movie"]
 CONDITION_LABELS = {"rest": "Rest", "movie": "Movie"}
-MEASURES = [("radius_correlation_mean", "Radius correlation"), ("phase_locking_mean", "Phase-locking")]
+MEASURES = [(measure, cc.LABELS[measure]) for measure in cc.MEASURES]
 WHOLE_BRAIN_COLOUR = LIGHT_GREY
-MEDIAN_COLOUR = "black"
-MEAN_COLOUR = MEAN_COLOR
 
 
 def per_subject_condition_means() -> pd.DataFrame:
     """One row per (subject, condition, mode, category), category being 'Global' or one of the 8
     networks, with each participant's runs within a condition averaged."""
-    network = pd.read_csv(NETWORK_COUPLING)
+    network = cc.read_network_coupling(NETWORK_COUPLING, 2)
     network = network[network.network.isin(NETWORK_ORDER)]
     network_means = (
         network.groupby(["subject", "condition", "mode", "network"], as_index=False)[
-            ["radius_correlation_mean", "phase_locking_mean"]
+            cc.MEASURES
         ]
         .mean()
         .rename(columns={"network": "category"})
     )
     network_means["category"] = network_means["category"].map(NETWORK_FULL_NAME)
 
-    whole_brain = pd.read_csv(WHOLE_BRAIN_COUPLING)
+    whole_brain = cc.add_coupling(pd.read_csv(WHOLE_BRAIN_COUPLING), "Global", 2)
     whole_brain_means = whole_brain.groupby(["subject", "condition", "mode"], as_index=False)[
-        ["radius_correlation_mean", "phase_locking_mean"]
+        cc.MEASURES
     ].mean()
     whole_brain_means["category"] = "Global"
 
@@ -85,7 +86,7 @@ def per_subject_condition_means() -> pd.DataFrame:
 def summarise(per_subject: pd.DataFrame) -> pd.DataFrame:
     """Mean and between-participant s.d. per (category, condition, mode, measure)."""
     summary = per_subject.groupby(["category", "condition", "mode"], as_index=False)[
-        ["radius_correlation_mean", "phase_locking_mean"]
+        cc.MEASURES
     ].agg(["mean", "std"])
     summary.columns = ["category", "condition", "mode"] + [
         f"{measure}_{statistic}" for measure, statistic in summary.columns[3:]

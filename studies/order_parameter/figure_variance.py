@@ -31,6 +31,7 @@ from analysis import networks as d
 from analysis.paths import publish_figure
 from analysis.variance import variance_decomposition
 from analysis.viz.style import (
+    white_text,
     DOUBLE_COLUMN_MM,
     STYLE,
     VARIANCE_COLORS,
@@ -70,10 +71,10 @@ LARGE_LABEL_STYLE = {
 }
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
@@ -89,7 +90,6 @@ def whole_brain_decomposition() -> pd.DataFrame:
         {
             "metric": metric,
             **variance_decomposition(table, metric),
-            "total_sd": table[metric].std(),
         }
         for metric in METRICS
     ]
@@ -106,7 +106,6 @@ def network_decomposition() -> pd.DataFrame:
             "network": network,
             "metric": metric,
             **variance_decomposition(group, metric),
-            "total_sd": group[metric].std(),
         }
         for network, group in table.groupby("network", sort=False)
         for metric in METRICS
@@ -127,12 +126,12 @@ def _stacked_bar(
         ax.bar(labels, heights, bottom=bottom, color=color, width=0.9, label=LEVEL_NAMES[level])
         for x, (bottom_value, height) in enumerate(zip(bottom, heights, strict=True)):
             if show_weighted:
-                text = f"{bar_number(height, decimals=2)} | {bar_number(height * total_sd[x])}"
+                text = f"{bar_number(height, decimals=2)} | {bar_number(np.sqrt(height) * total_sd[x])}"
             else:
                 text = f"{bar_number(height, decimals=2)}"
             ax.text(
                 x, bottom_value + height / 2, text,
-                ha="center", va="center", color="#202020", fontsize=bar_fontsize,
+                ha="center", va="center", gid="segment", **white_text(), fontsize=bar_fontsize,
             )
         bottom += heights
     for x, sd in enumerate(total_sd):

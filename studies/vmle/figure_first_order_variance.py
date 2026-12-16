@@ -6,8 +6,8 @@ vmle_first_order_variance_networks.pdf (Appendix D, first-order analysis).
 Splits the variance of each statistic into participant, condition (within participant)
 and run (within condition) fractions, as order_parameter/figure_variance.py does for the
 order parameter. The whole-brain figure covers the first-order mode's mean radius, radius
-s.d., mean frequency and frequency s.d.; the network figure covers its coupling (radius
-correlation, phase-locking) with the global order parameter (ID 0) and with each network's
+s.d., mean frequency and frequency s.d.; the network figure covers its coupling (the combined
+coupling, radius correlation, phase-locking) with the global order parameter (ID 0) and with each network's
 order parameter. Each segment shows its fraction and that fraction times the total s.d.,
 which is printed above each bar.
 
@@ -29,6 +29,7 @@ import pandas as pd
 from analysis.paths import publish_figure
 from analysis.variance import variance_decomposition
 from analysis.viz.style import (
+    white_text,
     DOUBLE_COLUMN_MM,
     STYLE,
     VARIANCE_COLORS,
@@ -41,15 +42,16 @@ from analysis.viz.style import (
 )
 
 import analyse_second_order_clusters as d
+import combined_coupling as cc
 
 HERE = Path(__file__).parent
 
 NETWORK_FULL_NAME = {
     "Cont": "Control",
-    "Default": "Default Mode",
-    "DorsAttn": "Dorsal Attention",
+    "Default": "Default mode",
+    "DorsAttn": "Dorsal attention",
     "Limbic": "Limbic",
-    "SalVentAttn": "Salience/Ventral Attention",
+    "SalVentAttn": "Salience/ventral attention",
     "SomMot": "Somatomotor",
     "Subcortex": "Subcortex",
     "Vis": "Visual",
@@ -66,10 +68,7 @@ WHOLE_BRAIN_METRICS = {
 # Frequencies are stored in Hz and shown in mHz (fractions are scale-invariant),
 # so the weighted-s.d. labels fit the bar width.
 WHOLE_BRAIN_SCALES = {"vmle_mean_frequency_hz": 1000, "vmle_std_frequency_hz": 1000}
-NETWORK_METRICS = {
-    "radius_correlation_mean": "radius correlation",
-    "phase_locking_mean": "phase-locking",
-}
+NETWORK_METRICS = {measure: label.lower() for measure, label in cc.LABELS.items()}
 WHOLE_BRAIN_SOURCE = HERE / "results" / "first_order_cohort" / "dataset_metrics.csv"
 WHOLE_BRAIN_COUPLING_SOURCE = HERE / "results" / "first_order_cohort" / "run_comparison.csv"
 NETWORK_SOURCE = HERE / "results" / "first_order_coupling" / "dataset_network_coupling.csv"
@@ -92,7 +91,7 @@ def whole_brain_decomposition() -> pd.DataFrame:
     for metric, scale in WHOLE_BRAIN_SCALES.items():
         table[metric] = table[metric] * scale
     rows = [
-        {"metric": metric, **variance_decomposition(table, metric), "total_sd": table[metric].std()}
+        {"metric": metric, **variance_decomposition(table, metric)}
         for metric in WHOLE_BRAIN_METRICS
     ]
     return pd.DataFrame(rows)
@@ -104,21 +103,21 @@ def whole_brain_coupling_decomposition() -> pd.DataFrame:
     column."""
     table = pd.read_csv(WHOLE_BRAIN_COUPLING_SOURCE, dtype={"subject": str})
     table = table.rename(columns={"phase_locking_1_1_mean": "phase_locking_mean"})
+    table = cc.add_coupling(table, "Global", 1)
     rows = [
-        {"metric": metric, **variance_decomposition(table, metric), "total_sd": table[metric].std()}
+        {"metric": metric, **variance_decomposition(table, metric)}
         for metric in NETWORK_METRICS
     ]
     return pd.DataFrame(rows)
 
 
 def network_decomposition() -> pd.DataFrame:
-    table = pd.read_csv(NETWORK_SOURCE, dtype={"subject": str})
+    table = cc.add_coupling(pd.read_csv(NETWORK_SOURCE, dtype={"subject": str}), "network", 1)
     rows = [
         {
             "network": network,
             "metric": metric,
             **variance_decomposition(group, metric),
-            "total_sd": group[metric].std(),
         }
         for network, group in table.groupby("network", sort=False)
         for metric in NETWORK_METRICS
@@ -138,8 +137,8 @@ def _stacked_bar(
         heights = decomposition[level].to_numpy()
         ax.bar(labels, heights, bottom=bottom, color=color, width=0.9, label=LEVEL_NAMES[level])
         for x, (bottom_value, height) in enumerate(zip(bottom, heights, strict=True)):
-            text = f"{bar_number(height, decimals=2)} | {bar_number(height * total_sd[x])}" if show_weighted else f"{bar_number(height, decimals=2)}"
-            ax.text(x, bottom_value + height / 2, text, ha="center", va="center", color="#202020", fontsize=bar_fontsize)
+            text = f"{bar_number(height, decimals=2)} | {bar_number(np.sqrt(height) * total_sd[x])}" if show_weighted else f"{bar_number(height, decimals=2)}"
+            ax.text(x, bottom_value + height / 2, text, ha="center", va="center", gid="segment", **white_text(), fontsize=bar_fontsize)
         bottom += heights
     for x, sd in enumerate(total_sd):
         ax.text(x, 1.04, format_number(sd), ha="center", va="bottom", fontsize=sd_fontsize, color="0.2")
@@ -149,7 +148,7 @@ def _stacked_bar(
 
 def plot_whole_brain(decomposition: pd.DataFrame) -> Path:
     with plt.rc_context(LARGE_LABEL_STYLE):
-        fig, ax = plt.subplots(figsize=figure_size(DOUBLE_COLUMN_MM, 57), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=figure_size(DOUBLE_COLUMN_MM, 80), constrained_layout=True)
         labels = [WHOLE_BRAIN_METRICS[metric] for metric in decomposition.metric]
         _stacked_bar(ax, labels, decomposition, show_weighted=True, large_text=True)
         fig.legend(loc="outside upper center", ncol=3, handlelength=1.2, frameon=False)
@@ -165,7 +164,7 @@ def plot_network(whole_brain_coupling: pd.DataFrame, decomposition: pd.DataFrame
     order = d.NETWORKS_NUMBERED
     with plt.rc_context(LARGE_LABEL_STYLE):
         fig, axes = plt.subplots(
-            len(NETWORK_METRICS), 1, figsize=figure_size(DOUBLE_COLUMN_MM, 44 * len(NETWORK_METRICS)),
+            len(NETWORK_METRICS), 1, figsize=figure_size(DOUBLE_COLUMN_MM, 64 * len(NETWORK_METRICS)),
             constrained_layout=True, sharex=True,
         )
         for row, metric in enumerate(NETWORK_METRICS):

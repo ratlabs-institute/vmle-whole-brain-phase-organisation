@@ -2,11 +2,9 @@
 
 Paper figure: vmle_first_order_example.pdf (Appendix D, first-order analysis).
 
-Reads trajectories.npz, coordinate_metrics.csv and selections.csv from
-results/first_order_example/, written by compute_first_order_example.py. One column per
-run index: the rest and movie trajectories on the disk, each annotated with its selected
-bandwidth kappa and its radius, frequency and direction-fraction summary, then the two
-runs' radius and phase traces overlaid.
+Reads trajectories.npz from results/first_order_example/, written by
+compute_first_order_example.py. One column per run index: the rest and movie trajectories
+on the disk, then the two runs' radius and phase traces overlaid.
 
 Usage
 -----
@@ -22,7 +20,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 from matplotlib.lines import Line2D
 
 from analysis.paths import publish_figure
@@ -55,44 +52,20 @@ def _wrapped_for_plotting(
     return np.insert(time.astype(float), jumps, np.nan), np.insert(phase, jumps, np.nan)
 
 
-def _metric_row(metrics: pd.DataFrame, run: str) -> pd.Series:
-    return metrics[(metrics.run == run) & (metrics.coordinate == "vMLE_first_order")].iloc[0]
-
-
-def _annotate_mode(panel: plt.Axes, row: pd.Series, kappa: float) -> None:
-    panel.text(
-        0.5,
-        -0.10,
-        (
-            rf"$\kappa={kappa:.2f}$" + "\n"
-            rf"$r_1={row.mean_radius:.2f}\pm{row.std_radius:.2f}$" + "\n"
-            rf"$f_1={1000 * row.mean_frequency_hz:.0f}\pm"
-            rf"{1000 * row.std_frequency_hz:.0f}$ mHz" + "\n"
-            rf"$d_1={row.direction_fraction:.2f}$"
-        ),
-        transform=panel.transAxes,
-        ha="center",
-        va="top",
-        fontsize=5,
-    )
-
-
 def plot_trajectories() -> Path:
     """Four columns, one per run index (1-4): a rest disk and a movie disk
     stacked on top (rows 1-2), then that index's rest and movie radius and
     phase traces overlaid together below (rows 3-4). Run index is given once
     as a column header above row 1, and condition once as a row label to the
     left of rows 1-2, matching the order-parameter illustration figure."""
-    metrics = pd.read_csv(RESULTS / "coordinate_metrics.csv")
-    selections = pd.read_csv(RESULTS / "selections.csv").set_index("run")
     archive = np.load(RESULTS / "trajectories.npz")
     trajectories = {run: archive[f"{run}_vmle_first_order"] for run in RUNS}
     display_radius = 1.04 * max(np.abs(path).max() for path in trajectories.values())
     n_columns = len(RUN_INDICES)
 
     with plt.rc_context(STYLE):
-        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 127), constrained_layout=True)
-        grid = figure.add_gridspec(4, n_columns, height_ratios=[1, 1, 0.8, 0.8], hspace=0.15, wspace=0.3)
+        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 118), constrained_layout=True)
+        grid = figure.add_gridspec(4, n_columns, height_ratios=[1, 1, 0.8, 0.8], hspace=0.08, wspace=0.3)
 
         disk_axes = {condition: [] for condition in CONDITIONS}
         points = None
@@ -101,9 +74,6 @@ def plot_trajectories() -> Path:
                 run = f"{CONDITION_PREFIX[condition]}{index}"
                 panel = figure.add_subplot(grid[row, col])
                 points = draw_trajectory(panel, trajectories[run], radius=display_radius, point_size=0.2)
-                _annotate_mode(
-                    panel, _metric_row(metrics, run), float(selections.loc[run, "selected_kappa"]),
-                )
                 disk_axes[condition].append(panel)
 
         all_disk_axes = disk_axes["rest"] + disk_axes["movie"]

@@ -1,4 +1,4 @@
-% !TEX root = ../../styles/springer/main_physical_springer.tex
+% !TEX root = ../../styles/ratpress/main_digital_ratpress.tex
 \section{Discussion}\label{sec:discussion}
 
 Our goal was to construct a representation of brain-state trajectories that is intrinsic to their hypothesised low-dimensional state space \(\mathcal{M}\), continuous in time, of consistent form, and predictable, a combination that, to our knowledge, no existing representation has been shown to provide.
@@ -16,7 +16,7 @@ The leading cycle, captured by the first mode of both representations, follows t
 The second mode of the second-order representation shows that there is more than one cycle in both conditions.
 In most datasets it rotated at a frequency similar to the first but with an unrelated phase and an anti-correlated radius, a distinct cycle that the phase state alternates with.
 In the remaining datasets it rotated about twice as fast, with a positively correlated radius, consistent with a harmonic of the first.
-Movie-watching shifted the balance between these cycles, resolving more orders and fewer harmonic second modes (Figures~\ref{fig:vmle-mode-order}b and~\ref{fig:vmle-second-order-mode-coupling}).
+Movie-watching shifted the balance between these cycles, resolving more orders and fewer harmonic second modes (Figures~\ref{fig:vmle-mode-order}b, c and~\ref{fig:vmle-second-order-mode-coupling}).
 In the eigenvalue spectra, the first mode became less smooth, the second stayed nearly unchanged, and those from the third on became smoother (Figure~\ref{fig:vmle-spectrum}c--j).
 At rest, the leading cycle dominates, in some datasets so much that its own harmonic appears before a second cycle.
 During movie-watching it stands out less, and the other cycles become smoother and easier to resolve, consistent with naturalistic input engaging additional coordinated dynamics.
@@ -29,18 +29,18 @@ As the Yeo parcellation is itself debated, this is agreement with a reference sc
 Movie-watching narrowed this split without reversing it, mainly because sensory/attention networks followed the leading cycle less closely.
 As naturalistic stimuli drive sensory cortices in a reliable, stimulus-locked way \citep{hasson2004intersubject}, external input may partly pull their phases away from the shared slow oscillation and onto the stimulus, in line with the leading cycle standing out less in \(\mathcal{M}_\phi\).
 The default mode network stood out from this split in the second-order representation.
-It followed the leading cycle only weakly, yet it was the only network to follow the second cycle clearly above chance, and only at rest.
+It followed the leading cycle only weakly, yet it was the only network to follow the second cycle clearly above chance, most strongly at rest.
 At rest, the cycle that alternates with the shared slow oscillation is tied most closely to the default mode network, consistent with its proposed role in internally generated thought \citep{andrewshanna2014default,buckner2019brains}.
-During movie-watching this tie weakened markedly, its radius correlation falling to chance and its phase-locking dropping slightly.
+During movie-watching this tie weakened markedly, its coupling roughly halving, mostly as its radius correlation fell to chance.
 This fits evidence that narrative input locks default mode dynamics to the stimulus \citep{simony2016dynamic}, so that external input may draw the default mode network away from this cycle.
-The second cycle itself persisted, distinct in more datasets and alternating with the leading cycle as strongly as at rest, yet no network followed it in radius correlation, the global order parameter and most networks instead falling below chance.
+The second cycle itself persisted, distinct in more datasets and alternating with the leading cycle as strongly as at rest, yet only the default mode network still followed it clearly above chance, at about half its rest level, the global order parameter instead falling further below it.
 Whatever carries it during movie-watching is largely not captured by these network averages, whether because it spans or divides the networks used here or reflects a state of weak shared synchrony.
 
 Taken together, these results suggest that the brain coordinates its regional activity through a few recurring cycles, a shared slow oscillation graded along its processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the internally directed default mode network.
 External input such as a movie may shift the balance between them, loosening sensory systems from the shared oscillation, drawing the default mode network away from the second cycle, and making further modes easier to resolve.
 
 Two limitations stand out.
-First, the bandwidth \(\kappa\) was selected empirically, from each dataset's resolved order against surrogate thresholds, and higher orders resolved only at larger, less local bandwidths (Figure~\ref{fig:vmle-mode-order}c,d), although for the first two orders analysed here it varied little across datasets.
+First, the bandwidth \(\kappa\) was selected empirically, from each dataset's resolved order against surrogate thresholds, and higher orders resolved only at larger, less local bandwidths (Figure~\ref{fig:vmle-mode-order}d, e, g), although for the first two orders analysed here it varied little across datasets.
 This, however, is a limitation shared by all kernel-based methods, in which a bandwidth must always be chosen.
 Second, our results rest on one modality, fMRI, an indirect measure of neural activity \citep{logothetis2001neurophysiological}, on one frequency band, and on one parcellation and network scheme, so how they depend on these choices remains to be explored.
 
@@ -48,4 +48,4 @@ We see two main directions for this work.
 The first is to extend it to a wider range of cohorts, parcellations, and network schemes, and to electromagnetic recordings, which measure neural activity more directly.
 It would also be interesting to see what the framework identifies in disorders in which the coordination and timing of regional activity are altered, such as schizophrenia \citep{lee2018restingstate}.
 The second addresses the other part of our motivation, using the representation to learn the governing dynamics directly from data and so bridge the analysis and modelling of brain-state dynamics.
-Sparse regression methods such as SINDy \citep{brunton2016discovering} suit this well, as they work best on low-dimensional coordinates that are smooth in time and follow predictable dynamics, which the modal representation provides, making a parsimonious model more likely to be found.
+Sparse regression methods such as sparse identification of nonlinear dynamics (SINDy) \citep{brunton2016discovering} suit this well, as they work best on low-dimensional coordinates that are smooth in time and follow predictable dynamics, which the modal representation provides, making a parsimonious model more likely to be found.

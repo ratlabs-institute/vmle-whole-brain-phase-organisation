@@ -26,11 +26,13 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+import combined_coupling as cc
+
 HERE = Path(__file__).parent
 SOURCE = HERE / "results" / "second_order_coupling" / "mode_network_dataset.csv"
 RESULTS = HERE / "results" / "second_order_cluster_count"
-MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
-MEASURE_LABELS = {"radius_correlation_mean": "Radius corr.", "phase_locking_mean": "Phase-locking"}
+MEASURES = cc.MEASURES
+MEASURE_LABELS = cc.SHORT_LABELS
 CONDITIONS = ["rest", "movie"]
 NETWORKS = ["SalVentAttn", "SomMot", "DorsAttn", "Vis", "Subcortex", "Cont", "Default", "Limbic"]
 K_MAX = 7
@@ -160,17 +162,20 @@ def build_table(
 
     measure_header = " & ".join(f"\\multicolumn{{2}}{{c}}{{{MEASURE_LABELS[measure]}}}" for measure in MEASURES)
     condition_header = " & ".join(condition.title() for _, condition in columns)
+    n_columns = 1 + len(columns)
+    column_spec = "l" + "@{\\hspace{16pt}}".join("r@{\\hspace{4pt}}r" for _ in MEASURES)
+    cmidrules = "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(MEASURES)))
     return (
         "\\begin{table}[htbp]\n\\centering\n\\footnotesize\n"
-        "\\begin{tabular}{lr@{\\hspace{4pt}}r@{\\hspace{16pt}}r@{\\hspace{4pt}}r}\n\\toprule\n"
+        f"\\begin{{tabular}}{{{column_spec}}}\n\\toprule\n"
         f"$k$ & {measure_header} \\\\\n"
-        "\\cmidrule(lr){2-3}\\cmidrule(lr){4-5}\n"
+        f"{cmidrules}\n"
         f" & {condition_header} \\\\\n\\midrule\n"
-        "\\multicolumn{5}{l}{\\textit{Pooled (cohort-mean)}} \\\\\n"
+        f"\\multicolumn{{{n_columns}}}{{l}}{{\\textit{{Pooled (cohort-mean)}}}} \\\\\n"
         "\\midrule\n"
         f"{chr(10).join(pooled_rows)}\n"
         "\\midrule\n"
-        "\\multicolumn{5}{l}{\\textit{Per-dataset (mean $\\pm$ s.d.)}} \\\\\n"
+        f"\\multicolumn{{{n_columns}}}{{l}}{{\\textit{{Per-dataset (mean $\\pm$ s.d.)}}}} \\\\\n"
         "\\midrule\n"
         f"{chr(10).join(per_dataset_rows)}\n"
         "\\bottomrule\n\\end{tabular}\n"
@@ -189,7 +194,7 @@ def build_table(
 
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
-    dataset = pd.read_csv(SOURCE)
+    dataset = cc.read_network_coupling(SOURCE, 2)
 
     all_rows = []
     curves = {}

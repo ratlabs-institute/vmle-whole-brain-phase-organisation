@@ -28,6 +28,7 @@ python data/processing/atlases/build_atlases.py
 The script fetches the file from a fixed commit of the Tian repository and verifies its SHA-256 checksum.
 It then checks the file's regions, coverage, grayordinate axis, and network names before saving it to `schaefer_tian/`.
 The download is cached in the ignored `_sources/` folder.
+The inflated fsLR 32k surface that Figure 1 is drawn on is downloaded from TemplateFlow by `studies/vmle/figure_framework.py` and cached in the ignored `fsLR/` folder.
 
 ## Licence
 

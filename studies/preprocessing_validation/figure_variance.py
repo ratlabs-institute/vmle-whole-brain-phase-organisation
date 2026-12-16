@@ -26,6 +26,7 @@ import pandas as pd
 from analysis.paths import publish_figure
 from analysis.variance import variance_decomposition
 from analysis.viz.style import (
+    white_text,
     DOUBLE_COLUMN_MM,
     STYLE,
     VARIANCE_COLORS,
@@ -58,7 +59,7 @@ LARGE_LABEL_STYLE = {
 def plot(decomposition: pd.DataFrame) -> None:
     """Save a stacked bar chart of variance fractions, one bar per metric."""
     with plt.rc_context(LARGE_LABEL_STYLE):
-        fig, ax = plt.subplots(figsize=figure_size(DOUBLE_COLUMN_MM, 48), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=figure_size(DOUBLE_COLUMN_MM, 72), constrained_layout=True)
         bottom = np.zeros(len(decomposition))
         total_sd = decomposition["total_sd"].to_numpy()
         for level, color in zip(LEVELS, COLORS, strict=True):
@@ -68,10 +69,10 @@ def plot(decomposition: pd.DataFrame) -> None:
                 bottom=bottom, color=color, width=0.9, label=LEVEL_NAMES[level],
             )
             for x, (bottom_value, height) in enumerate(zip(bottom, heights, strict=True)):
-                weighted = height * total_sd[x]
+                weighted = np.sqrt(height) * total_sd[x]
                 ax.text(
                     x, bottom_value + height / 2, f"{bar_number(height, decimals=2)} | {bar_number(weighted)}",
-                    ha="center", va="center", color="#202020", fontsize=6,
+                    ha="center", va="center", gid="segment", **white_text(), fontsize=6,
                 )
             bottom += heights
         for x, sd in enumerate(total_sd):
@@ -96,7 +97,7 @@ def main() -> None:
     rows = []
     for metric in METRICS:
         fractions = variance_decomposition(table, metric)
-        rows.append({"metric": metric, **fractions, "total_sd": table[metric].std()})
+        rows.append({"metric": metric, **fractions})
 
     decomposition = pd.DataFrame(rows)
     decomposition.to_csv(RESULTS_DIR / "variance_decomposition.csv", index=False)

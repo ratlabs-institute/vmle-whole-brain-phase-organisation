@@ -1,6 +1,6 @@
 """Paired rest-vs-movie comparison of q_d (fraction above surrogate
 threshold), for each domain (region, timepoint) and measure (correlation,
-fisher), across the 177 participants, with d_RM and its 95% CI (Appendix B
+fisher), across the 177 participants, with d_z and its 95% CI (Appendix B
 table).
 
 Also gives the dataset-level numbers quoted in Appendix B: the lowest f_d of

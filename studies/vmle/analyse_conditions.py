@@ -1,6 +1,6 @@
 """Rest-versus-movie comparisons of the first- and second-order representations.
 
-Reproduces the q and d_RM [95% CI] columns, and the lowest direction fraction
+Reproduces the q and d_z [95% CI] columns, and the lowest direction fraction
 in any dataset, of these tables:
 - first-order trajectory statistics (Table vmle-first-order-paired), BH across
   the 5 statistics;
@@ -12,8 +12,11 @@ in any dataset, of these tables:
 - second-order coupling (Table vmle-second-order-network), BH across the 8
   networks per mode and measure, global row unadjusted.
 
+The coupling tables cover the combined coupling (combined_coupling.py) and its two
+components, radius correlation and phase-locking, each its own correction family.
+
 Each participant's runs are averaged within condition first, then compared with
-analysis.paired_comparison (Wilcoxon signed-rank p, d_RM and its t-based CI).
+analysis.paired_comparison (Wilcoxon signed-rank p, d_z and its t-based CI).
 
 Reads first_order_cohort/dataset_metrics.csv, first_order_coupling/
 subject_condition_coupling.csv, second_order_cohort/dataset_metrics.csv, and
@@ -35,10 +38,12 @@ from statsmodels.stats.multitest import multipletests
 
 from analysis.paired_comparison import paired_comparison
 
+import combined_coupling as cc
+
 RESULTS = Path(__file__).parent / "results"
 OUTPUT = RESULTS / "condition_comparisons"
 STATISTICS = ["mean_radius", "std_radius", "mean_frequency_hz", "std_frequency_hz", "direction_fraction"]
-COUPLING = ["radius_correlation_mean", "phase_locking_mean"]
+COUPLING = cc.MEASURES
 
 
 def compare(per_subject: pd.DataFrame, groups: list[str], metrics: list[str], family: list[str]) -> pd.DataFrame:
@@ -82,11 +87,12 @@ def report(name: str, table: pd.DataFrame) -> None:
 def main() -> None:
     first = pd.read_csv(RESULTS / "first_order_cohort" / "dataset_metrics.csv")
     first = first.rename(columns={f"vmle_{s}": s for s in STATISTICS} | {"phase_locking_1_1_mean": "phase_locking_mean"})
+    first = cc.add_coupling(first, "Global", 1)
     first_subject = first.groupby(["subject", "condition"])[STATISTICS + COUPLING].mean().reset_index()
     report("first_order_statistics", compare(first_subject, [], STATISTICS, []))
     print(f"lowest d_1 in any dataset: {first['direction_fraction'].min():.4f}")
 
-    first_networks = pd.read_csv(RESULTS / "first_order_coupling" / "subject_condition_coupling.csv")
+    first_networks = cc.add_coupling(pd.read_csv(RESULTS / "first_order_coupling" / "subject_condition_coupling.csv"), "network", 1)
     report("first_order_coupling", coupling_table(first_subject, first_networks, []))
 
     second = pd.read_csv(RESULTS / "second_order_cohort" / "dataset_metrics.csv")
@@ -96,9 +102,9 @@ def main() -> None:
     print("lowest d_m in any dataset:", second.groupby("mode")["direction_fraction"].min().round(4).to_dict())
 
     coupling = RESULTS / "second_order_coupling"
-    second_global = pd.read_csv(coupling / "mode_order_parameter_dataset.csv")
+    second_global = cc.add_coupling(pd.read_csv(coupling / "mode_order_parameter_dataset.csv"), "Global", 2)
     second_global = second_global.groupby(["subject", "condition", "mode"])[COUPLING].mean().reset_index()
-    second_networks = pd.read_csv(coupling / "mode_network_dataset.csv")
+    second_networks = cc.read_network_coupling(coupling / "mode_network_dataset.csv", 2)
     second_networks = second_networks.groupby(["subject", "condition", "mode", "network"])[COUPLING].mean().reset_index()
     report("second_order_coupling", coupling_table(second_global, second_networks, ["mode"]))
     print(f"\nSaved tables to {OUTPUT}")

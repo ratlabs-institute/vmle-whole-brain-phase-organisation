@@ -55,9 +55,10 @@ python reproduce.py
 ```
 
 Before the first run, request HCP S3 access at <https://db.humanconnectome.org> (this requires accepting the HCP data use terms), copy `.env.example` to `.env` and fill in the credentials.
+`python data/acquisition/hcp_young_adult/check_connection.py` checks that the credentials work.
 The data are not redistributed here.
 
-`reproduce.py` runs 52 steps in order, each script from its own folder, and stops at the first failure.
+`reproduce.py` runs 53 steps in order, each script from its own folder, and stops at the first failure.
 `python reproduce.py --list` shows the steps, `--from N` resumes at step N, and `--stage` runs only one stage:
 
 1. **data**: build the Schaefer-400 + Tian-S3 atlas, list the HCP Young Adult fMRI files, and fetch the 7T resting-state and movie-watching runs (ICA-FIX cleaned, MSMSulc, 2 mm) of every participant with both. Each recording is parcellated as it is fetched, and only the parcellated time series are kept, in `data/library/hcp_young_adult/fmri/parcellated/` (described in `data/library/hcp_young_adult/metadata.md`).
@@ -71,21 +72,25 @@ Each script can also be run on its own from its folder, for example `cd studies/
 
 | Figure | Script |
 | --- | --- |
-| 1 | `studies/vmle/figure_spectrum.py` |
-| 2 | `studies/vmle/figure_mode_order.py` |
-| 3 | `studies/vmle/figure_first_order_networks.py` |
-| 4 | `studies/vmle/figure_second_order_mode_coupling.py` |
-| 5 | `studies/vmle/figure_second_order_networks.py` |
-| 6, 7, 8 | `studies/preprocessing_validation/figure_summary.py`, `figure_spectrum.py`, `figure_variance.py` |
-| 9, 11 | `studies/connectivity/figure_connectivity.py` |
-| 10 | `studies/connectivity/figure_variance.py` |
-| 12, 13, 14 | `studies/order_parameter/figure_summary.py`, `figure_example.py`, `figure_variance.py` |
-| 15 | `studies/vmle/figure_first_order_example.py` |
-| 16, 17 | `studies/vmle/figure_first_order_variance.py` |
-| 18 | `studies/vmle/figure_first_order_cluster_agreement.py` |
-| 19 | `studies/vmle/figure_second_order_example.py` |
-| 20, 21 | `studies/vmle/figure_second_order_variance.py` |
-| 22 | `studies/vmle/figure_second_order_cluster_agreement.py` |
+| 1 | `studies/vmle/figure_framework.py` |
+| 2 | `studies/vmle/figure_spectrum.py` |
+| 3 | `studies/vmle/figure_mode_order.py` |
+| 4 | `studies/vmle/figure_first_order_networks.py` |
+| 5 | `studies/vmle/figure_second_order_mode_coupling.py` |
+| 6 | `studies/vmle/figure_second_order_networks.py` |
+| 7, 8, 9 | `studies/preprocessing_validation/figure_summary.py`, `figure_spectrum.py`, `figure_variance.py` |
+| 10, 12 | `studies/connectivity/figure_connectivity.py` |
+| 11 | `studies/connectivity/figure_variance.py` |
+| 13, 14, 15 | `studies/order_parameter/figure_summary.py`, `figure_example.py`, `figure_variance.py` |
+| 16 | `studies/vmle/figure_first_order_example.py` |
+| 17, 18 | `studies/vmle/figure_first_order_variance.py` |
+| 19 | `studies/vmle/figure_first_order_cluster_agreement.py` |
+| 20 | `studies/vmle/figure_second_order_example.py` |
+| 21, 22 | `studies/vmle/figure_second_order_variance.py` |
+| 23 | `studies/vmle/figure_second_order_cluster_agreement.py` |
+
+Figure 1 draws the brains on the fsLR 32k inflated surface from TemplateFlow, downloaded on the first run and cached in the ignored `data/processing/atlases/fsLR/` folder.
+The rest-versus-movie statistics in the appendix tables come from each study's `analyse_conditions.py`.
 
 All figures share one style, defined in `src/analysis/viz/style.py`, which bundles the Inter typeface (SIL Open Font Licence, `src/analysis/viz/fonts/`).
 

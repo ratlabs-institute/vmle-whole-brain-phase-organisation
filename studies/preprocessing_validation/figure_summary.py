@@ -20,20 +20,19 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.lines import Line2D
 from matplotlib.ticker import FormatStrFormatter, MultipleLocator
 
 from analysis.paths import publish_figure
 from analysis.viz.style import (
     DOUBLE_COLUMN_MM,
-    MEAN_COLOR,
     MOVIE,
     REST,
     STYLE,
     figure_size,
     label_panels,
     save_figure,
-    style_box,
+    box_legend_handles,
+    stat_box,
 )
 
 HERE = Path(__file__).parent
@@ -59,28 +58,11 @@ CONDITIONS = ["rest", "movie"]
 CONDITION_LABELS = {"rest": "Rest", "movie": "Movie"}
 REST_COLOUR = REST
 MOVIE_COLOUR = MOVIE
-MEDIAN_COLOUR = "black"
-MEAN_COLOUR = MEAN_COLOR
 
 
 def _box_and_diamond(axis, position: float, values: np.ndarray, colour: str) -> None:
-    artists = axis.boxplot(
-        [values],
-        positions=[position],
-        widths=0.6,
-        patch_artist=True,
-        showfliers=False,
-        whis=(5, 95),
-        medianprops={"color": MEDIAN_COLOUR, "linewidth": 1.1},
-        whiskerprops={"linewidth": 0.7},
-        capprops={"linewidth": 0.7},
-    )
-    style_box(artists, colour, alpha=0.72)
-    axis.errorbar(
-        [position], [values.mean()], yerr=[values.std()],
-        fmt="D", markersize=2.5, markerfacecolor=MEAN_COLOUR, markeredgecolor=MEAN_COLOUR,
-        ecolor=MEAN_COLOUR, elinewidth=0.7, capsize=1.5, linewidth=0, zorder=5,
-    )
+    """One box in the shared style (analysis.viz.style.stat_box)."""
+    stat_box(axis, position, values, colour)
 
 
 def plot_summary(table: pd.DataFrame) -> Path:
@@ -107,13 +89,7 @@ def plot_summary(table: pd.DataFrame) -> Path:
                 axis.set_title(title, loc="center", fontsize=8)
                 if row == 1:
                     axis.set_xticks([0, 1], [CONDITION_LABELS[c] for c in CONDITIONS])
-        handles = [
-            Line2D([0], [0], color=MEDIAN_COLOUR, linewidth=1.1, label="Median"),
-            Line2D(
-                [0], [0], marker="D", color=MEAN_COLOUR, markersize=3,
-                linewidth=0, label="Mean $\\pm$ s.d.",
-            ),
-        ]
+        handles = box_legend_handles()
         figure.legend(
             handles=handles, loc="outside upper center", ncol=2, handlelength=1.2, fontsize=8,
         )

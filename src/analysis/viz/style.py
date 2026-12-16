@@ -22,6 +22,7 @@ from matplotlib import font_manager
 from matplotlib.axes import Axes
 from matplotlib.category import StrCategoryFormatter
 from matplotlib.cm import ScalarMappable
+from matplotlib.textpath import TextPath
 from matplotlib.ticker import FixedFormatter
 from matplotlib.transforms import Bbox
 
@@ -158,6 +159,41 @@ def style_box(artists: dict, colour: str, alpha: float = 0.72) -> None:
             artist.set_color(line)
 
 
+# One style for every box in the figures: median line, interquartile box, whiskers at the
+# 5th and 95th percentiles, and a mean +/- s.d. diamond.
+MEDIAN_COLOR = "black"
+MEAN_MARKER_SIZE = 2.0
+
+
+def stat_box(axis: Axes, position: float, values, colour: str, width: float = 0.6) -> float:
+    """Draw one box of ``values`` at ``position`` in the shared style and return the top of
+    what it draws (the 95th-percentile whisker or the mean + s.d., whichever is higher)."""
+    values = np.asarray(values, dtype=float)
+    artists = axis.boxplot(
+        [values], positions=[position], widths=width, patch_artist=True, showfliers=False,
+        whis=(5, 95), medianprops={"color": MEDIAN_COLOR, "linewidth": 1.1},
+        whiskerprops={"linewidth": 0.7}, capprops={"linewidth": 0.7},
+    )
+    style_box(artists, colour, alpha=0.75)
+    axis.errorbar(
+        [position], [values.mean()], yerr=[values.std()],
+        fmt="D", markersize=MEAN_MARKER_SIZE, markerfacecolor=MEAN_COLOR, markeredgecolor=MEAN_COLOR,
+        ecolor=MEAN_COLOR, elinewidth=0.7, capsize=1.5, linewidth=0, zorder=5,
+    )
+    whisker_top = float(artists["caps"][1].get_ydata()[0])
+    return max(whisker_top, values.mean() + values.std())
+
+
+def box_legend_handles() -> list:
+    """Legend entries for stat_box: the median line and the mean +/- s.d. diamond."""
+    from matplotlib.lines import Line2D
+
+    return [
+        Line2D([0], [0], color=MEDIAN_COLOR, linewidth=1.1, label="Median"),
+        Line2D([0], [0], marker="D", color=MEAN_COLOR, markersize=MEAN_MARKER_SIZE + 0.5, linewidth=0, label="Mean $\\pm$ s.d."),
+    ]
+
+
 def bar_number(value: float, decimals: int | None = None) -> str:
     """A number for a label inside a narrow bar: ``decimals`` places if given, otherwise
     two significant figures (scientific below 0.001)."""
@@ -235,12 +271,56 @@ def stacked_colourbars(figure, cmaps, axes_above, label: str, bar_mm: float = 3.
             colourbar.set_label(label)
 
 
-def text_colour_on(colour) -> str:
-    """Dark or white text, whichever reads better on a background of ``colour``
-    (by its relative luminance), e.g. for numbers written on heatmap cells."""
-    red, green, blue = mcolors.to_rgb(colour)
-    luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue
-    return "#202020" if luminance > 0.45 else "white"
+# White text with a thin dark outline, readable on any fill, for numbers written inside
+# coloured elements (variance segments, heatmap cells, network nodes).
+def white_text() -> dict:
+    """Text keyword arguments for outlined white text."""
+    from matplotlib import patheffects
+    return {"color": "white", "path_effects": [patheffects.withStroke(linewidth=0.6, foreground="0.1")]}
+
+
+# Stacked bar segments smaller than this fraction are drawn but left unlabelled; the
+# figure captions state the threshold.
+SEGMENT_LABEL_THRESHOLD = 0.05
+
+
+def fit_segment_labels(figure, gap_pt: float = 0.6) -> None:
+    """Fit the numbers written inside stacked bar segments (texts with gid "segment").
+    A segment below SEGMENT_LABEL_THRESHOLD loses its label. Every other label in the
+    figure is set to one size: the largest at which a label fits inside a segment of
+    exactly SEGMENT_LABEL_THRESHOLD, and inside the width of its bar, so that every
+    labelled segment holds its numbers."""
+    labelled = [axis for axis in figure.axes if any(text.get_gid() == "segment" for text in axis.texts)]
+    if not labelled:
+        return
+    figure.canvas.draw()
+    scale = 1.0
+    kept = []
+    for axis in labelled:
+        to_display = axis.transData
+        smallest_segment = abs(to_display.transform((0, SEGMENT_LABEL_THRESHOLD))[1] - to_display.transform((0, 0))[1])
+        for text in [text for text in axis.texts if text.get_gid() == "segment"]:
+            x, y = text.get_position()
+            # A label sits at its segment's middle; on a boundary (a zero segment), the
+            # thinnest segment there is its own.
+            segment = min(
+                (patch for patch in axis.patches
+                 if patch.get_x() <= x <= patch.get_x() + patch.get_width()
+                 and patch.get_y() <= y <= patch.get_y() + patch.get_height()),
+                key=lambda patch: patch.get_height(),
+                default=None,
+            )
+            if segment is None or segment.get_height() < SEGMENT_LABEL_THRESHOLD:
+                text.remove()
+                continue
+            bar_width = abs(to_display.transform((segment.get_width(), 0))[0] - to_display.transform((0, 0))[0])
+            # The drawn glyphs, not the line box around them, are what has to fit.
+            glyphs = TextPath((0, 0), text.get_text(), size=text.get_fontsize(), prop=text.get_fontproperties()).get_extents()
+            points = 72 / figure.dpi
+            scale = min(scale, (smallest_segment * points - gap_pt) / glyphs.height, (bar_width * points - 2 * gap_pt) / glyphs.width)
+            kept.append(text)
+    for text in kept:
+        text.set_fontsize(text.get_fontsize() * scale)
 
 
 def centre_keys(figure) -> None:
@@ -306,12 +386,14 @@ def sentence_case_labels(figure) -> None:
 
 def save_figure(figure, path, **kwargs) -> None:
     """Save a figure in the paper's conventions: labels in sentence case
-    (sentence_case_labels), keys centred on the content (centre_keys), and the saved
+    (sentence_case_labels), keys centred on the content (centre_keys), numbers in bar
+    segments fitted to their bars (fit_segment_labels), and the saved
     page exactly FULL_WIDTH_MM wide with the content centred on it, so that every
     figure, included at the text width, appears at its true size (a 6 pt label prints
     at 6 pt). Content wider than that is reported, since it would then be scaled down."""
     sentence_case_labels(figure)
     centre_keys(figure)
+    fit_segment_labels(figure)
     if "bbox_inches" not in kwargs:
         figure.canvas.draw()
         content = figure.get_tightbbox(figure.canvas.get_renderer())

@@ -1,7 +1,7 @@
 """Resolved mode order across the cohort, and the bandwidth selected for each target order.
 
-Reproduces the resolved-order numbers in the Results and the kappa-by-order table in
-Appendix D:
+Reproduces the resolved-order numbers in the Results, including the stability and kappa_M
+behind Figure 3f, g:
 - for every dataset, the largest order reached anywhere in the bandwidth sweep, its
   counts, and how many datasets reach at least each order;
 - for each target order M and condition, kappa_M selected exactly as in the cohort
@@ -10,7 +10,7 @@ Appendix D:
   the sweep), mean +/- s.d., median, 5th-95th percentile and range of kappa_M;
 - the 5th-95th percentile of kappa_M pooled over both conditions;
 - the maximum resolved order averaged per participant and condition, compared between
-  rest and movie with analysis.paired_comparison (d_RM and its 95% CI).
+  rest and movie with analysis.paired_comparison (d_z and its 95% CI).
 
 Reads the full bandwidth sweep in results/cohort_sweep_full/ (compute_cohort_sweep_full.py).
 Writes to results/:
@@ -18,7 +18,7 @@ Writes to results/:
     mode_order_prevalence.csv       datasets reaching at least each order, overall and by condition
     mode_order_kappa_support.csv    per maximum order, the fraction of its datasets resolving it
                                     at each kappa
-    mode_order_kappa_by_order.csv   the kappa-by-order table
+    mode_order_kappa_by_order.csv   stability % and kappa_M by target order and condition
 
 Usage
 -----
@@ -154,7 +154,7 @@ def main() -> None:
     result = paired_comparison(per_subject["rest"].to_numpy(), per_subject["movie"].to_numpy())
     print(
         f"\nMaximum resolved order per participant: rest {result['mean_a']:.2f}, movie {result['mean_b']:.2f}, "
-        f"d_RM {result['cohens_d']:+.2f} [{result['d_ci_low']:+.2f}, {result['d_ci_high']:+.2f}], p {result['p']:.2g}"
+        f"d_z {result['cohens_d']:+.2f} [{result['d_ci_low']:+.2f}, {result['d_ci_high']:+.2f}], p {result['p']:.2g}"
     )
 
 
