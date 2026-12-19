@@ -3,7 +3,7 @@
 
 Our initial goal was to identify a representation of the state space \(\mathcal{M}\) and the brain-state trajectory \(\mathbf{x}(t)\) that is intrinsic, continuous in time, and of a consistent form that emerges in every recording on its own, a combination that, to our knowledge, no representation of whole-brain activity has been shown to provide.
 vMLE met this goal for their phase counterparts, \(\mathcal{M}_\phi\) and the phase-state trajectory \(\boldsymbol{\phi}(t)\), giving coordinates intrinsic to the approximated geometry of \(\mathcal{M}_\phi\) and continuous in time by construction, and resolving in every dataset a modal representation of the same polar form.
-Each mode of the first- and second-order representations rotated consistently around the origin with a well-defined phase and radius, so that a small system of oscillatory modes emerged (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}; Tables~\ref{tab:vmle-first-order-paired} and~\ref{tab:vmle-second-order-paired}; Figures~\ref{fig:vmle-first-order-example} and~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps}).
+Each mode of the first- and second-order representations rotated consistently around the origin with a well-defined phase and radius, so that a small system of oscillatory modes emerged (Tables~\ref{tab:vmle-first-order-paired} and~\ref{tab:vmle-second-order-paired}; Figures~\ref{fig:vmle-first-order-example} and~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps}).
 
 We hypothesised that healthy brains share a common structure, which should give the representation a consistent form that emerges from the data.
 The same modal form emerged in every dataset, each analysed on its own and tested against surrogates without coordination between regions, supporting this hypothesis.
@@ -39,9 +39,10 @@ The second cycle itself persisted, distinct in more datasets and alternating wit
 Taken together, these results suggest that neural populations coordinate through a few recurring cycles, a shared slow oscillation graded along the brain's processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the default mode network.
 External input may shift the balance between them, loosening the networks most closely tied to each.
 
-Two limitations stand out.
+Three limitations stand out.
 First, as in all kernel-based methods, the bandwidth \(\kappa\) had to be chosen, here empirically, from each dataset's resolved order against surrogate thresholds, and higher orders resolved only at larger, less local bandwidths (Figure~\ref{fig:vmle-mode-order}d, e, g), although for the first two orders analysed here it varied little across datasets.
 Second, our results rest on one modality, fMRI, an indirect measure of neural activity \citep{logothetis2001neurophysiological}, on one frequency band, and on one parcellation and network scheme, and may depend on these choices.
+Third, the surrogates test whether regions coordinate, not whether their dynamics are nonlinear or non-stationary.
 
 We see two main directions for this work, matching the two ways in which such a representation was expected to be valuable.
 The first is to extract more of the information it holds, across more cohorts, parcellations, and network schemes, in electromagnetic recordings, which measure neural activity more directly, and in disorders that alter the coordination and timing of regional activity, such as schizophrenia \citep{lee2018restingstate}, where departures from this shared form could aid diagnostics.
