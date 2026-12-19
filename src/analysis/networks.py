@@ -1,9 +1,8 @@
 """Region names and network groups of the combined Schaefer-Tian atlas.
 
-The atlas is Schaefer's 7-network release, so each cortical region's name carries its
-Yeo-7 network ("7Networks_LH_Vis_1" belongs to "Vis"). The 50 subcortical Tian regions
-form a single "Subcortex" group: they are grouped anatomically, as no established mapping
-of individual Tian regions onto Yeo cortical networks exists. That gives 8 networks.
+Each cortical region's name carries its Yeo-7 network ("7Networks_LH_Vis_1" belongs to "Vis").
+The 50 Tian regions form one "Subcortex" group, as no established mapping of them onto the
+Yeo networks exists. That gives 8 networks.
 """
 
 from __future__ import annotations

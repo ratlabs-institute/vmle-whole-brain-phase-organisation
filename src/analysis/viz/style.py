@@ -1,15 +1,8 @@
-"""
-Figure style shared by every figure in the paper.
+"""Figure style shared by every figure in the paper.
 
-Figures are drawn at the size they are printed: the full text width of the RatPress page
-(150 mm), so text keeps its intended size instead of being scaled down when included.
-Text is set in Inter, the label typeface of the RatPress style, at 6-8 pt. The font files
-are bundled in viz/fonts (SIL Open Font License, see fonts/LICENSE.txt).
-
-Colours come from the Okabe-Ito palette, which stays distinguishable with the common forms
-of colour blindness, apart from the magenta mean marker; sequential data use viridis.
-
-Use the style with ``plt.rc_context(STYLE)`` and size figures with :func:`figure_size`.
+Figures are drawn at their printed size, the 150 mm text width of the RatPress page, in
+Inter at 6-8 pt (bundled in viz/fonts, SIL Open Font License) and the colour-blind-safe
+Okabe-Ito palette. Use it with `plt.rc_context(STYLE)` and size figures with `figure_size`.
 """
 
 import re
@@ -26,9 +19,6 @@ from matplotlib.textpath import TextPath
 from matplotlib.ticker import FixedFormatter
 from matplotlib.transforms import Bbox
 
-# ============================================================================
-# Size
-# ============================================================================
 FULL_WIDTH_MM = 150
 """The text width of the RatPress page; every paper figure spans it."""
 
@@ -36,17 +26,11 @@ DOUBLE_COLUMN_MM = FULL_WIDTH_MM
 """The same width as FULL_WIDTH_MM, under the name most figure scripts use."""
 
 
-# ============================================================================
-# Typeface
-# ============================================================================
 FONT_DIRECTORY = Path(__file__).parent / "fonts"
 for _font in sorted(FONT_DIRECTORY.glob("*.ttf")):
     font_manager.fontManager.addfont(str(_font))
 
 
-# ============================================================================
-# Colours
-# ============================================================================
 REST = "#0072B2"
 """Blue: the resting-state condition."""
 MOVIE = "#E69F00"
@@ -72,9 +56,6 @@ NEUTRAL = "#6B6A66"
 SEQUENTIAL_CMAP = "viridis"
 
 
-# ============================================================================
-# Matplotlib settings
-# ============================================================================
 STYLE = {
     "font.family": "sans-serif",
     "font.sans-serif": ["Inter", "Arial", "DejaVu Sans"],
@@ -148,7 +129,7 @@ def label_panels(axes: list[Axes], fontsize: float = 8) -> None:
 
 
 def style_box(artists: dict, colour: str, alpha: float = 0.72) -> None:
-    """Colour one box plot (the dict ``Axes.boxplot`` returns): the box filled with ``colour``,
+    """Colour one box plot (the dict `Axes.boxplot` returns): the box filled with `colour`,
     its outline, whiskers and caps in a darker shade of the same colour, so light fills
     (such as LIGHT_GREY) keep a visible outline."""
     line = tuple(0.55 * channel for channel in mcolors.to_rgb(colour))
@@ -166,7 +147,7 @@ MEAN_MARKER_SIZE = 2.0
 
 
 def stat_box(axis: Axes, position: float, values, colour: str, width: float = 0.6) -> float:
-    """Draw one box of ``values`` at ``position`` in the shared style and return the top of
+    """Draw one box of `values` at `position` in the shared style and return the top of
     what it draws (the 95th-percentile whisker or the mean + s.d., whichever is higher)."""
     values = np.asarray(values, dtype=float)
     artists = axis.boxplot(
@@ -195,18 +176,16 @@ def box_legend_handles() -> list:
 
 
 def bar_number(value: float, decimals: int | None = None) -> str:
-    """A number for a label inside a narrow bar: ``decimals`` places if given, otherwise
+    """A number for a label inside a narrow bar: `decimals` places if given, otherwise
     two significant figures (scientific below 0.001)."""
     return f"{value:.{decimals}f}" if decimals is not None else format_number(value)
 
 
 def spread_markers(axis, x, y, marker_area: float, min_separation: float = 1.07, iterations: int = 500):
-    """Positions (in data units) at which to draw circular scatter markers so that no two
-    overlap by more than a sliver: centres at least ``min_separation`` marker diameters
-    apart on the page. Only markers that are too close move, each pair pushed apart
-    symmetrically along the line joining them, so the displacement is the smallest that
-    separates them. Call after the figure's layout is final (after ``canvas.draw()``),
-    since the separation is measured in display pixels."""
+    """Return positions (data units) for circular scatter markers so that no two overlap by
+    more than a sliver, with centres at least `min_separation` marker diameters apart. Only
+    markers that are too close move, each pair pushed apart along the line joining them.
+    Call after `canvas.draw()`, as the separation is measured in display pixels."""
     points = axis.transData.transform(np.column_stack([x, y]).astype(float))
     target = min_separation * np.sqrt(marker_area) * axis.figure.dpi / 72
     for _ in range(iterations):
@@ -249,10 +228,10 @@ def footnote(figure, entries, x: float = 0.5) -> None:
 def stacked_colourbars(figure, cmaps, axes_above, label: str, bar_mm: float = 3.0,
                        gap_mm: float = 1.0, clearance_mm: float = 3.0) -> None:
     """Thin horizontal colour bars (0 to 1), one per colour map, stacked below
-    ``axes_above`` and spanning their width, ``clearance_mm`` below their lowest label.
-    Only the bottom bar carries tick labels and ``label``. Sizes are in mm, so the bars
+    `axes_above` and spanning their width, `clearance_mm` below their lowest label.
+    Only the bottom bar carries tick labels and `label`. Sizes are in mm, so the bars
     look the same in every figure. Needs the layout frozen first
-    (``figure.set_layout_engine(None)``)."""
+    (`figure.set_layout_engine(None)`)."""
     figure.canvas.draw()
     renderer = figure.canvas.get_renderer()
     height_mm = figure.get_size_inches()[1] * 25.4
@@ -385,12 +364,10 @@ def sentence_case_labels(figure) -> None:
 
 
 def save_figure(figure, path, **kwargs) -> None:
-    """Save a figure in the paper's conventions: labels in sentence case
-    (sentence_case_labels), keys centred on the content (centre_keys), numbers in bar
-    segments fitted to their bars (fit_segment_labels), and the saved
-    page exactly FULL_WIDTH_MM wide with the content centred on it, so that every
-    figure, included at the text width, appears at its true size (a 6 pt label prints
-    at 6 pt). Content wider than that is reported, since it would then be scaled down."""
+    """Save a figure in the paper's conventions: labels in sentence case, keys centred on the
+    content, numbers in bar segments fitted to their bars, and the page exactly FULL_WIDTH_MM
+    wide with the content centred, so that the figure appears at its true size (a 6 pt label
+    prints at 6 pt). Wider content is reported, since it would be scaled down."""
     sentence_case_labels(figure)
     centre_keys(figure)
     fit_segment_labels(figure)
@@ -415,11 +392,8 @@ def plt_rc_pad() -> float:
 
 
 def format_number(value: float, significant_figures: int = 2) -> str:
-    """Format a number for in-figure annotation, switching to mathtext scientific notation below 0.001.
-
-    Plain ``f"{value:.2g}"`` drops significant trailing zeros and renders tiny values as Python-style "1.2e-05",
-    which is not publication quality; this renders them as "$1.2\\times10^{-5}$" instead.
-    """
+    """Format a number for a figure, with values below 0.001 in mathtext scientific notation
+    ("$1.2\\times10^{-5}$" instead of Python's "1.2e-05")."""
     if value == 0:
         return "0"
     if abs(value) < 1e-3:

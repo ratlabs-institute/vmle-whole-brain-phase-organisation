@@ -1,8 +1,5 @@
-"""
-Correlation matrices for activity and for phases.
-
-References: Fisher and Lee (1983), A correlation coefficient for circular
-data, Biometrika 70(2), 327-332.
+"""Correlation matrices between the columns of a samples x variables array, for activity
+and for phases (Fisher and Lee, 1983, Biometrika 70(2), 327-332).
 """
 
 
@@ -10,9 +7,6 @@ data, Biometrika 70(2), 327-332.
 import numpy as np
 
 
-# ============================================================================
-# Validation
-# ============================================================================
 def _validate_samples(data: np.ndarray) -> np.ndarray:
     """Return data as a finite samples-by-variables float array."""
     data = np.asarray(data, dtype=float)
@@ -26,26 +20,8 @@ def _validate_samples(data: np.ndarray) -> np.ndarray:
     return data
 
 
-# ============================================================================
-# Correlation
-# ============================================================================
 def pearson_correlation(activity: np.ndarray) -> np.ndarray:
-    """
-    Return the Pearson correlation between every pair of columns.
-
-    Rows = samples
-    Columns = variables
-
-    Parameters
-    ----------
-    activity : np.ndarray
-        Real-valued signals shaped as samples by variables.
-
-    Returns
-    -------
-    np.ndarray
-        Symmetric variables-by-variables matrix in [-1, 1].
-    """
+    """Return the Pearson correlation between every pair of columns."""
     activity = _validate_samples(activity)
     centred = activity - activity.mean(axis=0)
     norms = np.linalg.norm(centred, axis=0)
@@ -59,22 +35,7 @@ def pearson_correlation(activity: np.ndarray) -> np.ndarray:
 
 
 def fisher_lee_correlation(phases: np.ndarray) -> np.ndarray:
-    """
-    Return the Fisher-Lee circular correlation between every pair of columns.
-
-    Rows = samples
-    Columns = variables
-
-    Parameters
-    ----------
-    phases : np.ndarray
-        Phases in radians, shaped as samples by variables.
-
-    Returns
-    -------
-    np.ndarray
-        Symmetric variables-by-variables matrix in [-1, 1].
-    """
+    """Return the Fisher-Lee circular correlation between every pair of columns (radians)."""
     phases = _validate_samples(phases)
     n = phases.shape[0]
     cos, sin = np.cos(phases), np.sin(phases)

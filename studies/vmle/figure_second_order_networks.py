@@ -40,6 +40,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.transforms import ScaledTranslation
 
+from analysis.networks import NETWORK_NUMBER, NETWORKS_NUMBERED
 from analysis.paths import publish_figure
 from analysis.viz.style import (
     white_text,
@@ -69,7 +70,7 @@ HEIGHT_MM = 162
 MEASURE = cc.COUPLING
 ID_ORDERED_NETWORKS = s.NETWORK_ORDER
 CATEGORIES_BY_ID = ["Global"] + [s.NETWORK_FULL_NAME[n] for n in ID_ORDERED_NETWORKS]
-TICK_LABELS = ["0"] + [str(d.NETWORK_NUMBER[n]) for n in ID_ORDERED_NETWORKS]
+TICK_LABELS = ["0"] + [str(NETWORK_NUMBER[n]) for n in ID_ORDERED_NETWORKS]
 MARKER_AREA = 50  # scatter marker area (pt^2) in the bottom block
 HULL_MARGIN = 3.0  # space (pt) between a node's edge and its cluster hull
 NODE_FONTSIZE = 5  # network number inside each marker
@@ -94,7 +95,7 @@ def draw_nodes(axis, x, y, labels, silhouette, networks) -> dict:
         colour = d.CLUSTER_CMAPS[labels[network]](float(np.clip(silhouette[network], 0, 1)))
         dot = axis.scatter(x[network], y[network], color=colour, s=MARKER_AREA, zorder=3, edgecolor="black", linewidth=0.4)
         number = axis.text(
-            x[network], y[network], f"{d.NETWORK_NUMBER[network]}", fontsize=NODE_FONTSIZE, fontweight="bold",
+            x[network], y[network], f"{NETWORK_NUMBER[network]}", fontsize=NODE_FONTSIZE, fontweight="bold",
             color="white", ha="center", va="baseline", zorder=4, transform=axis.transData + offset,
             path_effects=NODE_OUTLINE,
         )
@@ -269,7 +270,7 @@ def main() -> None:
         stacked_colourbars(figure, [d.CLUSTER_CMAPS[0], d.CLUSTER_CMAPS[1]], bottom_axes, "Silhouette score")
 
         output = RESULTS / OUTPUT
-        footnote(figure, ["0: Global"] + [f"{d.NETWORK_NUMBER[n]}: {s.NETWORK_FULL_NAME[n]}" for n in d.NETWORKS_NUMBERED])
+        footnote(figure, ["0: Global"] + [f"{NETWORK_NUMBER[n]}: {s.NETWORK_FULL_NAME[n]}" for n in NETWORKS_NUMBERED])
         save_figure(figure, output)
         plt.close(figure)
 

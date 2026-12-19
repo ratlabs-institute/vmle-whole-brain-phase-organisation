@@ -17,30 +17,12 @@ class AtlasLabels:
     axis: cifti2.BrainModelAxis
 
 
-# ============================================================================
-# Atlas loading
-# ============================================================================
 def load_labels(
     path: str | Path,
 ) -> AtlasLabels:
-    """
-    Load labels, region names, and the brain axis from a CIFTI label atlas.
+    """Load a `.dlabel.nii` atlas that holds one integer label map.
 
-    Parameters
-    ----------
-    path : str or pathlib.Path
-        Path to a ``.dlabel.nii`` file containing one label map.
-
-    Returns
-    -------
-    AtlasLabels
-        Integer labels per grayordinate, region names by label key, and the
-        atlas brain axis.
-
-    Raises
-    ------
-    ValueError
-        If the file does not contain one valid integer label map.
+    Gives the label of each grayordinate, the region names by label key, and the brain axis.
     """
     path = Path(path)
     image = nib.load(str(path), mmap=False)
@@ -84,9 +66,6 @@ def load_labels(
     return AtlasLabels(labels=labels, names=names, axis=brain_axis)
 
 
-# ============================================================================
-# Axis comparison
-# ============================================================================
 def same_axis(
     first: cifti2.BrainModelAxis,
     second: cifti2.BrainModelAxis,
@@ -95,33 +74,14 @@ def same_axis(
     return first == second
 
 
-# ============================================================================
-# Parcellation
-# ============================================================================
 def parcellate(
     data: np.ndarray,
     labels: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Average a dense timeseries within each labeled atlas region.
+    """Average a dense timeseries (timepoints x grayordinates) within each atlas region.
 
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as ``(n_timepoints, n_grayordinates)``.
-    labels : np.ndarray
-        One integer label per grayordinate. Label zero is excluded.
-
-    Returns
-    -------
-    tuple[np.ndarray, np.ndarray]
-        Float32 parcel timeseries and their label keys in ascending order.
-
-    Raises
-    ------
-    ValueError
-        If the arrays have invalid dimensions, incompatible sizes, or no
-        labeled parcels.
+    `labels` holds one integer per grayordinate, and label 0 is left out. Returns the
+    float32 parcel timeseries and their label keys in ascending order.
     """
     data = np.asarray(data)
     labels = np.asarray(labels)

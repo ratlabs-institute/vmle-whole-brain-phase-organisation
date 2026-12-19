@@ -1,40 +1,17 @@
-"""
-Nested variance decomposition for a subject x condition x run design.
-"""
+"""Nested variance decomposition for a subject x condition x run design."""
 
 import numpy as np
 import pandas as pd
 
 
 def variance_decomposition(table: pd.DataFrame, metric: str) -> dict[str, float]:
-    """
-    Split one metric's variance into subject, condition, and run components.
+    """Split one metric's variance into subject, condition and run components.
 
-    The design is nested: condition within subject, and run (the residual) within
-    condition. The components are the method-of-moments (nested ANOVA) estimates,
-    obtained by equating each level's mean square to its expectation,
-
-        E[MS_run]       = s2_run
-        E[MS_condition] = s2_run + k1 s2_condition
-        E[MS_subject]   = s2_run + k2 s2_condition + k3 s2_subject,
-
-    with the coefficients k1, k2, k3 of the (possibly unbalanced) design; for the balanced
-    design of 2 conditions of 4 runs, k1 = k2 = 4 and k3 = 8. Negative estimates are set
-    to 0. Unlike shares of the sum of squares, the components are near 0 for a factor
-    with no effect.
-
-    Parameters
-    ----------
-    table : pd.DataFrame
-        One row per subject/condition/run, with ``subject``, ``condition``, and ``metric`` columns.
-    metric : str
-        Column to decompose.
-
-    Returns
-    -------
-    dict[str, float]
-        Each component's fraction of their sum, keyed "subject", "condition", "run", and
-        "total_sd", the square root of that sum, in the metric's units.
+    `table` has one row per run, with `subject`, `condition` and metric columns. Condition is
+    nested in subject and run, the residual, in condition. The components are the
+    method-of-moments (nested ANOVA) estimates, equating each level's mean square to its
+    expectation for a balanced or unbalanced design, with negative estimates set to 0.
+    Returns each component's fraction of their sum and "total_sd", the root of that sum.
     """
     values = table[metric]
     n_total = len(table)

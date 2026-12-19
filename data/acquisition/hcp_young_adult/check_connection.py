@@ -1,11 +1,6 @@
-"""
-Check the HCP Young Adult S3 connection.
+"""Check the HCP Young Adult S3 connection by listing one subject's folder, or the dataset root.
 
-Loads the credentials, connects, and lists the top level of one subject's folder, or of the dataset root when no subject is given.
-
-Usage
------
-    python check_connection.py [subject_id] [--prefix HCP_1200]
+Usage: python check_connection.py [subject_id] [--prefix HCP_1200]
 """
 
 import argparse
@@ -24,9 +19,6 @@ SOURCE_PREFIX = "HCP"
 DATASET_PREFIX = "HCP_1200"
 
 
-# ============================================================================
-# Command line
-# ============================================================================
 def _parse_arguments(
     arguments: list[str] | None = None,
 ) -> argparse.Namespace:

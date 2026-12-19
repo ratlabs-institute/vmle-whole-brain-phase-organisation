@@ -25,6 +25,8 @@ import pandas as pd
 from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_samples, silhouette_score
 
+from analysis.networks import NETWORK_FULL_NAME
+
 import combined_coupling as cc
 
 HERE = Path(__file__).parent
@@ -36,16 +38,6 @@ MEASURES = cc.MEASURES
 MEASURE_LABELS = cc.LABELS
 CONDITIONS = ["rest", "movie"]
 NETWORKS = ["SalVentAttn", "SomMot", "DorsAttn", "Vis", "Subcortex", "Cont", "Default", "Limbic"]
-NETWORK_FULL_NAME = {
-    "Cont": "Control",
-    "Default": "Default mode",
-    "DorsAttn": "Dorsal attention",
-    "Limbic": "Limbic",
-    "SalVentAttn": "Salience/ventral attention",
-    "SomMot": "Somatomotor",
-    "Subcortex": "Subcortex",
-    "Vis": "Visual",
-}
 K_MAX = 7
 SEED = 0
 

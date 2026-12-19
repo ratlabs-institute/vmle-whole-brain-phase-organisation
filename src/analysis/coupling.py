@@ -24,22 +24,10 @@ def _validate_signals(signals: np.ndarray, window: int, step: int) -> np.ndarray
 
 
 def sliding_window_correlation(signals: np.ndarray, window: int, step: int = 1) -> np.ndarray:
-    """Pearson correlation between every pair of channels, in each sliding window.
+    """Return the Pearson correlation between every pair of channels in each sliding window.
 
-    Parameters
-    ----------
-    signals : np.ndarray
-        Real-valued, shaped timepoints by channels.
-    window : int
-        Window length in timepoints.
-    step : int
-        Spacing between consecutive window start points.
-
-    Returns
-    -------
-    np.ndarray
-        Windows by channels by channels. Entry ``[w, i, j]`` is the Pearson
-        correlation between channels ``i`` and ``j`` within window ``w``.
+    `signals` is timepoints x channels, `window` and `step` are in timepoints, and the
+    result is windows x channels x channels.
     """
     signals = _validate_signals(signals, window, step)
     timepoints, channels = signals.shape
@@ -51,26 +39,11 @@ def sliding_window_correlation(signals: np.ndarray, window: int, step: int = 1) 
 
 
 def sliding_window_phase_locking(phases: np.ndarray, window: int, step: int = 1) -> np.ndarray:
-    """Phase-locking value between every pair of channels, in each sliding window.
+    """Return the phase-locking value between every pair of channels in each sliding window.
 
-    Vectorised via the identity ``PLV[i, j] = |mean_t(exp(i * (phase_j(t) - phase_i(t))))|
-    = |(U^H U / window)[i, j]|`` for unit vectors ``U(t) = exp(i * phase(t))``, avoiding
-    a separate pairwise loop.
-
-    Parameters
-    ----------
-    phases : np.ndarray
-        Phases in radians, shaped timepoints by channels.
-    window : int
-        Window length in timepoints.
-    step : int
-        Spacing between consecutive window start points.
-
-    Returns
-    -------
-    np.ndarray
-        Windows by channels by channels. Entry ``[w, i, j]`` is the phase-locking
-        value between channels ``i`` and ``j`` within window ``w``, in ``[0, 1]``.
+    Shapes as in `sliding_window_correlation`, with phases in radians. The value is the
+    modulus of the window mean of exp(i * (phase_j - phase_i)), computed for all pairs at
+    once as |U^H U| / window with U = exp(i * phases).
     """
     phases = _validate_signals(phases, window, step)
     timepoints, channels = phases.shape

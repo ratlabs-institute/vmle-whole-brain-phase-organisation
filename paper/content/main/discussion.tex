@@ -1,25 +1,27 @@
 % !TEX root = ../../styles/ratpress/main_digital_ratpress.tex
 \section{Discussion}\label{sec:discussion}
 
-Our goal was to construct a representation of brain-state trajectories that is intrinsic to their hypothesised low-dimensional state space \(\mathcal{M}\), continuous in time, of consistent form, and predictable, a combination that, to our knowledge, no existing representation has been shown to provide.
-We pursued this for the brain's phase-state trajectory \(\boldsymbol{\phi}(t)\) by developing von Mises Laplacian eigenmaps and its modal representation.
-By construction, vMLE gives coordinates of \(\boldsymbol{\phi}(t)\) that are intrinsic to the approximated geometry of \(\mathcal{M}_\phi\) and continuous in time.
-Applied to resting-state and movie-watching fMRI recordings, it resolved a modal representation in every dataset, each mode taking the same complex-valued polar form (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}).
-In the first- and second-order representations, each mode further rotated predominantly unidirectionally around the origin, a consistent, oscillatory rotation that gave it a well-defined phase and radius and so made its dynamics predictable (Tables~\ref{tab:vmle-first-order-paired} and~\ref{tab:vmle-second-order-paired}; Figures~\ref{fig:vmle-first-order-example} and~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps}).
-vMLE met its methodological goal, combining all four target properties in the first- and second-order representations of \(\boldsymbol{\phi}(t)\).
-The first part of our motivation was to make the information held in \(\mathcal{M}_\phi\) and \(\boldsymbol{\phi}(t)\) more directly accessible, which raises the question of what this representation tells us about how the brain functions.
+Our initial goal was to identify a representation of the state space \(\mathcal{M}\) and the brain-state trajectory \(\mathbf{x}(t)\) that is intrinsic, continuous in time, and of a consistent form that emerges in every recording on its own, a combination that, to our knowledge, no representation of whole-brain activity has been shown to provide.
+vMLE met this goal for their phase counterparts, \(\mathcal{M}_\phi\) and the phase-state trajectory \(\boldsymbol{\phi}(t)\), giving coordinates intrinsic to the approximated geometry of \(\mathcal{M}_\phi\) and continuous in time by construction, and resolving in every dataset a modal representation of the same polar form.
+Each mode of the first- and second-order representations rotated consistently around the origin with a well-defined phase and radius, so that a small system of oscillatory modes emerged (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}; Tables~\ref{tab:vmle-first-order-paired} and~\ref{tab:vmle-second-order-paired}; Figures~\ref{fig:vmle-first-order-example} and~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps}).
+
+We hypothesised that healthy brains share a common structure, which should give the representation a consistent form that emerges from the data.
+The same modal form emerged in every dataset, each analysed on its own and tested against surrogates without coordination between regions, supporting this hypothesis.
+What healthy brains appear to share is thus the form of their dynamics, though not necessarily a common state space, in agreement with the common topology reported across participants after aligning their embeddings \citep{ruequeralt2021decoding}.
+As all participants were young adults, whether this form changes with age or disease remains open.
+The question is then what the modes tell us about how neural populations coordinate.
 
 Both the existence of the modal representation and its resolved order say something about \(\mathcal{M}_\phi\).
-Each mode is a tight eigenvalue pair, and in the first- and second-order representations every mode rotated repeatedly at slow frequencies, mostly within the analysed slow-4 band, the signature of a closed cycle that the phase state traverses again and again, as its recurrent brain-state similarity also suggests.
-Such rotation is partly expected after band-pass filtering, but every mode was also smoother than the circular-shift surrogate, so these cycles reflect coordination between regions, not only each region's own oscillation.
-The leading cycle, captured by the first mode of both representations, follows the brain's shared slow oscillation, its phase locked to the mean phase of all regions and its radius tracking their synchrony, much like the dominant cyclic pattern of resting-state fMRI, which closely matches the global signal \citep{bolt2022parsimonious}.
-The second mode of the second-order representation shows that there is more than one cycle in both conditions.
-In most datasets it rotated at a frequency similar to the first but with an unrelated phase and an anti-correlated radius, a distinct cycle that the phase state alternates with.
+Each mode is a tight eigenvalue pair, and in the first- and second-order representations every mode rotated repeatedly, mostly within the slow-4 band, as expected of a closed path that the phase state traverses repeatedly, which its recurrent brain-state similarity also suggests.
+Such rotation is partly expected after band-pass filtering, but every mode was smoother than the circular-shift surrogate, so they reflect coordination between regions, not only each region's own oscillation.
+The modes therefore generally reflect cycles, closed paths in \(\mathcal{M}_\phi\), and one cycle can appear in several modes, as its successive harmonics.
+The leading, smoothest cycle, captured by the first mode of both representations, follows the brain's shared slow oscillation, its phase locked to the mean phase of all regions and its radius tracking their synchrony, much like the dominant cyclic pattern of resting-state fMRI, which closely matches the global signal \citep{bolt2022parsimonious}.
+The second mode of the second-order representation suggests that there is more than one cycle in both conditions.
+In most datasets it rotated at a frequency similar to the first but with a largely unrelated phase and an anti-correlated radius, consistent with a distinct cycle whose expression alternates with that of the first.
 In the remaining datasets it rotated about twice as fast, with a positively correlated radius, consistent with a harmonic of the first.
 Movie-watching shifted the balance between these cycles, resolving more orders and fewer harmonic second modes (Figures~\ref{fig:vmle-mode-order}b, c and~\ref{fig:vmle-second-order-mode-coupling}).
-In the eigenvalue spectra, the first mode became less smooth, the second stayed nearly unchanged, and those from the third on became smoother (Figure~\ref{fig:vmle-spectrum}c--j).
-At rest, the leading cycle dominates, in some datasets so much that its own harmonic appears before a second cycle.
-During movie-watching it stands out less, and the other cycles become smoother and easier to resolve, consistent with naturalistic input engaging additional coordinated dynamics.
+At rest, the leading cycle is smoother, in some datasets so much that its own harmonic appears before a second cycle.
+During movie-watching it stands out less, and the modes from the third on become smoother and easier to resolve (Figure~\ref{fig:vmle-spectrum}c--j), consistent with naturalistic input engaging additional coordinated dynamics.
 
 Followed through time, the modes' trajectories in turn say something about \(\boldsymbol{\phi}(t)\).
 A mode's coupling with a network's order parameter measures how closely that network's mean phase and synchrony follow the mode's phase and expression.
@@ -29,23 +31,20 @@ As the Yeo parcellation is itself debated, this is agreement with a reference sc
 Movie-watching narrowed this split without reversing it, mainly because sensory/attention networks followed the leading cycle less closely.
 As naturalistic stimuli drive sensory cortices in a reliable, stimulus-locked way \citep{hasson2004intersubject}, external input may partly pull their phases away from the shared slow oscillation and onto the stimulus, in line with the leading cycle standing out less in \(\mathcal{M}_\phi\).
 The default mode network stood out from this split in the second-order representation.
-It followed the leading cycle only weakly, yet it was the only network to follow the second cycle clearly above chance, most strongly at rest.
-At rest, the cycle that alternates with the shared slow oscillation is tied most closely to the default mode network, consistent with its proposed role in internally generated thought \citep{andrewshanna2014default,buckner2019brains}.
-During movie-watching this tie weakened markedly, its coupling roughly halving, mostly as its radius correlation fell to chance.
+It followed the leading cycle only weakly, yet it was the only network to follow the second cycle clearly above chance, most strongly at rest, consistent with its proposed role in internally generated thought \citep{andrewshanna2014default,buckner2019brains}.
+During movie-watching this tie weakened markedly, its coupling roughly halving, mostly as its radius correlation fell close to chance.
 This fits evidence that narrative input locks default mode dynamics to the stimulus \citep{simony2016dynamic}, so that external input may draw the default mode network away from this cycle.
-The second cycle itself persisted, distinct in more datasets and alternating with the leading cycle as strongly as at rest, yet only the default mode network still followed it clearly above chance, at about half its rest level, the global order parameter instead falling further below it.
-Whatever carries it during movie-watching is largely not captured by these network averages, whether because it spans or divides the networks used here or reflects a state of weak shared synchrony.
+The second cycle itself persisted, distinct in more datasets and alternating with the leading cycle as strongly as at rest, so that whatever carries it during movie-watching is largely not captured by these network averages.
 
-Taken together, these results suggest that the brain coordinates its regional activity through a few recurring cycles, a shared slow oscillation graded along its processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the internally directed default mode network.
-External input such as a movie may shift the balance between them, loosening sensory systems from the shared oscillation, drawing the default mode network away from the second cycle, and making further modes easier to resolve.
+Taken together, these results suggest that neural populations coordinate through a few recurring cycles, a shared slow oscillation graded along the brain's processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the default mode network.
+External input may shift the balance between them, loosening the networks most closely tied to each.
 
 Two limitations stand out.
-First, the bandwidth \(\kappa\) was selected empirically, from each dataset's resolved order against surrogate thresholds, and higher orders resolved only at larger, less local bandwidths (Figure~\ref{fig:vmle-mode-order}d, e, g), although for the first two orders analysed here it varied little across datasets.
-This, however, is a limitation shared by all kernel-based methods, in which a bandwidth must always be chosen.
-Second, our results rest on one modality, fMRI, an indirect measure of neural activity \citep{logothetis2001neurophysiological}, on one frequency band, and on one parcellation and network scheme, so how they depend on these choices remains to be explored.
+First, as in all kernel-based methods, the bandwidth \(\kappa\) had to be chosen, here empirically, from each dataset's resolved order against surrogate thresholds, and higher orders resolved only at larger, less local bandwidths (Figure~\ref{fig:vmle-mode-order}d, e, g), although for the first two orders analysed here it varied little across datasets.
+Second, our results rest on one modality, fMRI, an indirect measure of neural activity \citep{logothetis2001neurophysiological}, on one frequency band, and on one parcellation and network scheme, and may depend on these choices.
 
-We see two main directions for this work.
-The first is to extend it to a wider range of cohorts, parcellations, and network schemes, and to electromagnetic recordings, which measure neural activity more directly.
-It would also be interesting to see what the framework identifies in disorders in which the coordination and timing of regional activity are altered, such as schizophrenia \citep{lee2018restingstate}.
-The second addresses the other part of our motivation, using the representation to learn the governing dynamics directly from data and so bridge the analysis and modelling of brain-state dynamics.
-Sparse regression methods such as sparse identification of nonlinear dynamics (SINDy) \citep{brunton2016discovering} suit this well, as they work best on low-dimensional coordinates that are smooth in time and follow predictable dynamics, which the modal representation provides, making a parsimonious model more likely to be found.
+We see two main directions for this work, matching the two ways in which such a representation was expected to be valuable.
+The first is to extract more of the information it holds, across more cohorts, parcellations, and network schemes, in electromagnetic recordings, which measure neural activity more directly, and in disorders that alter the coordination and timing of regional activity, such as schizophrenia \citep{lee2018restingstate}, where departures from this shared form could aid diagnostics.
+The second is to model these dynamics, for which their simple and consistent form is a natural starting point.
+As the modal representation is computed identically from recorded and simulated activity, and describes both as a small system of oscillatory modes, it offers a common space in which the two can be compared directly, helping bridge the gap between analysis and modelling of brain-state dynamics.
+Whole-brain models of coupled oscillators, such as the Hopf model \citep{deco2017metastability}, could be fitted to reproduce the cycles resolved here, rather than only static functional connectivity, and used to test what reshapes them, for instance whether sensory input alone accounts for the changes seen during movie-watching.

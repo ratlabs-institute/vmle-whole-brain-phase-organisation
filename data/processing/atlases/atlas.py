@@ -40,25 +40,11 @@ NETWORKS = (
 )
 
 
-# ============================================================================
-# Networks
-# ============================================================================
 def region_network(region_name: str) -> str:
-    """
-    Return the network of one Schaefer-Tian region from its name.
+    """Return the network of one Schaefer-Tian region from its name.
 
-    Cortical names carry their Yeo-7 network, as in ``7Networks_LH_Vis_1``.
-    Every other region is subcortical and belongs to ``Subcortex``.
-
-    Parameters
-    ----------
-    region_name : str
-        Region name as stored in the atlas.
-
-    Returns
-    -------
-    str
-        One of :data:`NETWORKS`.
+    Cortical names carry their Yeo-7 network, as in `7Networks_LH_Vis_1`. Every other region
+    is subcortical and belongs to `Subcortex`.
     """
     if region_name.startswith("7Networks_"):
         network = region_name.split("_")[2]
@@ -68,9 +54,6 @@ def region_network(region_name: str) -> str:
     return "Subcortex"
 
 
-# ============================================================================
-# Atlas registry
-# ============================================================================
 @dataclass(frozen=True)
 class AtlasEntry:
     """One validated atlas-inventory entry with its resolved local path."""
@@ -145,28 +128,7 @@ def _validate_inventory(inventory: pd.DataFrame, path: Path) -> None:
 def load_inventory(
     path: str | Path | None = None,
 ) -> pd.DataFrame:
-    """
-    Load and validate the atlas inventory.
-
-    Parameters
-    ----------
-    path : str or pathlib.Path, optional
-        Path to the atlas inventory CSV. Defaults to the project inventory.
-
-    Returns
-    -------
-    pd.DataFrame
-        Validated atlas records.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the inventory does not exist.
-    ValueError
-        If the inventory is empty or invalid.
-    RuntimeError
-        If the inventory cannot be loaded for another reason.
-    """
+    """Load and validate the atlas inventory, by default the project's `atlas_inventory.csv`."""
     path = INVENTORY_PATH if path is None else Path(path)
 
     try:

@@ -1,8 +1,4 @@
-"""
-Read the inventory of fetched HCP Young Adult data.
-
-The inventory lists every file that has been fetched and parcellated.
-"""
+"""Read the inventory of HCP Young Adult files that have been fetched and parcellated."""
 
 from pathlib import Path
 import sys
@@ -30,24 +26,10 @@ INVENTORY_COLUMNS = [
 ]
 
 
-# ============================================================================
-# Inventory
-# ============================================================================
 def load_inventory(modality: str) -> pd.DataFrame:
-    """
-    Load one modality's inventory, with its catalog columns added.
+    """Load one modality's inventory, with its catalog columns added.
 
     An empty inventory is created when none exists yet.
-
-    Parameters
-    ----------
-    modality : str
-        ``"fmri"``.
-
-    Returns
-    -------
-    pd.DataFrame
-        One row per fetched file: the inventory columns followed by the catalog columns.
     """
     remote_files = catalog.load_catalog(modality)
     path = catalog.LIBRARY / modality / "inventory.csv"

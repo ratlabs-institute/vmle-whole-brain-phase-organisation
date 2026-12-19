@@ -26,6 +26,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from analysis.networks import NETWORK_FULL_NAME, NETWORK_NUMBER, NETWORKS_NUMBERED
 from analysis.paths import publish_figure
 from analysis.variance import variance_decomposition
 from analysis.viz.style import (
@@ -41,21 +42,10 @@ from analysis.viz.style import (
     save_figure,
 )
 
-import analyse_second_order_clusters as d
 import combined_coupling as cc
 
 HERE = Path(__file__).parent
 
-NETWORK_FULL_NAME = {
-    "Cont": "Control",
-    "Default": "Default mode",
-    "DorsAttn": "Dorsal attention",
-    "Limbic": "Limbic",
-    "SalVentAttn": "Salience/ventral attention",
-    "SomMot": "Somatomotor",
-    "Subcortex": "Subcortex",
-    "Vis": "Visual",
-}
 LEVELS = ["subject", "condition", "run"]
 LEVEL_NAMES = {"subject": "participant", "condition": "condition", "run": "run"}
 COLORS = VARIANCE_COLORS  # participant, condition, run (sky blue, yellow, reddish purple; bottom to top)
@@ -161,7 +151,7 @@ def plot_whole_brain(decomposition: pd.DataFrame) -> Path:
 def plot_network(whole_brain_coupling: pd.DataFrame, decomposition: pd.DataFrame) -> Path:
     """Networks are identified and ordered by their number (0 = global, 1-8 the
     networks), with the network key as a one-line footnote at the bottom."""
-    order = d.NETWORKS_NUMBERED
+    order = NETWORKS_NUMBERED
     with plt.rc_context(LARGE_LABEL_STYLE):
         fig, axes = plt.subplots(
             len(NETWORK_METRICS), 1, figsize=figure_size(DOUBLE_COLUMN_MM, 64 * len(NETWORK_METRICS)),
@@ -172,7 +162,7 @@ def plot_network(whole_brain_coupling: pd.DataFrame, decomposition: pd.DataFrame
             network_subset = decomposition[decomposition.metric == metric].set_index("network").loc[order].reset_index()
             whole_brain_subset = whole_brain_coupling[whole_brain_coupling.metric == metric]
             subset = pd.concat([whole_brain_subset, network_subset], ignore_index=True)
-            labels = ["0"] + [str(d.NETWORK_NUMBER[network]) for network in network_subset["network"]]
+            labels = ["0"] + [str(NETWORK_NUMBER[network]) for network in network_subset["network"]]
             _stacked_bar(ax, labels, subset, show_weighted=True, large_text=True)
             ax.set_title(NETWORK_METRICS[metric], loc="left")
             if row == len(NETWORK_METRICS) - 1:
@@ -185,7 +175,7 @@ def plot_network(whole_brain_coupling: pd.DataFrame, decomposition: pd.DataFrame
 
 
         output = RESULTS_DIR / "first_order_variance_decomposition_network.pdf"
-        footnote(fig, ["0: Global"] + [f"{d.NETWORK_NUMBER[n]}: {NETWORK_FULL_NAME[n]}" for n in d.NETWORKS_NUMBERED])
+        footnote(fig, ["0: Global"] + [f"{NETWORK_NUMBER[n]}: {NETWORK_FULL_NAME[n]}" for n in NETWORKS_NUMBERED])
         save_figure(fig, output)
         plt.close(fig)
     return output

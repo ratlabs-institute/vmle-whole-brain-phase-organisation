@@ -18,11 +18,14 @@ in the Results:
    analyse_conditions.py (Benjamini-Hochberg corrected across the 9 targets per mode), to
    check that the second-order condition effects are not driven by the harmonic datasets,
    which are mostly at rest.
+6. Within datasets below the crossing only, the rest-versus-movie comparison of each mode's
+   trajectory summary statistics, as in analyse_conditions.py (Benjamini-Hochberg corrected
+   within each mode's 5 statistics), for the same check on Table vmle-second-order-paired.
 
 Reads the per-dataset table through figure_second_order_mode_coupling.load_dataset(), prints
 the results, and writes regimes.csv, beyond_crossing_counts.csv and
-near_one_condition_comparison.csv and alternating_network_comparison.csv to
-results/second_order_regimes/.
+near_one_condition_comparison.csv, alternating_network_comparison.csv and
+alternating_statistics_comparison.csv to results/second_order_regimes/.
 
 Usage
 -----
@@ -44,6 +47,7 @@ RESULTS = HERE / "results" / "second_order_regimes"
 NEAR_TWO = 0.15
 ROBUSTNESS_CUTOFFS = [1.2, 1.3, 1.4, 1.5]
 MEASURES = ["radius_correlation_mean", "phase_locking_mean"]
+STATISTICS = ["mean_radius", "std_radius", "mean_frequency_hz", "std_frequency_hz", "direction_fraction"]
 
 
 def near_one_comparison(data: pd.DataFrame, cutoff: float) -> list[dict]:
@@ -80,6 +84,26 @@ def alternating_network_comparison(data: pd.DataFrame, crossing: float) -> pd.Da
     return result
 
 
+def alternating_statistics_comparison(data: pd.DataFrame, crossing: float) -> pd.DataFrame:
+    """Rest versus movie of each mode's trajectory summary statistics, in the datasets below
+    the crossing only."""
+    table = pd.read_csv(HERE / "results" / "second_order_cohort" / "dataset_metrics.csv", dtype={"subject": str})
+    table = table.rename(columns={f"mode_{statistic}": statistic for statistic in STATISTICS})
+    keep = data.loc[data.frequency_ratio < crossing, ["subject", "run"]].astype(str)
+    table = table.merge(keep, on=["subject", "run"])
+    per_subject = table.groupby(["mode", "subject", "condition"])[STATISTICS].mean().reset_index()
+    rows = []
+    for mode, group in per_subject.groupby("mode"):
+        for statistic in STATISTICS:
+            wide = group.pivot(index="subject", columns="condition", values=statistic).dropna()
+            result = summary.paired_comparison(wide["rest"].to_numpy(), wide["movie"].to_numpy())
+            rows.append({"mode": mode, "statistic": statistic, "n_participants": len(wide),
+                         "rest_mean": wide["rest"].mean(), "movie_mean": wide["movie"].mean(), **result})
+    result = pd.DataFrame(rows)
+    result["q"] = result.groupby("mode")["p"].transform(lambda p: multipletests(p, method="fdr_bh")[1])
+    return result
+
+
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     data = summary.load_dataset()
@@ -110,6 +134,12 @@ def main() -> None:
     print("\nRest versus movie coupling with each mode, datasets below the crossing only:")
     columns = ["mode", "network", "n_participants", "rest_mean", "movie_mean", "cohens_d", "q"]
     print(alternating[columns].round(3).to_string(index=False))
+
+    statistics = alternating_statistics_comparison(data, crossing)
+    statistics.to_csv(RESULTS / "alternating_statistics_comparison.csv", index=False)
+    print("\nRest versus movie trajectory statistics of each mode, datasets below the crossing only:")
+    columns = ["mode", "statistic", "n_participants", "rest_mean", "movie_mean", "cohens_d", "d_ci_low", "d_ci_high", "q"]
+    print(statistics[columns].round(4).to_string(index=False))
 
 
 if __name__ == "__main__":

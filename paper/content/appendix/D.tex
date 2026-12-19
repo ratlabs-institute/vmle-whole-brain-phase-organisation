@@ -21,7 +21,8 @@
 \caption{
     \textbf{Variance decomposition of the first-order trajectory summary statistics.}
     Mean radius, radius temporal s.d., mean frequency, and frequency temporal s.d.\ across all 1,416 datasets, decomposed into participant, condition, and run fractions.
-    Each segment gives its fraction of variance followed by that component's standard deviation, in the statistic's own units, and the value above each bar gives the total standard deviation. Segments below 0.05 of the variance are left unlabelled.
+    Each segment gives its fraction of variance followed by that component's standard deviation, in the statistic's own units, and the value above each bar gives the total standard deviation.
+    Segments below 0.05 of the variance are left unlabelled.
     The decomposition is described in Section~\ref{subsec:Methods|Variance Decomposition}.
 }
 \label{fig:vmle-first-order-variance-whole-brain}
@@ -113,7 +114,8 @@ ID & Network & R & M & R \(-\) M & R \(>\) M & \(q\) & \(d_z\) [95\% CI] \\
 \caption{
     \textbf{Variance decomposition of the first-order coupling.}
     Coupling (\textbf{a}) and its two components, radius correlation (\textbf{b}) and phase-locking (\textbf{c}), of the first-order representation with the global order parameter and each of the 8 networks, decomposed into participant, condition, and run fractions.
-    Each segment gives its fraction of variance followed by that component's standard deviation, and the value above each bar gives the total standard deviation. Segments below 0.05 of the variance are left unlabelled.
+    Each segment gives its fraction of variance followed by that component's standard deviation, and the value above each bar gives the total standard deviation.
+    Segments below 0.05 of the variance are left unlabelled.
     The decomposition is described in Section~\ref{subsec:Methods|Variance Decomposition}.
 }
 \label{fig:vmle-first-order-variance-networks}
@@ -255,7 +257,8 @@ ID & Network & C1 & C2 & \(|\Delta|\) & C1 & C2 & \(|\Delta|\) \\
 \caption{
     \textbf{Variance decomposition of the second-order trajectory summary statistics.}
     Mean radius, radius temporal s.d., mean frequency, and frequency temporal s.d.\ of mode 1 (\textbf{a}) and mode 2 (\textbf{b}) across the 1,412 qualifying datasets, decomposed into participant, condition, and run fractions.
-    Each segment gives its fraction of variance followed by that component's standard deviation, in the statistic's own units, and the value above each bar gives the total standard deviation. Segments below 0.05 of the variance are left unlabelled.
+    Each segment gives its fraction of variance followed by that component's standard deviation, in the statistic's own units, and the value above each bar gives the total standard deviation.
+    Segments below 0.05 of the variance are left unlabelled.
     The decomposition is described in Section~\ref{subsec:Methods|Variance Decomposition}.
 }
 \label{fig:vmle-second-order-variance-whole-brain}
@@ -279,7 +282,7 @@ Frequency ratio & \(1.13\pm0.24\) (med.\ \(1.03\)) & \(1.03\pm0.15\) (med.\ \(0.
 }
 \caption{
     \textbf{Rest-versus-movie comparison of the coupling between the two second-order modes.}
-    Radius correlation, phase-locking, and the mode-2-to-mode-1 mean-frequency ratio, as shown in Figure~\ref{fig:vmle-second-order-mode-coupling}e--g.
+    Radius correlation, phase-locking, and the mode-2-to-mode-1 mean-frequency ratio, as shown in Figure~\ref{fig:vmle-second-order-mode-coupling}c--e.
     R and M give the mean \(\pm\) s.d.\ across 177 participants and, in parentheses, the median, after averaging each participant's qualifying runs within condition, and R \(-\) M gives the mean \(\pm\) s.d.\ of the paired per-participant differences.
     R \(>\) M is the percentage of participants for whom the metric was higher at rest.
     \(q\) is the Benjamini--Hochberg-adjusted \(p\) value from a two-sided Wilcoxon signed-rank test, corrected across these 3 metrics.
@@ -334,6 +337,7 @@ ID & Network & R & M & R \(-\) M & R \(>\) M & \(q\) & \(d_z\) [95\% CI] \\
     \(q\) is the Benjamini--Hochberg-adjusted \(p\) value from a two-sided Wilcoxon signed-rank test on the paired difference between R and M, corrected across the 8 networks separately within each mode.
     For the global row, which is not part of that correction, it is the unadjusted \(p\) value from a single such test.
     \(d_z\) and its 95\% confidence interval give the standardised size of the same paired difference (Section~\ref{subsec:Methods|Statistical Comparisons}).
+    Restricted to the datasets in the alternating regime (Figure~\ref{fig:vmle-second-order-mode-coupling}), the default mode network's coupling with mode 2 was 0.27 at rest and 0.13 during movie-watching across 170 participants (\(d_z=+0.91\) [\(+0.76\), \(+1.06\)]).
 } \label{tab:vmle-second-order-network}
 \end{table}
 \begin{table}[htbp]
@@ -413,7 +417,8 @@ ID & Network & R & M & R \(-\) M & R \(>\) M & \(q\) & \(d_z\) [95\% CI] \\
 \caption{
     \textbf{Variance decomposition of the second-order coupling.}
     Coupling and its two components, radius correlation and phase-locking, of mode 1 (\textbf{a--c}) and mode 2 (\textbf{d--f}) with the global order parameter and each of the 8 networks, decomposed into participant, condition, and run fractions.
-    Each segment gives its fraction of variance followed by that component's standard deviation, and the value above each bar gives the total standard deviation. Segments below 0.05 of the variance are left unlabelled.
+    Each segment gives its fraction of variance followed by that component's standard deviation, and the value above each bar gives the total standard deviation.
+    Segments below 0.05 of the variance are left unlabelled.
     The decomposition is described in Section~\ref{subsec:Methods|Variance Decomposition}.
 }
 \label{fig:vmle-second-order-variance-networks}

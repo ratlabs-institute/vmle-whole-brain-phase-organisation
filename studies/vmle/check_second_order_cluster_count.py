@@ -7,9 +7,8 @@ silhouette score and the gap statistic, and repeats the silhouette sweep separat
 
 Reads results/second_order_coupling/mode_network_dataset.csv, written by
 compute_second_order_coupling.py. Prints the sweeps and writes sweep.csv,
-per_dataset_sweep.csv, one gap_statistic_<measure>_<condition>.csv per panel and the LaTeX
-table second_order_cluster_count_table.tex (Appendix D, Second-Order Analysis) to
-results/second_order_cluster_count/.
+per_dataset_sweep.csv and one gap_statistic_<measure>_<condition>.csv per panel to
+results/second_order_cluster_count/ (Appendix D, Second-Order Analysis).
 
 Usage
 -----
@@ -32,7 +31,6 @@ HERE = Path(__file__).parent
 SOURCE = HERE / "results" / "second_order_coupling" / "mode_network_dataset.csv"
 RESULTS = HERE / "results" / "second_order_cluster_count"
 MEASURES = cc.MEASURES
-MEASURE_LABELS = cc.SHORT_LABELS
 CONDITIONS = ["rest", "movie"]
 NETWORKS = ["SalVentAttn", "SomMot", "DorsAttn", "Vis", "Subcortex", "Cont", "Default", "Limbic"]
 K_MAX = 7
@@ -128,70 +126,6 @@ def per_dataset_sweep(dataset: pd.DataFrame, condition: str, measure: str, k_max
     return pd.DataFrame(rows)
 
 
-def build_table(
-    curves: dict[tuple[str, str], pd.DataFrame],
-    per_dataset: dict[tuple[str, str], pd.DataFrame],
-) -> str:
-    """LaTeX table with a block for the sweep on the 8 cohort-mean points and a block for
-    the per-dataset sweep, reported as mean +/- s.d. across datasets."""
-    columns = [(measure, condition) for measure in MEASURES for condition in CONDITIONS]
-    best_pooled_k = {
-        key: int(curve.loc[curve["silhouette"].idxmax(), "k"]) for key, curve in curves.items()
-    }
-    best_per_dataset_k = {
-        key: int(frame.groupby("k")["silhouette"].mean().idxmax()) for key, frame in per_dataset.items()
-    }
-
-    pooled_rows = []
-    for k in range(2, K_MAX + 1):
-        cells = []
-        for key in columns:
-            value = curves[key].loc[curves[key]["k"] == k, "silhouette"].iloc[0]
-            text = f"{value:.3f}"
-            cells.append(f"\\textbf{{{text}}}" if k == best_pooled_k[key] else text)
-        pooled_rows.append(f"{k} & " + " & ".join(cells) + " \\\\")
-
-    per_dataset_rows = []
-    for k in range(2, K_MAX + 1):
-        cells = []
-        for key in columns:
-            values = per_dataset[key].loc[per_dataset[key]["k"] == k, "silhouette"]
-            text = f"{values.mean():.2f}$\\pm${values.std():.2f}"
-            cells.append(f"\\textbf{{{text}}}" if k == best_per_dataset_k[key] else text)
-        per_dataset_rows.append(f"{k} & " + " & ".join(cells) + " \\\\")
-
-    measure_header = " & ".join(f"\\multicolumn{{2}}{{c}}{{{MEASURE_LABELS[measure]}}}" for measure in MEASURES)
-    condition_header = " & ".join(condition.title() for _, condition in columns)
-    n_columns = 1 + len(columns)
-    column_spec = "l" + "@{\\hspace{16pt}}".join("r@{\\hspace{4pt}}r" for _ in MEASURES)
-    cmidrules = "".join(f"\\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(len(MEASURES)))
-    return (
-        "\\begin{table}[htbp]\n\\centering\n\\footnotesize\n"
-        f"\\begin{{tabular}}{{{column_spec}}}\n\\toprule\n"
-        f"$k$ & {measure_header} \\\\\n"
-        f"{cmidrules}\n"
-        f" & {condition_header} \\\\\n\\midrule\n"
-        f"\\multicolumn{{{n_columns}}}{{l}}{{\\textit{{Pooled (cohort-mean)}}}} \\\\\n"
-        "\\midrule\n"
-        f"{chr(10).join(pooled_rows)}\n"
-        "\\midrule\n"
-        f"\\multicolumn{{{n_columns}}}{{l}}{{\\textit{{Per-dataset (mean $\\pm$ s.d.)}}}} \\\\\n"
-        "\\midrule\n"
-        f"{chr(10).join(per_dataset_rows)}\n"
-        "\\bottomrule\n\\end{tabular}\n"
-        "\\caption{"
-        "Silhouette score for $k$-means clustering of the 8 network-mean (mode 1, mode 2) points "
-        "(Figure~\\ref{fig:vmle-second-order-networks}), swept over $k=2$--$7$ for each coupling "
-        "measure and condition ($k=1$ is omitted, as silhouette is undefined for a single cluster). "
-        "The pooled block clusters the single cohort-mean point set, as in the main analysis; the "
-        "per-dataset block repeats the same sweep separately on each individual (participant, run) "
-        "dataset's own 8 networks, reported as the mean $\\pm$ s.d. across datasets. "
-        "The silhouette-best $k$ in each column is shown in bold; $k=2$ is silhouette-best throughout, "
-        "in both the pooled and per-dataset sense."
-        "} \\label{tab:vmle-second_order-cluster-k-sweep}\n\\end{table}"
-    )
-
-
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     dataset = cc.read_network_coupling(SOURCE, 2)
@@ -245,9 +179,6 @@ def main() -> None:
     per_dataset_output = RESULTS / "per_dataset_sweep.csv"
     per_dataset_table.to_csv(per_dataset_output, index=False)
     print(f"Saved {per_dataset_output}")
-
-    tex_table = build_table(curves, per_dataset)
-    (RESULTS / "second_order_cluster_count_table.tex").write_text(tex_table)
 
 
 if __name__ == "__main__":

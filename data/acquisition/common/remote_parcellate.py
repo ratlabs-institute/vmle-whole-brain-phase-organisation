@@ -22,22 +22,10 @@ from processing.cifti import (
 Atlases: TypeAlias = dict[str, AtlasLabels]
 
 
-# ============================================================================
-# Atlases
-# ============================================================================
 def load_atlases(paths: dict[str, str | Path]) -> Atlases:
-    """
-    Load label atlases for reuse across multiple timeseries.
+    """Load label atlases for reuse across many timeseries.
 
-    Parameters
-    ----------
-    paths : dict[str, str or pathlib.Path]
-        Atlas names mapped to their ``.dlabel.nii`` files.
-
-    Returns
-    -------
-    dict
-        Atlas names mapped to their labels, region names, and brain axes.
+    `paths` maps each atlas name to its `.dlabel.nii` file.
     """
     if not paths:
         raise ValueError("At least one atlas is required.")
@@ -45,9 +33,6 @@ def load_atlases(paths: dict[str, str | Path]) -> Atlases:
     return {name: load_labels(path) for name, path in paths.items()}
 
 
-# ============================================================================
-# Download and loading
-# ============================================================================
 def _download_timeseries(
     client: BaseClient,
     bucket: str,
@@ -102,9 +87,6 @@ def _load_timeseries(
     return data, brain_axis, time_step
 
 
-# ============================================================================
-# Parcellation and storage
-# ============================================================================
 def _parcellate_atlas(
     data: np.ndarray,
     brain_axis: cifti2.BrainModelAxis,
@@ -195,9 +177,6 @@ def _remove_temporary_files(
     raise RuntimeError(message) from failures[0][1]
 
 
-# ============================================================================
-# Public workflow
-# ============================================================================
 def fetch_and_parcellate(
     client: BaseClient,
     bucket: str,
@@ -208,37 +187,13 @@ def fetch_and_parcellate(
     strict_axes: bool = True,
     metadata: dict[str, object] | None = None,
 ) -> tuple[int, float]:
-    """
-    Download, parcellate, and save one dense CIFTI timeseries.
+    """Download, parcellate and save one dense CIFTI timeseries.
 
-    The completed HDF5 file contains one group per atlas. Each group stores a
-    ``data`` array shaped as timepoints by parcels, along with the corresponding
-    ``roi_keys`` and ``roi_names``. The downloaded CIFTI file is always removed.
-
-    Parameters
-    ----------
-    client : botocore.client.BaseClient
-        Configured S3 client.
-    bucket : str
-        Source S3 bucket.
-    key : str
-        S3 key of the dense timeseries.
-    atlases : dict
-        Output from :func:`load_atlases`.
-    out_path : str or pathlib.Path
-        Destination HDF5 file.
-    tmp_path : str or pathlib.Path
-        Temporary ``.dtseries.nii`` download path.
-    strict_axes : bool, default=True
-        Require identical atlas and timeseries brain axes. When false, require
-        only the same number of grayordinates.
-    metadata : dict, optional
-        Additional HDF5 file attributes.
-
-    Returns
-    -------
-    tuple[int, float]
-        Number of timepoints and time step in seconds.
+    The HDF5 file holds one group per atlas with `data` (timepoints x parcels), `roi_keys` and
+    `roi_names`, and `metadata` as file attributes. The download is always removed.
+    Without `strict_axes`, an atlas needs only the same number of grayordinates as the
+    timeseries, not the same brain axis.
+    Returns the number of timepoints and the time step in seconds.
     """
     output_path = Path(out_path)
     temporary_path = Path(tmp_path)

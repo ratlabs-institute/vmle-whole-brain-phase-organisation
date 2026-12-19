@@ -1,37 +1,11 @@
-"""
-Generic catalog storage and update for data acquisition.
-A catalog is a CSV with one row per remote file.
-"""
+"""Catalog storage and update. A catalog is a CSV with one row per remote file."""
 
 from collections.abc import Callable
 import os
 import pandas as pd
 
-# ============================================================================
-# Load and save
-# ============================================================================
 def load_catalog(path: str) -> pd.DataFrame:
-    """
-    Load and validate an existing catalog CSV.
-
-    Parameters
-    ----------
-    path : str
-        Path to the catalog CSV.
-
-    Returns
-    -------
-    pd.DataFrame
-
-    Raises
-    ------
-    FileNotFoundError
-        If the catalog does not exist.
-    ValueError
-        If the catalog is empty or lacks the subject_id column.
-    RuntimeError
-        If the catalog cannot be loaded for any other reason.
-    """
+    """Load a catalog CSV with subject IDs as strings, and check it has a `subject_id` column."""
     try:
         catalog = pd.read_csv(path, dtype={"subject_id": str})
     except FileNotFoundError as error:
@@ -58,23 +32,7 @@ def load_catalog(path: str) -> pd.DataFrame:
 
 
 def save_catalog(catalog: pd.DataFrame, path: str) -> None:
-    """
-    Write a catalog through a temporary file before replacing the existing catalog.
-
-    This is used for atomic updates.
-
-    Parameters
-    ----------
-    catalog : pd.DataFrame
-        Catalog to write.
-    path : str
-        Path to the catalog CSV.
-
-    Raises
-    ------
-    RuntimeError
-        If the directory cannot be created, the temporary file cannot be written, or the catalog cannot be replaced.
-    """
+    """Write a catalog to a temporary file and then replace the old one, so updates are atomic."""
     directory = os.path.dirname(os.path.abspath(path))
     temporary_path = path + ".tmp"
 
@@ -99,9 +57,6 @@ def save_catalog(catalog: pd.DataFrame, path: str) -> None:
             f"Failed to replace catalog with temporary file: {path}"
         ) from error
 
-# ============================================================================
-# Build and update
-# ============================================================================
 def _validate_inputs(
     columns: list[str],
     subjects: list[str],
@@ -216,44 +171,16 @@ def _prepare_catalog(catalog: pd.DataFrame) -> pd.DataFrame:
         ignore_index=True,
     )
 
-# ----------------------------------------------------------------------------
-# Build catalog
-# ----------------------------------------------------------------------------
 def build_catalog(
     path: str,
     columns: list[str],
     subjects: list[str],
     discover: Callable[[str], list[dict]],
 ) -> list[str]:
-    """
-    Build and save a new catalog.
+    """Build and save a new catalog, and return the subjects whose discovery failed.
 
-    Parameters
-    ----------
-    path : str
-        Path to the new catalog CSV.
-    columns : list[str]
-        Expected catalog columns.
-    subjects : list[str]
-        Subject IDs to query.
-    discover : callable
-        Function returning a list of row dictionaries for one subject.
-
-    Returns
-    -------
-    list[str]
-        Subject IDs whose discovery failed and are absent from the catalog.
-
-    Raises
-    ------
-    FileExistsError
-        If anything already exists at the catalog path.
-    TypeError
-        If subject IDs or discovered rows have invalid types.
-    ValueError
-        If the schema or discovered rows are invalid.
-    RuntimeError
-        If the catalog cannot be saved.
+    `discover` returns one subject's rows as dictionaries with exactly `columns` as keys.
+    Nothing may exist at `path` yet.
     """
     if os.path.exists(path):
         raise FileExistsError(f"Catalog already exists: {path}")
@@ -265,47 +192,16 @@ def build_catalog(
     save_catalog(catalog.convert_dtypes(), path)
     return failed
 
-# ----------------------------------------------------------------------------
-# Update catalog
-# ----------------------------------------------------------------------------
 def update_catalog(
     path: str,
     columns: list[str],
     subjects: list[str],
     discover: Callable[[str], list[dict]],
 ) -> list[str]:
-    """
-    Update selected subjects in an existing catalog.
+    """Update the given subjects in an existing catalog, and return those that failed.
 
-    Successfully queried subjects have their existing rows replaced. Rows for
-    subjects that are not queried, or whose discovery fails, are preserved.
-
-    Parameters
-    ----------
-    path : str
-        Path to the existing catalog CSV.
-    columns : list[str]
-        Expected catalog columns.
-    subjects : list[str]
-        Subject IDs to query.
-    discover : callable
-        Function returning a list of row dictionaries for one subject.
-
-    Returns
-    -------
-    list[str]
-        Subject IDs whose discovery failed. Their existing rows are preserved.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the catalog does not exist.
-    TypeError
-        If subject IDs or discovered rows have invalid types.
-    ValueError
-        If the existing schema or discovered rows are invalid.
-    RuntimeError
-        If the catalog cannot be loaded or saved.
+    Rows of successfully queried subjects are replaced. Rows of subjects that are not
+    queried, or whose discovery fails, are kept.
     """
     _validate_inputs(columns, subjects, discover)
     old = load_catalog(path)

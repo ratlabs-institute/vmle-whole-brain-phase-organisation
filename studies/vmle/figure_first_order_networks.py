@@ -33,6 +33,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from analysis.networks import NETWORK_NUMBER, NETWORKS_NUMBERED
 from analysis.paths import publish_figure
 from analysis.viz.style import (
     box_legend_handles,
@@ -60,7 +61,7 @@ HEIGHT_MM = 160
 MEASURE = cc.COUPLING
 ID_ORDERED_NETWORKS = s.NETWORK_ORDER
 CATEGORIES_BY_ID = ["Global"] + [s.NETWORK_FULL_NAME[n] for n in ID_ORDERED_NETWORKS]
-TICK_LABELS = ["0"] + [str(d.NETWORK_NUMBER[n]) for n in ID_ORDERED_NETWORKS]
+TICK_LABELS = ["0"] + [str(NETWORK_NUMBER[n]) for n in ID_ORDERED_NETWORKS]
 COMPARISONS = HERE / "results" / "condition_comparisons"
 # The difference row spans both columns, so its x axis is about this many times as wide.
 DIFFERENCE_STRETCH = 2.18
@@ -188,7 +189,7 @@ def main() -> None:
         stacked_colourbars(figure, [d.CLUSTER_CMAPS[0], d.CLUSTER_CMAPS[1]], [axis], "Silhouette score")
 
         output = RESULTS / OUTPUT
-        footnote(figure, ["0: Global"] + [f"{d.NETWORK_NUMBER[n]}: {s.NETWORK_FULL_NAME[n]}" for n in d.NETWORKS_NUMBERED])
+        footnote(figure, ["0: Global"] + [f"{NETWORK_NUMBER[n]}: {s.NETWORK_FULL_NAME[n]}" for n in NETWORKS_NUMBERED])
         save_figure(figure, output)
         plt.close(figure)
 

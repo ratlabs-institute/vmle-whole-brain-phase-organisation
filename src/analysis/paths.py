@@ -9,7 +9,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-# src/analysis/paths.py -> the repository root is two folders up from src/.
+# This file is src/analysis/paths.py, so the repository root is its third parent.
 REPO = Path(__file__).resolve().parents[2]
 
 DATA = REPO / "data"

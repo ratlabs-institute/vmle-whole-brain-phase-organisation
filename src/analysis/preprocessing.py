@@ -1,6 +1,5 @@
-"""
-Preprocessing of parcellated timeseries into activity, amplitude, and phase, and the
-spectral and amplitude metrics that validate the narrowband phase (Appendix A).
+"""Preprocessing of parcellated timeseries (timepoints x regions) into activity, amplitude
+and phase, and the metrics that validate the narrowband phase (Appendix A).
 """
 
 
@@ -8,9 +7,6 @@ import numpy as np
 from scipy import signal
 
 
-# ============================================================================
-# Validation
-# ============================================================================
 def _validate_timeseries(data: np.ndarray) -> np.ndarray:
     """Return data as a finite timepoints-by-regions float array."""
     data = np.asarray(data, dtype=float)
@@ -37,26 +33,8 @@ def _validate_band(dt: float, low: float, high: float) -> None:
         )
 
 
-# ============================================================================
-# Pipeline
-# ============================================================================
 def demean(data: np.ndarray) -> np.ndarray:
-    """
-    Subtract the temporal mean of each column.
-
-    Rows = timepoints
-    Columns = regions
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as timepoints by regions.
-
-    Returns
-    -------
-    np.ndarray
-        Demeaned timeseries with the same shape as ``data``.
-    """
+    """Subtract the temporal mean of each column."""
     data = _validate_timeseries(data)
     return data - data.mean(axis=0)
 
@@ -69,30 +47,10 @@ def bandpass(
     order: int,
     passback: bool,
 ) -> np.ndarray:
-    """
-    Bandpass filter each column with a zero-phase Butterworth filter.
+    """Band-pass filter each column with a Butterworth filter.
 
-    Rows = timepoints
-    Columns = regions
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as timepoints by regions.
-    dt : float
-        Sampling interval in seconds.
-    low, high : float
-        Passband edges in Hz, with 0 < low < high < the Nyquist frequency.
-    order : int
-        Butterworth filter order.
-    passback : bool
-        If True, the filter is applied forward and backward to eliminate phase distortion.
-        If False, the filter is applied only forward.
-
-    Returns
-    -------
-    np.ndarray
-        Filtered timeseries with the same shape as ``data``.
+    `dt` is the sampling interval in seconds, `low` and `high` the passband edges in Hz.
+    With `passback`, the filter runs forward and backward, so the phase is not shifted.
     """
     data = _validate_timeseries(data)
     _validate_band(dt, low, high)
@@ -119,22 +77,7 @@ def bandpass(
 
 
 def zscore(data: np.ndarray) -> np.ndarray:
-    """
-    Scale each column to zero mean and unit variance.
-
-    Rows = timepoints
-    Columns = regions
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as timepoints by regions.
-
-    Returns
-    -------
-    np.ndarray
-        Z-scored timeseries with the same shape as ``data``.
-    """
+    """Scale each column to zero mean and unit variance."""
     data = _validate_timeseries(data)
     centred = data - data.mean(axis=0)
     spread = centred.std(axis=0)
@@ -144,34 +87,16 @@ def zscore(data: np.ndarray) -> np.ndarray:
 
 
 def analytic_signal(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Return the instantaneous amplitude and phase of each column.
-
-    Rows = timepoints
-    Columns = regions
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Narrowband timeseries shaped as timepoints by regions.
-
-    Returns
-    -------
-    amplitude : np.ndarray
-        Instantaneous amplitude envelope, non-negative.
-    phase : np.ndarray
-        Instantaneous phase in radians, in [-pi, pi].
-    """
+    """Return the instantaneous amplitude and phase (radians, in [-pi, pi]) of each column."""
     data = _validate_timeseries(data)
     analytic = signal.hilbert(data, axis=0)
     return np.abs(analytic), np.angle(analytic)
 
 
 def central_crop(data: np.ndarray, timepoints: int) -> np.ndarray:
-    """Return a centred interval with a fixed number of timepoints.
+    """Return the central `timepoints` rows.
 
-    For an odd number of discarded samples, the extra sample is removed from the end.
-    This makes the rule deterministic while keeping the retained interval as close to the temporal centre as possible.
+    With an odd number of discarded samples, the extra one is removed from the end.
     """
     data = _validate_timeseries(data)
     if int(timepoints) != timepoints or not 2 <= timepoints <= data.shape[0]:
@@ -184,38 +109,15 @@ def central_crop(data: np.ndarray, timepoints: int) -> np.ndarray:
     return data[start : start + int(timepoints)]
 
 
-# ============================================================================
-# Validation metrics
-# ============================================================================
 def power_spectrum(
     data: np.ndarray,
     dt: float,
     segment_length: int,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """
-    Return the power spectral density of each column.
+    """Return the frequencies in Hz and each column's power spectral density.
 
-    Rows = timepoints
-    Columns = regions
-
-    The density is estimated with Welch's method, which averages the spectra of overlapping segments and removes each segment's mean.
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as timepoints by regions.
-    dt : float
-        Sampling interval in seconds.
-    segment_length : int
-        Welch segment length in timepoints, at most the number of timepoints.
-        Longer segments give finer frequency resolution but noisier estimates.
-
-    Returns
-    -------
-    frequencies : np.ndarray
-        Frequencies in Hz, from 0 to the Nyquist frequency.
-    density : np.ndarray
-        Power spectral density shaped as frequencies by regions.
+    Welch's method, with half-overlapping Hann windows of `segment_length` timepoints, each
+    demeaned. Longer segments give finer frequency resolution but noisier estimates.
     """
     data = _validate_timeseries(data)
     if not np.isfinite(dt) or dt <= 0:
@@ -247,34 +149,11 @@ def power_fraction(
     high: float,
     segment_length: int,
 ) -> np.ndarray:
-    """
-    Return the fraction of each column's power between two frequencies.
+    """Return the fraction of each column's power between `low` and `high` (Hz).
 
-    Rows = timepoints
-    Columns = regions
-
-    The fraction is the area of :func:`power_spectrum` within [low, high] divided by its total area.
-    The same function gives three metrics:
-
-    - in-band fraction of the raw signal (gamma): demeaned raw data, the passband edges;
-    - narrowband metric (V1): filtered data, the passband edges;
-    - Bedrosian metric (V2): the amplitude envelope, from 0 up to the lower passband edge.
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Timeseries shaped as timepoints by regions.
-    dt : float
-        Sampling interval in seconds.
-    low, high : float
-        Frequency range in Hz, with 0 <= low < high <= the Nyquist frequency.
-    segment_length : int
-        Welch segment length in timepoints; see :func:`power_spectrum`.
-
-    Returns
-    -------
-    np.ndarray
-        Fraction of power in [low, high] for each column, in [0, 1].
+    One function gives three metrics: the in-band fraction of the raw signal, gamma (demeaned
+    raw data, the passband), the narrowband metric V1 (filtered data, the passband) and the
+    Bedrosian metric V2 (the amplitude envelope, from 0 to the lower passband edge).
     """
     _validate_band(dt, low, high)
     frequencies, density = power_spectrum(data, dt, segment_length)
@@ -292,23 +171,9 @@ def low_amplitude_fraction(
     amplitude: np.ndarray,
     threshold: float,
 ) -> np.ndarray:
-    """
-    Return the fraction of timepoints with a near-zero amplitude (V3).
+    """Return each column's fraction of timepoints with a near-zero amplitude (V3).
 
-    Rows = timepoints
-    Columns = regions
-
-    Parameters
-    ----------
-    amplitude : np.ndarray
-        Amplitude envelope shaped as timepoints by regions.
-    threshold : float
-        Fraction of each column's mean amplitude below which a timepoint counts as near zero, such as 0.01.
-
-    Returns
-    -------
-    np.ndarray
-        Fraction of near-zero timepoints for each column, in [0, 1].
+    A timepoint counts as near zero below `threshold` times the column's mean amplitude.
     """
     amplitude = _validate_timeseries(amplitude)
     if np.any(amplitude < 0):

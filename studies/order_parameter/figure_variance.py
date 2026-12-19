@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from analysis import networks as d
+from analysis.networks import NETWORK_FULL_NAME
 from analysis.paths import publish_figure
 from analysis.variance import variance_decomposition
 from analysis.viz.style import (
@@ -68,16 +69,6 @@ LARGE_LABEL_STYLE = {
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
     "legend.fontsize": 8,
-}
-NETWORK_FULL_NAME = {
-    "Cont": "Control",
-    "Default": "Default mode",
-    "DorsAttn": "Dorsal attention",
-    "Limbic": "Limbic",
-    "SalVentAttn": "Salience/ventral attention",
-    "SomMot": "Somatomotor",
-    "Subcortex": "Subcortex",
-    "Vis": "Visual",
 }
 
 

@@ -1,8 +1,7 @@
-"""
-Fetch HCP Young Adult timeseries into the library.
+"""Fetch HCP Young Adult timeseries into the library.
 
-The catalog lists every remote file; the inventory lists every file that has been fetched and parcellated.
-Callers choose files by passing catalog rows to :func:`fetch`, which downloads each missing file, parcellates it with the requested atlases, saves the result, deletes the raw file, and records it in the inventory.
+The catalog lists every remote file, and the inventory every file already fetched and
+parcellated. `fetch` takes catalog rows and does the rest.
 """
 
 from datetime import datetime, timezone
@@ -30,9 +29,6 @@ from s3_connection import PROJECT_ROOT, get_s3_client, load_credentials
 SOURCE_PREFIX = "HCP"
 
 
-# ============================================================================
-# Selection
-# ============================================================================
 def _validate_files(files: pd.DataFrame, remote_files: pd.DataFrame) -> None:
     """Require unique catalog rows."""
     if "s3_key" not in files.columns:
@@ -53,22 +49,9 @@ def select_missing(
     fetched: pd.DataFrame,
     atlas_names: list[str],
 ) -> pd.DataFrame:
-    """
-    Return the files not yet in the inventory with all requested atlases.
+    """Return the catalog rows in `files` that still need fetching.
 
-    Parameters
-    ----------
-    files : pd.DataFrame
-        Catalog rows to fetch.
-    fetched : pd.DataFrame
-        Output from :func:`inventory.load_inventory`.
-    atlas_names : list[str]
-        Atlas filenames each file must be parcellated with.
-
-    Returns
-    -------
-    pd.DataFrame
-        The rows of ``files`` that still need fetching.
+    A file is done when the inventory `fetched` lists it with every atlas in `atlas_names`.
     """
     done = {
         row.s3_key
@@ -78,9 +61,6 @@ def select_missing(
     return files[~files["s3_key"].isin(done)]
 
 
-# ============================================================================
-# Fetching
-# ============================================================================
 def _output_path(modality: str, row: pd.Series) -> Path:
     """Return the parcellated output path for one catalog row."""
     stem = row["filename"].removesuffix(".dtseries.nii")
@@ -119,10 +99,9 @@ def _atlases_per_file(
     fetched: pd.DataFrame,
     atlas_names: list[str],
 ) -> dict[str, list[str]]:
-    """
-    Return the atlases to parcellate each file with.
+    """Return the atlases to parcellate each file with.
 
-    A file that is fetched again keeps the atlases it already has, so adding a new atlas never removes another.
+    A file fetched again keeps the atlases it already has, so adding one never removes another.
     """
     existing = dict(zip(fetched["s3_key"], fetched["atlases"]))
     per_file = {}
@@ -147,28 +126,12 @@ def fetch(
     atlas_names: list[str],
     dry_run: bool = False,
 ) -> list[str]:
-    """
-    Fetch and parcellate the requested catalog rows.
+    """Fetch the given catalog rows and parcellate them with the named atlases.
 
-    Files already in the inventory with all requested atlases are skipped.
-    A file fetched again for a new atlas keeps the atlases it already has.
-    A file that fails is reported and skipped, so one bad file does not stop the rest.
-
-    Parameters
-    ----------
-    modality : str
-        ``"fmri"``.
-    files : pd.DataFrame
-        Rows of this modality's catalog, as selected by the caller.
-    atlas_names : list[str]
-        Atlas filenames registered in the atlas inventory.
-    dry_run : bool, default=False
-        Only report what would be fetched.
-
-    Returns
-    -------
-    list[str]
-        S3 keys of the files that failed.
+    `atlas_names` are filenames from the atlas inventory. Files already in the inventory with
+    all of them are skipped, and a file fetched again for a new atlas keeps the atlases it
+    already has. A failed file is reported and skipped, so one bad file does not stop the rest.
+    With `dry_run`, only the plan is printed. Returns the S3 keys of the files that failed.
     """
     if not atlas_names:
         raise ValueError("At least one atlas is required.")

@@ -1,17 +1,9 @@
-"""
-Rebuild the project's atlas set from pinned public sources.
+"""Rebuild the project's atlases from pinned public sources, verified with SHA-256.
 
-Usage
------
-    python build_atlases.py [output_directory] [--source-directory PATH]
+The build is staged and validated before any published file is replaced. To add an atlas,
+pin its sources in `SOURCES`, add a build function and register it in `atlas_inventory.csv`.
 
-The output directory defaults to this file's directory. Source downloads are
-identified by immutable repository commits and verified with SHA-256 before
-use. The build is staged and validated before any published file is replaced.
-
-The build produces every atlas registered in ``atlas_inventory.csv``. To add an
-atlas, pin its sources in ``SOURCES``, add a build function, and register it in
-the inventory.
+Usage: python build_atlases.py [output_directory] [--source-directory PATH]
 """
 
 import argparse
@@ -102,9 +94,6 @@ class BuildContext:
         return directory / filename
 
 
-# ============================================================================
-# Pinned public sources
-# ============================================================================
 TIAN_COMMIT = "dcad93421ea8021d6c5738df0a915a2223cd82aa"
 TIAN_COMBINED_BASE = (
     "https://raw.githubusercontent.com/yetianmed/subcortex/"
@@ -126,9 +115,6 @@ SOURCES = {
 }
 
 
-# ============================================================================
-# Sources
-# ============================================================================
 def file_sha256(path: Path) -> str:
     """Return the SHA-256 digest of one file."""
     digest = hashlib.sha256()
@@ -180,9 +166,6 @@ def download_sources(source_directory: Path) -> None:
         download_source(source, source_directory / filename)
 
 
-# ============================================================================
-# Atlases
-# ============================================================================
 def build_schaefer_tian(context: BuildContext) -> None:
     """Stage the Schaefer-400 and Tian-S3 atlas, published pre-built by Tian."""
     shutil.copyfile(
@@ -202,9 +185,6 @@ def build_all(context: BuildContext) -> None:
     build_schaefer_tian(context)
 
 
-# ============================================================================
-# Validation
-# ============================================================================
 def _atlas_coverage(
     labels: np.ndarray,
     brain_axis: cifti2.BrainModelAxis,
@@ -328,9 +308,6 @@ def validate_build(staging_directory: Path) -> None:
         )
 
 
-# ============================================================================
-# Publication
-# ============================================================================
 def publish_build(staging_directory: Path, output_directory: Path) -> None:
     """Replace published files only after the complete build passes."""
     for source_path in sorted(staging_directory.rglob("*")):
@@ -350,9 +327,6 @@ def publish_build(staging_directory: Path, output_directory: Path) -> None:
             raise
 
 
-# ============================================================================
-# Command line
-# ============================================================================
 def _parse_arguments(
     arguments: list[str] | None = None,
 ) -> argparse.Namespace:

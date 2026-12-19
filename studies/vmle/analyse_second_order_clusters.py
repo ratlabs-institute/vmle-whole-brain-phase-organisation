@@ -4,17 +4,16 @@ For each coupling measure (the combined coupling of combined_coupling.py, radius
 phase-locking) and condition (rest, movie),
 each network's mean coupling with mode 1 and with mode 2 is averaged over participants and
 runs, and the 8 (mode 1, mode 2) points are split into two clusters (k-means, k=2, on
-standardised coordinates). Cluster 0 is always the one with the lower mean mode 2 value.
+standardised coordinates). Cluster 0 is always the one with the lower mean mode 1 value.
 
 figure_second_order_networks.py and the other vMLE figure scripts import this module for the
-network means and clustering, the network numbering, the two cluster colour maps
-(CLUSTER_CMAPS), the shared axis limits and the cluster hulls.
+network means and clustering, the two cluster colour maps (CLUSTER_CMAPS), the shared axis
+limits and the cluster hulls.
 
 Reads results/second_order_coupling/mode_network_dataset.csv, written by
 compute_second_order_coupling.py. Prints each panel's cluster labels and silhouette scores,
-and writes the values as a LaTeX table to
-results/second_order_clusters/second_order_clusters_table.tex (Appendix D, Second-Order
-Analysis).
+and writes the values to results/second_order_clusters/clusters.csv (Appendix D,
+Second-Order Analysis).
 
 Usage
 -----
@@ -34,7 +33,7 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import silhouette_samples
 from sklearn.preprocessing import StandardScaler
 
-from analysis.networks import NETWORK_FULL_NAME, NETWORK_NUMBER, NETWORKS_NUMBERED
+from analysis.networks import NETWORKS_NUMBERED
 
 import combined_coupling as cc
 
@@ -44,7 +43,6 @@ SOURCE = HERE / "results" / "second_order_coupling" / "mode_network_dataset.csv"
 RESULTS = HERE / "results" / "second_order_clusters"
 CONDITIONS = ["rest", "movie"]
 MEASURES = cc.MEASURES
-BLOCK_MEASURE_LABELS = cc.LABELS
 CLUSTER_CMAPS = (
     mcolors.LinearSegmentedColormap.from_list("cluster0", ["#FBF3D0", "#D9A441"]),  # soft yellow
     mcolors.LinearSegmentedColormap.from_list("cluster1", ["#DCEAF5", "#4A7FB5"]),  # soft blue
@@ -156,48 +154,11 @@ def shared_limits(pairs: list[tuple[pd.Series, pd.Series]], margin: float = 0.12
     return padded(all_mode1), padded(all_mode2)
 
 
-def fmt(value: float) -> str:
-    return f"{value:.3f}"
-
-
-def build_table(rows: list[dict]) -> str:
-    """LaTeX table of the exact values behind the second-order networks figure, in four
-    blocks (measure x condition) of 8 networks, so full network names fit."""
-    blocks = []
-    for measure in MEASURES:
-        measure_rows = [row for row in rows if row["measure"] == measure]
-        by_network = {row["network"]: row for row in measure_rows}
-        for condition in CONDITIONS:
-            body = "\n".join(
-                f"{NETWORK_NUMBER[network]} & {NETWORK_FULL_NAME[network]} & "
-                f"{fmt(by_network[network][f'{condition}_mode1_mean'])}$\\pm${fmt(by_network[network][f'{condition}_mode1_sd'])} & "
-                f"{fmt(by_network[network][f'{condition}_mode2_mean'])}$\\pm${fmt(by_network[network][f'{condition}_mode2_sd'])} & "
-                f"{fmt(by_network[network][f'{condition}_sil'])} \\\\"
-                for network in NETWORKS_NUMBERED
-            )
-            block_title = f"{BLOCK_MEASURE_LABELS[measure]}, {condition.title()}"
-            blocks.append(f"\\midrule\n\\multicolumn{{5}}{{l}}{{\\textit{{{block_title}}}}} \\\\\n\\midrule\n{body}")
-    body_all = "\n".join(blocks)
-    return (
-        "\\begin{table}[htbp]\n\\centering\n\\footnotesize\n\\setlength{\\tabcolsep}{4pt}\n"
-        "\\begin{tabular}{llrrr}\n\\toprule\n"
-        "\\# & Network & Mode 1 & Mode 2 & sil \\\\\n"
-        f"{body_all}\n"
-        "\\bottomrule\n\\end{tabular}\n"
-        "\\caption{"
-        "Exact values underlying Figure~\\ref{fig:vmle-second-order-networks}'s radius correlation and "
-        "phase-locking (PLV) panels: each network's mean $\\pm$ s.d., pooled across all (participant, run) "
-        "pairs within the condition, for mode 1 and mode 2, and its $k$-means silhouette score (sil), at rest "
-        "and during movie-watching. \\# gives each network's number in that figure's legend."
-        "} \\label{tab:vmle-second_order-mode-dissociation}\n\\end{table}"
-    )
-
-
 def main() -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     dataset = cc.read_network_coupling(SOURCE, 2)
-    table_rows = []
 
+    rows = []
     for measure in MEASURES:
         for condition in CONDITIONS:
             m1 = network_means(dataset, condition, 1, measure)
@@ -209,18 +170,15 @@ def main() -> None:
             print(f"cluster labels:\n{labels.to_string()}")
             print(f"silhouette scores:\n{silhouette.round(3).to_string()}")
             for network in NETWORKS_NUMBERED:
-                row_dict = next((r for r in table_rows if r["measure"] == measure and r["network"] == network), None)
-                if row_dict is None:
-                    row_dict = {"measure": measure, "network": network}
-                    table_rows.append(row_dict)
-                row_dict[f"{condition}_mode1_mean"] = m1[network]
-                row_dict[f"{condition}_mode1_sd"] = s1[network]
-                row_dict[f"{condition}_mode2_mean"] = m2[network]
-                row_dict[f"{condition}_mode2_sd"] = s2[network]
-                row_dict[f"{condition}_sil"] = silhouette[network]
+                rows.append({
+                    "measure": measure, "condition": condition, "network": network,
+                    "mode1_mean": m1[network], "mode1_sd": s1[network],
+                    "mode2_mean": m2[network], "mode2_sd": s2[network],
+                    "cluster": int(labels[network]), "silhouette": float(silhouette[network]),
+                })
 
-    output = RESULTS / "second_order_clusters_table.tex"
-    output.write_text(build_table(table_rows))
+    output = RESULTS / "clusters.csv"
+    pd.DataFrame(rows).to_csv(output, index=False)
     print(f"Saved {output}")
 
 

@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from analysis import networks as d
+from analysis.networks import NETWORK_FULL_NAME
 from analysis.paths import publish_figure
 from analysis.viz.style import (
     DOUBLE_COLUMN_MM,
@@ -55,16 +56,6 @@ NETWORK_ORDER = [
     "Cont",
     "Subcortex",
 ]
-NETWORK_FULL_NAME = {
-    "Cont": "Control",
-    "Default": "Default mode",
-    "DorsAttn": "Dorsal attention",
-    "Limbic": "Limbic",
-    "SalVentAttn": "Salience/ventral attention",
-    "SomMot": "Somatomotor",
-    "Subcortex": "Subcortex",
-    "Vis": "Visual",
-}
 NETWORKS = [NETWORK_FULL_NAME[network] for network in NETWORK_ORDER]
 CATEGORIES = ["Global"] + NETWORKS
 TICK_LABELS = ["0"] + [str(d.NETWORK_NUMBER[network]) for network in NETWORK_ORDER]

@@ -27,7 +27,6 @@ LOCKING = "phase_locking_mean"
 # The measures of the network analyses, the combined one first, and their labels.
 MEASURES = [COUPLING, RADIUS, LOCKING]
 LABELS = {COUPLING: "Coupling", RADIUS: "Radius correlation", LOCKING: "Phase-locking"}
-SHORT_LABELS = {COUPLING: "Coupling", RADIUS: "Radius corr.", LOCKING: "Phase-locking"}
 # Chance level of each measure, as drawn in the figures: 0 for the combined measure by
 # construction, and the values stated in the paper for the two others.
 CHANCE_LINE = {COUPLING: 0.0, RADIUS: 0.0, LOCKING: 0.5}

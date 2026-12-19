@@ -23,6 +23,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from analysis.networks import NETWORK_FULL_NAME
 from analysis.viz.style import LIGHT_GREY
 
 import combined_coupling as cc
@@ -43,16 +44,6 @@ NETWORK_ORDER = [
     "Cont",
     "Subcortex",
 ]
-NETWORK_FULL_NAME = {
-    "Cont": "Control",
-    "Default": "Default mode",
-    "DorsAttn": "Dorsal attention",
-    "Limbic": "Limbic",
-    "SalVentAttn": "Salience/ventral attention",
-    "SomMot": "Somatomotor",
-    "Subcortex": "Subcortex",
-    "Vis": "Visual",
-}
 CONDITIONS = ["rest", "movie"]
 CONDITION_LABELS = {"rest": "Rest", "movie": "Movie"}
 MEASURES = [(measure, cc.LABELS[measure]) for measure in cc.MEASURES]

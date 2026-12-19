@@ -1,12 +1,7 @@
-"""Discover HCP Young Adult timeseries and describe them in catalogs.
+"""Build or update the catalog of HCP Young Adult timeseries, with one row per remote file,
+at data/library/hcp_young_adult/<modality>/catalog.csv.
 
-Lists each subject's files in the HCP S3 bucket and writes one row per remote file to
-data/library/hcp_young_adult/<modality>/catalog.csv, updating an existing catalog for the
-queried subjects. :func:`load_catalog` reads a catalog back.
-
-Usage
------
-    python catalog.py fmri [--subjects ID [ID ...]]
+Usage: python catalog.py fmri [--subjects ID [ID ...]]
 """
 
 import argparse
@@ -46,9 +41,6 @@ DiscoverFunction: TypeAlias = Callable[
 ]
 
 
-# ============================================================================
-# fMRI
-# ============================================================================
 FMRI_RUN_PATTERN = re.compile(
     r"(?P<kind>rfMRI|tfMRI)_"
     r"(?P<task>[A-Z]+)"
@@ -95,20 +87,7 @@ def _classify_fmri_paradigm(kind: str, task: str) -> str:
 
 
 def parse_fmri_key(key: str) -> CatalogRow | None:
-    """
-    Parse one HCP fMRI dense-timeseries S3 key.
-
-    Parameters
-    ----------
-    key : str
-        Complete S3 object key.
-
-    Returns
-    -------
-    dict[str, object] or None
-        Catalog values, or ``None`` when the key is not a supported fMRI
-        timeseries.
-    """
+    """Return the catalog values of an HCP dense fMRI timeseries key, or None for any other key."""
     parts = PurePosixPath(key).parts
     if len(parts) != 6:
         return None
@@ -157,9 +136,6 @@ def parse_fmri_key(key: str) -> CatalogRow | None:
     }
 
 
-# ============================================================================
-# Discovery
-# ============================================================================
 def _validate_subject_id(subject_id: str) -> None:
     """Validate one HCP subject identifier."""
     if not isinstance(subject_id, str) or not subject_id.isdigit():
@@ -231,23 +207,8 @@ MODALITIES: dict[str, tuple[list[str], DiscoverFunction]] = {
 }
 
 
-# ============================================================================
-# Loading
-# ============================================================================
 def load_catalog(modality: str) -> pd.DataFrame:
-    """
-    Load one modality's catalog of remote files.
-
-    Parameters
-    ----------
-    modality : str
-        ``"fmri"``.
-
-    Returns
-    -------
-    pd.DataFrame
-        One row per remote file.
-    """
+    """Load one modality's catalog of remote files."""
     if modality not in MODALITIES:
         raise ValueError(
             f"Unknown modality {modality!r}; expected one of "
@@ -258,9 +219,6 @@ def load_catalog(modality: str) -> pd.DataFrame:
     )
 
 
-# ============================================================================
-# Command line
-# ============================================================================
 def _parse_arguments(
     arguments: list[str] | None = None,
 ) -> argparse.Namespace:

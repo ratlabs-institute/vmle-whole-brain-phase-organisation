@@ -5,7 +5,7 @@ Regional connectivity and brain-state similarity were computed from both the BOL
 Structure is summarised by \(f_d\), the fraction of a dataset's matrix entries exceeding its own surrogate threshold.
 
 Every one of the 1,416 datasets had \(f_d\) well above the nominal rate of 0.05, with a minimum of 0.194 for regional connectivity and 0.142 for brain-state similarity.
-Averaged across both measures and conditions, brain-state similarity's \(f_d\) was 0.444, and 0.465 for phase alone, about nine times the nominal rate, evidence that the trajectories recurrently revisit similar configurations.
+Averaged across both measures and conditions, brain-state similarity's \(f_d\) was 0.444, and 0.465 for phase alone, about nine times the nominal rate, evidence that the trajectories recurrently revisit similar brain states.
 Pearson correlation of the BOLD signal exceeded Fisher--Lee correlation of its phase in regional connectivity, but fell below it in brain-state similarity.
 \(f_d\) was reliably higher at rest than during movie-watching for three of the four domain-measure combinations (\(q\leq7.0\times10^{-9}\)), the exception being brain-state similarity under Pearson correlation (\(q=0.186\); Figure~\ref{fig:connectivity-dataset-summary}, Table~\ref{tab:connectivity-dataset-summary}).
 
@@ -60,12 +60,14 @@ Brain-state & Fisher--Lee & \(0.483 \pm 0.073\) & \(0.447 \pm 0.060\) & \(+0.035
 \caption{
     \textbf{Variance decomposition of \(\mathbf{f_d}\).}
     \(f_d\) for each domain and measure, decomposed into participant, condition, and run fractions.
-    Each segment gives its fraction of variance followed by that component's standard deviation, in the measure's own units, and the value above each bar gives the total standard deviation. Segments below 0.05 of the variance are left unlabelled.
+    Each segment gives its fraction of variance followed by that component's standard deviation, in the measure's own units, and the value above each bar gives the total standard deviation.
+    Segments below 0.05 of the variance are left unlabelled.
     The decomposition is described in Section~\ref{subsec:Methods|Variance Decomposition}.
 }
 \label{fig:connectivity-variance}
 \end{figure}
 \FloatBarrier
+\clearpage
 
 \subsection{Regional Connectivity}\label{app:Connectivity and Similarity Analysis|Regional Connectivity}
 
@@ -87,6 +89,7 @@ Both the BOLD-signal and phase representations therefore retained widespread, re
 }
 \label{fig:connectivity-matrices}
 \end{figure}
+\clearpage
 
 \begin{table}[htbp]
 \centering

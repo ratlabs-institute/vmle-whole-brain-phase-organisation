@@ -1,7 +1,7 @@
 """Von Mises Laplacian eigenmaps for trajectories of phase states.
 
 This module contains only the mathematical embedding. Null models and
-bandwidth selection live in :mod:`vmle_selection`, so fitting vMLE has no
+bandwidth selection live in `vmle_selection`, so fitting vMLE has no
 filesystem side effects and makes no inferential decisions.
 """
 
@@ -33,7 +33,7 @@ def _validate_kappa(kappa: float) -> float:
 
 
 def _validate_positive_integer(value: int, name: str) -> int:
-    """Return ``value`` as a positive integer."""
+    """Return `value` as a positive integer."""
     if int(value) != value or value < 1:
         raise ValueError(f"{name} must be a positive integer, got {value}")
     return int(value)
@@ -90,7 +90,7 @@ def laplacian_eigenvalues(
 
     This lower-level function accepts precomputed phase similarity. It is
     useful in bandwidth sweeps because similarity is independent of
-    ``kappa`` and therefore need only be constructed once.
+    `kappa` and therefore need only be constructed once.
     """
     similarity = _validate_similarity(similarity)
     kappa = _validate_kappa(kappa)
@@ -209,7 +209,7 @@ def vmle(
     """Embed a phase trajectory with von Mises Laplacian eigenmaps.
 
     Each requested mode is represented by one consecutive eigenvector pair.
-    With ``n_modes=None``, the complete non-trivial spectrum is returned.
+    With `n_modes=None`, the complete non-trivial spectrum is returned.
     Handedness orientation fixes clockwise-versus-counter-clockwise ambiguity
     only; it does not align the angular origins of different modes.
     """
@@ -249,8 +249,8 @@ def complex_modes(embedding: np.ndarray) -> np.ndarray:
 def resolution_ratios(eigenvalues: np.ndarray) -> np.ndarray:
     """Return spectral separation of each consecutive eigenvalue pair.
 
-    For a candidate pair ``a <= b`` followed by ``c``, the ratio is
-    ``(c - b) / (b - a)``. Statistical interpretation requires a shape- and
+    For a candidate pair `a <= b` followed by `c`, the ratio is
+    `(c - b) / (b - a)`. Statistical interpretation requires a shape- and
     bandwidth-matched null distribution; the raw ratio is not a universal
     significance score.
     """

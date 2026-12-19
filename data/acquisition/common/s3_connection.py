@@ -1,14 +1,7 @@
-"""
-Generic S3 connection utilities for data acquisition.
+"""S3 connection utilities: credentials, a client and folder listing.
 
-Credentials are namespaced by a source prefix.
-Credentials are loaded from the first configured source in this order:
-
-1. Explicit function arguments.
-2. Environment variables.
-3. The project-level ``.env`` file.
-
-Each source must provide all required settings; sources are not mixed.
+Credentials are namespaced by a source prefix and come from one place only: explicit
+arguments, else environment variables, else the project's `.env` file.
 """
 
 import os
@@ -22,9 +15,6 @@ from botocore.client import BaseClient
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
 
-# ============================================================================
-# Credentials
-# ============================================================================
 @dataclass(frozen=True)
 class Credentials:
     """S3 connection settings with the secret excluded from representations."""
@@ -44,27 +34,7 @@ class Credentials:
 
 
 def _read_env_file(path: str | os.PathLike[str]) -> dict[str, str]:
-    """
-    Read settings from a minimal ``KEY=VALUE`` environment file.
-
-    Blank lines, comments, and malformed lines are ignored.
-    Surrounding single or double quotes are removed from values.
-
-    Parameters
-    ----------
-    path : str or os.PathLike
-        Path to the environment file.
-
-    Returns
-    -------
-    dict[str, str]
-        Setting names mapped to their values.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the file does not exist.
-    """
+    """Read `KEY=VALUE` lines, skipping blank, comment and malformed ones and unquoting values."""
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f".env file not found: {path}")
@@ -90,29 +60,11 @@ def load_credentials(
     region: str | None = None,
     env_file: str | os.PathLike[str] | None = None,
 ) -> Credentials:
-    """
-    Load credentials for one data source.
+    """Load the S3 credentials of one data source.
 
-    Parameters
-    ----------
-    prefix : str
-        Source namespace, such as ``HCP``.
-    access_key, secret_key, bucket, region : str, optional
-        Explicit settings. When used, all four must be provided.
-    env_file : str or os.PathLike, optional
-        Environment file. Defaults to ``<project root>/.env``.
-
-    Returns
-    -------
-    Credentials
-        Fully resolved S3 connection settings.
-
-    Raises
-    ------
-    FileNotFoundError
-        If credentials must be loaded from an environment file and that file does not exist.
-    ValueError
-        If the selected source does not provide all four required settings.
+    `prefix` is the source's namespace, such as `HCP`. The settings come from the explicit
+    arguments if any is given, else from environment variables, else from `env_file`
+    (the project's `.env` by default). The chosen source must provide all four.
     """
     explicit_values = {
         "ACCESS_KEY": access_key,
@@ -154,23 +106,8 @@ def load_credentials(
     )
 
 
-# ============================================================================
-# Client
-# ============================================================================
 def get_s3_client(credentials: Credentials) -> BaseClient:
-    """
-    Create a low-level S3 client.
-
-    Parameters
-    ----------
-    credentials : Credentials
-        Output from :func:`load_credentials`.
-
-    Returns
-    -------
-    botocore.client.BaseClient
-        Configured S3 client.
-    """
+    """Create a low-level S3 client."""
     try:
         return boto3.client(
             "s3",
@@ -182,9 +119,6 @@ def get_s3_client(credentials: Credentials) -> BaseClient:
         raise RuntimeError("Failed to create S3 client.") from error
 
 
-# ============================================================================
-# Listing
-# ============================================================================
 @dataclass(frozen=True)
 class S3Listing:
     """Folders and objects immediately beneath an S3 prefix."""
@@ -198,27 +132,10 @@ def list_folder(
     bucket: str,
     prefix: str,
 ) -> S3Listing:
-    """
-    List an S3 folder across all result pages.
+    """List an S3 folder across all result pages.
 
-    Parameters
-    ----------
-    client : botocore.client.BaseClient
-        S3 client.
-    bucket : str
-        S3 bucket name.
-    prefix : str
-        Key prefix to list.
-
-    Returns
-    -------
-    S3Listing
-        Folder names relative to ``prefix`` and a DataFrame containing the object keys, sizes, and modification times.
-
-    Raises
-    ------
-    RuntimeError
-        If the S3 listing operation fails.
+    Gives the folder names relative to `prefix`, and a table of the object keys, sizes
+    and modification times.
     """
     folders: list[str] = []
     objects: list[dict[str, object]] = []

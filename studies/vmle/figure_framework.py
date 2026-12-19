@@ -6,7 +6,8 @@ The top row follows one recording of the representative participant (design.SUBJ
 first rest run) through the method:
 
 a. the phase of every cortical region at four moments, the measured brain state;
-b. every moment as a point in the Euclidean embedding (cos phi, sin phi), where the von
+b. an illustration of the state space and the trajectory, not a step of the method: every
+   moment as a point in the Euclidean embedding (cos phi, sin phi), where the von
    Mises affinity is a Gaussian kernel, along its first three principal directions, with
    the trail of the 30 TR shown in a, its fade given by a colour bar over time;
 c. the affinity between every pair of moments at bandwidth kappa, with a dial for kappa;
@@ -20,7 +21,7 @@ taken relative to that network's chance level, so 0 is chance:
 e. each network's coupling with mode 1 and mode 2 at rest, during movie-watching and the
    difference, mapped onto the cortex;
 f. every network's coupling with mode 1 against that with mode 2, with the two clusters of
-   the second-order analysis.
+   the second-order analysis. Networks are numbered, with a one-line key at the bottom.
 
 Reads the participant's parcellated run (local HCP data), results/second_order_example/
 selections.csv, results/second_order_coupling_summary/summary.csv and
@@ -47,16 +48,16 @@ import numpy as np
 import pandas as pd
 import pyvista as pv
 from matplotlib import colors as mcolors
-from matplotlib.patches import Arc, Circle, FancyArrowPatch, Polygon, Wedge
-from matplotlib.transforms import Bbox
-from scipy.spatial import ConvexHull
+from matplotlib.patches import Arc, Circle, FancyArrowPatch, Wedge
+from matplotlib.transforms import Bbox, ScaledTranslation
 
 from analysis.hcp_data import ATLAS, find_runs, load
 from analysis.narrowband import prepare
+from analysis.networks import NETWORK_FULL_NAME, NETWORK_NUMBER, NETWORKS_NUMBERED
 from analysis.paths import ATLASES, REPO, publish_figure
-from analysis.viz.style import MOVIE, NEUTRAL, REST, STYLE, figure_size
+from analysis.viz.style import FOOTNOTE_FONTSIZE, MOVIE, NEUTRAL, REST, STYLE, figure_size, spread_markers, white_text
 from analysis.vmle import vmle
-from analyse_second_order_clusters import CLUSTER_CMAPS, rounded_hull
+from analyse_second_order_clusters import CLUSTER_CMAPS, draw_marker_hull
 from design import SUBJECT
 
 HERE = Path(__file__).parent
@@ -115,6 +116,11 @@ CLUSTERS = {
     "Sensory/attention": ["Visual", "Somatomotor", "Dorsal attention", "Salience/ventral attention", "Subcortex"],
     "Transmodal": ["Control", "Limbic", "Default mode"],
 }
+# Each network's number, as in every other figure, shown in f and its key.
+NUMBER = {NETWORK_FULL_NAME[network]: NETWORK_NUMBER[network] for network in NETWORKS_NUMBERED}
+NODE_AREA = 38  # marker area (pt^2) in f
+NODE_FONTSIZE = 5  # network number inside each marker
+NODE_CAP_HEIGHT = 0.727  # Inter's digit height as a fraction of the font size
 CLUSTER_COLOURS = {"Sensory/attention": CLUSTER_CMAPS[1](0.85), "Transmodal": CLUSTER_CMAPS[0](0.85)}
 
 
@@ -383,7 +389,10 @@ def _panel_b(sheet: Sheet, recording: dict) -> None:
         which.line.set_linewidth(0.5)
         which.set_ticks([])
     axis.grid(False)
-    axis.set_box_aspect((1, 1, 0.9), zoom=0.9)
+    axis.set_box_aspect((1, 1, 0.9), zoom=1.08)
+    # The two objects, named as in the text.
+    sheet.text(45.7, 27.4, r"$\mathcal{M}_\phi$", ha="center", va="center", fontsize=7.5, color="#4F8A7D", zorder=20)
+    sheet.text(71.5, 27.0, r"$\phi(t)$", ha="center", va="center", fontsize=6.5, color=STATE, zorder=20)
     # The trail's fade as a colour bar over time, from the background to the state colour.
     strength = np.linspace(0, 1, 256) ** 1.3
     rgb, base = np.array(mcolors.to_rgb(STATE)), np.array(behind)
@@ -423,7 +432,7 @@ def _neighbours(axis: plt.Axes, recording: dict, kappa: float) -> None:
 
 def _panel_c(sheet: Sheet, recording: dict) -> None:
     sheet.letter(80.0, 1.0, "c")
-    sheet.header(92.0, 1.4, "Bandwidth")
+    sheet.header(92.0, 1.4, "Affinity")
     # The kappa dial, with the affinity it sets.
     dial = sheet.axes(83.5, TOP + 3.0, 17.0, 15.5)
     start, end = 215.0, -35.0
@@ -446,7 +455,7 @@ def _panel_c(sheet: Sheet, recording: dict) -> None:
     dial.add_patch(Circle((0, 0), 0.5, facecolor="#F4F1EA", edgecolor="#8E8A82", linewidth=0.6))
     dial.plot([0, 0.9 * np.cos(a)], [0, 0.9 * np.sin(a)], color=INK, linewidth=1.1, solid_capstyle="round")
     dial.add_patch(Circle((0, 0), 0.12, color=INK))
-    dial.text(0, -0.92, "κ", fontsize=7.5, ha="center", va="center")
+    dial.text(0, -1.3, f"κ = {KAPPA:g}", fontsize=6.5, ha="center", va="center")
     dial.set_xlim(-1.65, 1.65)
     dial.set_ylim(-1.25, 1.6)
     dial.set_aspect("equal")
@@ -591,28 +600,36 @@ def _panel_f(sheet: Sheet, coupling: pd.Series) -> None:
         for condition in ("rest", "movie")
     }
     axis.axhline(0, color=NEUTRAL, linewidth=0.5, linestyle=(0, (2, 2)), zorder=0)
-    axis.axvline(0, color=NEUTRAL, linewidth=0.5, linestyle=(0, (2, 2)), zorder=0)
+    # Every network couples with mode 1 above chance, so the axis starts above 0, as in the
+    # second-order networks figure, which leaves room for the numbered nodes.
+    axis.set_xlim(0.165, 0.605)
+    axis.set_ylim(-0.06, 0.26)
+
+    # One numbered node per network and condition, as in the second-order networks figure.
+    # Nodes that would overlap are moved apart by the smallest displacement that separates them.
+    nodes = [(name, network, condition) for name, members in CLUSTERS.items() for network in members for condition in ("rest", "movie")]
+    true = np.array([position[condition].loc[network] for _, network, condition in nodes])
+    centres = dict(zip(nodes, np.column_stack(spread_markers(axis, true[:, 0], true[:, 1], NODE_AREA))))
+    # Numbers are anchored at their baseline and lowered by half a digit, so each is centred.
+    lowered = axis.transData + ScaledTranslation(0, -NODE_CAP_HEIGHT * NODE_FONTSIZE / 2 / 72, axis.figure.dpi_scale_trans)
+    radius = np.sqrt(NODE_AREA) / 2
     for name, members in CLUSTERS.items():
         colour = CLUSTER_COLOURS[name]
-        both = pd.concat([position["rest"].loc[members], position["movie"].loc[members]]).to_numpy()
-        outline = rounded_hull(both[ConvexHull(both).vertices], 0.022)
-        axis.add_patch(Polygon(outline, closed=True, facecolor=colour, alpha=0.22, edgecolor="none", zorder=0))
+        draw_marker_hull(axis, np.array([centre for node, centre in centres.items() if node[0] == name]), colour, radius + 2.5)
         for network in members:
-            (x0, y0), (x1, y1) = position["rest"].loc[network], position["movie"].loc[network]
-            axis.annotate("", xy=(x1, y1), xytext=(x0, y0), zorder=2,
-                          arrowprops=dict(arrowstyle="-|>,head_length=0.25,head_width=0.12", color=NEUTRAL, linewidth=0.5,
-                                          shrinkA=2.2, shrinkB=2.0))
-            axis.scatter([x0], [y0], s=14, color=colour, edgecolor="black", linewidth=0.4, zorder=3)
-            axis.scatter([x1], [y1], s=11, facecolor="white", edgecolor=colour, linewidth=0.8, zorder=3)
-    axis.text(0.5, 0.03, "Sensory/\nattention", fontsize=6, fontweight="bold", color=CLUSTER_CMAPS[1](1.0), ha="center", va="bottom",
+            rest, movie = centres[(name, network, "rest")], centres[(name, network, "movie")]
+            axis.annotate("", xy=movie, xytext=rest, zorder=2,
+                          arrowprops=dict(arrowstyle="-|>,head_length=0.22,head_width=0.1", color=NEUTRAL, linewidth=0.5,
+                                          shrinkA=radius, shrinkB=radius))
+            axis.scatter(*rest, s=NODE_AREA, facecolor=colour, edgecolor="black", linewidth=0.4, zorder=3)
+            axis.scatter(*movie, s=NODE_AREA, facecolor="white", edgecolor=colour, linewidth=0.8, zorder=3)
+            number = dict(s=f"{NUMBER[network]}", fontsize=NODE_FONTSIZE, fontweight="bold", ha="center", va="baseline", transform=lowered, zorder=4)
+            axis.text(*rest, **number, **white_text())
+            axis.text(*movie, **number, color=INK)
+    axis.text(0.5, 0.045, "Sensory/\nattention", fontsize=6, fontweight="bold", color=CLUSTER_CMAPS[1](1.0), ha="center", va="bottom",
               linespacing=1.1)
-    axis.text(0.11, 0.13, "Transmodal", fontsize=6, fontweight="bold", color=CLUSTER_CMAPS[0](1.0), ha="center", va="bottom")
-    dmn_rest = position["rest"].loc["Default mode"]
-    axis.annotate("Default mode", xy=(dmn_rest[1], dmn_rest[2]), xytext=(dmn_rest[1] + 0.045, dmn_rest[2] - 0.012),
-                  fontsize=6, ha="left", va="center", arrowprops=dict(arrowstyle="-", color=INK, linewidth=0.4, shrinkB=2.5))
-    axis.set_xlim(-0.03, 0.64)
-    axis.set_ylim(-0.1, 0.26)
-    axis.set_xticks([0, 0.2, 0.4])
+    axis.text(0.35, 0.125, "Transmodal", fontsize=6, fontweight="bold", color=CLUSTER_CMAPS[0](1.0), ha="left", va="bottom")
+    axis.set_xticks([0.2, 0.4, 0.6])
     axis.set_yticks([0, 0.1, 0.2])
     axis.tick_params(labelsize=6, length=1.5, pad=1)
     axis.set_xlabel("Coupling with mode 1", labelpad=1.5)
@@ -624,7 +641,10 @@ def _panel_f(sheet: Sheet, coupling: pd.Series) -> None:
         Line2D([], [], marker="o", linestyle="", markersize=3.6, markerfacecolor=LIGHT, markeredgecolor="black", markeredgewidth=0.4, label="Rest"),
         Line2D([], [], marker="o", linestyle="", markersize=3.3, markerfacecolor="white", markeredgecolor=NEUTRAL, markeredgewidth=0.8, label="Movie"),
     ]
-    axis.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.06, 0), fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3)
+    axis.legend(handles=handles, loc="upper right", fontsize=6, handletextpad=0.2, borderaxespad=0.2, labelspacing=0.3)
+    # The network key, one line along the bottom of the figure.
+    sheet.text(75.0, 142.0, "   ".join(f"{number}: {network}" for network, number in NUMBER.items()),
+               ha="center", va="top", fontsize=FOOTNOTE_FONTSIZE, color="0.25")
 
 
 def plot() -> Path:

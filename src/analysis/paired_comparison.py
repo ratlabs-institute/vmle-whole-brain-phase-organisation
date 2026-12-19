@@ -1,29 +1,15 @@
-"""
-Paired comparison statistics: mean difference, confidence interval, effect size, and significance.
-"""
+"""Paired comparison: mean difference, confidence interval, effect size and significance."""
 
 import numpy as np
 from scipy import stats
 
 
 def paired_comparison(a: np.ndarray, b: np.ndarray, confidence: float = 0.95) -> dict[str, float]:
-    """
-    Compare two paired samples: mean difference, its confidence interval, effect size, and significance.
+    """Compare two paired one-dimensional samples.
 
-    The confidence interval and effect size (Cohen's d) treat the paired differences as approximately normal, a standard and well-established combination even alongside a non-parametric significance test, and reliable here given the sample sizes involved.
-    Significance is from the two-sided Wilcoxon signed-rank test, matching its use throughout this project.
-
-    Parameters
-    ----------
-    a, b : np.ndarray
-        Paired, equal-length, one-dimensional arrays with no missing values.
-    confidence : float
-        Confidence level for the interval on the mean difference, in (0, 1).
-
-    Returns
-    -------
-    dict[str, float]
-        ``mean_a``, ``mean_b``, ``mean_difference`` (a minus b), ``ci_low``, ``ci_high``, ``cohens_d``, its own ``d_ci_low``/``d_ci_high`` (the same interval rescaled to Cohen's d, since d is mean_difference divided by a fixed spread), and ``p`` (from the Wilcoxon signed-rank test).
+    Returns `mean_a`, `mean_b`, `mean_difference` (a minus b), its t-based `ci_low`/`ci_high`,
+    `cohens_d` (mean difference over the s.d. of the differences) with that interval rescaled
+    as `d_ci_low`/`d_ci_high`, and `p` from the two-sided Wilcoxon signed-rank test.
     """
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)

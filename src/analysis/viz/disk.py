@@ -1,11 +1,7 @@
-"""
-Disk views of circular coordinate trajectories.
+"""Disk views of complex trajectories, drawn onto axes the caller creates.
 
-A circular coordinate system places each timepoint in a disk: the angle is its position around the cycle and the radius its strength.
-The mean phase reduction gives R * exp(i * mean_phase); one von Mises Laplacian eigenmap mode gives its eigenvector pair (u, v) as u + i * v.
-Both are passed here as one complex array.
-
-The functions draw onto axes the caller creates, so a study can place several trajectories side by side, such as one panel per eigenmap mode.
+The angle of each timepoint is its position around the cycle and the radius its strength,
+as in R * exp(i * mean_phase) or a vMLE mode u + i * v.
 """
 
 
@@ -15,9 +11,6 @@ from matplotlib.collections import PathCollection
 from matplotlib.patches import Circle
 
 
-# ============================================================================
-# Validation
-# ============================================================================
 def _validate_trajectory(trajectory: np.ndarray) -> np.ndarray:
     """Return a trajectory as a finite one-dimensional complex array."""
     trajectory = np.asarray(trajectory)
@@ -59,33 +52,16 @@ def _prepare_disk(axes: Axes, radius: float) -> None:
         spine.set_visible(False)
 
 
-# ============================================================================
-# Static
-# ============================================================================
 def draw_trajectory(
     axes: Axes,
     trajectory: np.ndarray,
     radius: float,
     point_size: float,
 ) -> PathCollection:
-    """
-    Draw a whole trajectory in a disk, coloured by time.
+    """Draw a whole complex trajectory in a disk of the given radius, coloured by time.
 
-    Parameters
-    ----------
-    axes : matplotlib.axes.Axes
-        Axes to draw on.
-    trajectory : np.ndarray
-        Complex positions, one per timepoint.
-    radius : float
-        Radius of the disk outline, such as 1 for the mean phase reduction.
-    point_size : float
-        Marker size (matplotlib ``scatter`` points^2) for each timepoint.
-
-    Returns
-    -------
-    matplotlib.collections.PathCollection
-        The points, which can be passed to ``figure.colorbar`` to show time.
+    `point_size` is the matplotlib scatter size. Returns the points, which can be passed
+    to `figure.colorbar` to show time.
     """
     trajectory = _validate_trajectory(trajectory)
     _prepare_disk(axes, _validate_radius(radius))

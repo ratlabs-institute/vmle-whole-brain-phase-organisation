@@ -10,11 +10,11 @@ This consistent, oscillatory rotation gives each trajectory a well-defined insta
 
 Two sets of metrics are used throughout to analyse and compare these trajectories.
 Trajectory summary statistics describe each trajectory through the means (\(\bar r\), \(\bar f\)) and temporal standard deviations (\(\sigma_r\), \(\sigma_f\)) of its radius and frequency, respectively.
-We additionally define the direction fraction \(d\) as the fraction of timepoints at which the trajectory rotates in its more common direction, measuring how predictably the trajectory rotates, as required to interpret its mean frequency as a characteristic oscillation frequency.
+We additionally define the direction fraction \(d\) as the fraction of timepoints at which the trajectory rotates in its more common direction, measuring how consistently the trajectory rotates, as required to interpret its mean frequency as a characteristic oscillation frequency.
 Coupling metrics use sliding windows to quantify the Pearson correlation coefficient between the radii of two trajectories and the phase-locking value between their phases, hereafter referred to as radius correlation and phase-locking respectively.
 For unrelated trajectories, radius correlation is about 0 and phase-locking just below 0.5 (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}).
 For the coupling of the vMLE modes with the order parameters, we combine the two into a single measure, hereafter simply coupling, their average after rescaling each so that chance level is 0 and perfect coupling 1 (Section~\ref{subsubsec:Methods|Complex Trajectory Summary Statistics|Coupling Between Trajectories}).
-The summary statistics exploit the trajectories' consistent form, which makes them comparable across datasets, while the coupling metrics further exploit their continuity and predictable dynamics to capture their temporal relationship.
+The summary statistics exploit the trajectories' consistent form, which makes them comparable across datasets, while the coupling metrics further exploit their continuity and well-defined phase and radius to capture their temporal relationship.
 
 \subsection{von Mises Laplacian Eigenmaps}\label{subsec:Results|von Mises Laplacian Eigenmaps}
 
@@ -27,12 +27,12 @@ The eigenvectors \(v_i\) of the normalised graph Laplacian,
     L=I-D^{-1/2}AD^{-1/2},\qquad Lv_i=\lambda_iv_i,
 \end{equation}
 with \(D\) the diagonal degree matrix of \(A\), give coordinates for the timepoints, ordered from the smoothest, varying least between strongly connected timepoints, to the least smooth, capturing progressively finer structure.
-By construction, these coordinates are intrinsic to the approximated geometry of \(\mathcal{M}_\phi\) and continuous in time, two of the target properties.
-Continuity here means that each timepoint receives its own coordinate in temporal order, so the embedding follows the data's temporal evolution.
+By construction, these coordinates are intrinsic to the approximated geometry of \(\mathcal{M}_\phi\) and continuous in time, two of the three properties sought.
+Continuity here means that each timepoint receives its own coordinate in temporal order, so the embedding follows the phase-state trajectory through time.
 The full derivation of vMLE is given in Section~\ref{subsec:Methods|von Mises Laplacian Eigenmaps}.
 
-The phase state \(\boldsymbol{\phi}(t)\) recurrently revisits similar configurations, with on average about 47\% of its brain-state similarity entries exceeding each dataset's own circular-shift surrogate threshold, roughly nine times the 5\% expected by chance (Figure~\ref{fig:connectivity-dataset-summary}, Table~\ref{tab:connectivity-dataset-summary}, Appendix~\ref{app:Connectivity and Similarity Analysis}).
-If the underlying dynamics are cyclic, as this recurrence makes plausible, the timepoint graph becomes approximately ring-shaped.
+The phase-state trajectory \(\boldsymbol{\phi}(t)\) recurrently revisits similar configurations, with on average about 47\% of its brain-state similarity entries exceeding each dataset's own circular-shift surrogate threshold, far more than the 5\% expected by chance (Figure~\ref{fig:connectivity-dataset-summary}, Table~\ref{tab:connectivity-dataset-summary}, Appendix~\ref{app:Connectivity and Similarity Analysis}).
+If this recurrence reflects a cycle, a closed path that the phase state traverses repeatedly, the timepoint graph becomes approximately ring-shaped.
 On an ideal ring, the Laplacian eigenvectors are the circle's discrete harmonics, a sine and a cosine at each frequency, as in a Fourier series.
 Sine and cosine at the same frequency are equally smooth, and since the vMLE eigenvectors are ordered by smoothness, they are expected to form consecutive, near-degenerate pairs, the first pair the smoothest, the second the next smoothest, and so on, motivating a paired representation (Figure~\ref{fig:vmle-framework}d).
 
@@ -45,11 +45,10 @@ Each coordinate pair \((v_{2p-1},v_{2p})\) can then be written in the form of Eq
 and the \(P\) pairs together define the paired representation \(Z(t)=\begin{bmatrix}z_1(t) & \cdots & z_P(t)\end{bmatrix}\).
 The \(\sqrt{T}\) scaling fixes each pair's mean squared radius at \(\overline{r_p^2}=\bar r_p^2+\sigma_{r_p}^2=2\), so that its radius measures how strongly the pair is expressed relative to its own average rather than in absolute terms.
 
-Where this paired structure holds, every pair takes the same polar form, giving the representation a consistent form across trajectories.
-Furthermore, such pairs are expected to show a consistent, oscillatory rotation around the origin if the underlying dynamics traverse the ring in a consistent direction.
-This would give each pair a well-defined radius and phase and so make its dynamics predictable, completing the four target properties.
+Where this paired structure holds, every pair takes the same polar form, giving the phase-state trajectory a consistent form across recordings, the third property, which must emerge from the data rather than follow from the construction.
+Such pairs would further rotate consistently around the origin if the phase state traverses the cycle in a consistent direction, giving each a well-defined radius and phase.
 
-\subsubsection{Modal Structure Is Resolved to High Order}\label{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}
+\subsubsection{The Same Modal Form Emerges in Every Recording}\label{subsec:Results|von Mises Laplacian Eigenmaps|Eigenvalue Spectrum and Resolved Order}
 
 The ring-graph argument is an idealisation, so we tested the paired structure directly, treating each nontrivial eigenvalue pair in each of the 1,416 datasets as a \emph{candidate pair}.
 Each candidate pair was assessed by its resolution ratio \(\rho_p=(\lambda_{2p+1}-\lambda_{2p})/(\lambda_{2p}-\lambda_{2p-1})\), which compares the gap to the next eigenvalue with the pair's own internal gap.
@@ -79,19 +78,19 @@ We further define a resolved pair as a \emph{mode} when \(\lambda_{2p}\) falls b
     \textbf{Resolved order across the bandwidth sweep at rest and during movie-watching.}
     (\textbf{a}) Number of datasets reaching at least each order anywhere across the \(\kappa\) sweep, a dataset counting towards its maximum order and every lower one.
     (\textbf{b}) Distribution of each dataset's maximum resolved order across the \(\kappa\) sweep.
-    Labels above the bars in \textbf{a} and \textbf{b} give exact dataset counts, out of 708 datasets per condition.
-    (\textbf{c}) Each participant's rest-minus-movie difference in maximum resolved order, averaged over the four runs per condition, across 177 participants, with \(d_z\).
+    Bar labels give dataset counts, out of 708 per condition.
+    (\textbf{c}) Each participant's rest-minus-movie difference in maximum resolved order, averaged over the four runs per condition, across 177 participants, with means of 5.11 at rest and 5.57 during movie-watching (\(d_z=-0.49\) [95\% CI \(-0.64\), \(-0.34\)]).
     The asterisk marks a reliable difference (\(p<0.05\)).
     (\textbf{d}, \textbf{e}) Fraction of datasets whose resolved order equalled their maximum at each \(\kappa\), at rest (\textbf{d}) and during movie-watching (\textbf{e}).
-    Each row is a stratum of datasets sharing the same maximum resolved order, with \(n\) the number of datasets in that stratum.
+    Each row groups the \(n\) datasets sharing a maximum resolved order.
     (\textbf{f}) Percentage of the datasets reaching each target order \(M\) that had a stable interval for it, from which \(\kappa_M\) was selected, on an axis starting at 95\%.
-    (\textbf{g}) Selected \(\kappa_M\) by target order across these datasets.
+    (\textbf{g}) Selected \(\kappa_M\) by target order across these datasets, 90\% within 0.13--0.16 for the first order and 0.16--0.29 for the second.
     In \textbf{c} and \textbf{g}, boxes show the median and interquartile range, whiskers the 5th and 95th percentiles, and diamonds the mean \(\pm\) s.d.
 }
 \label{fig:vmle-mode-order}
 \end{figure}
 
-We compared the observed vMLE spectra with both surrogates across a sweep of the kernel bandwidth \(\kappa\) from \(0.01\) to \(2.00\), in steps of \(0.01\) (Figure~\ref{fig:vmle-spectrum}).
+We compared the observed vMLE spectra with both surrogates across a sweep of the kernel bandwidth \(\kappa\) (Figure~\ref{fig:vmle-spectrum}).
 The observed spectra remained distinct from both surrogates across most of the sweep in both conditions (Figure~\ref{fig:vmle-spectrum}a,b), with the separation greatest at low \(\kappa\) and narrowing as \(\kappa\) increased.
 The visible pairing of adjacent eigenvalues is consistent with the expected near-degenerate pairs, while separation from the circular-shift surrogate indicates smoothness not explained by regional autocorrelation alone (Figure~\ref{fig:vmle-spectrum}c--j).
 
@@ -111,23 +110,23 @@ Restricting \(Z(t)\) to its first \(M\) modes defines the \(M\)th-order \emph{mo
 \end{equation}
 containing exactly the first \(M\) modes, each a data-supported pair, ordered by smoothness.
 
-Every dataset resolved at least the first order and 1,412 of 1,416 at least the second, with nearly half reaching the sixth (Figure~\ref{fig:vmle-mode-order}a,b), consistent with circular structure in the approximated geometry of \(\mathcal{M}_\phi\).
-Higher orders emerged at larger \(\kappa\) and persisted across broad intervals once reached, at least 96\% of the datasets reaching each order having a stable interval for it, indicating stable resolution rather than isolated detections (Figure~\ref{fig:vmle-mode-order}d--g).
-Maximum resolved order was reliably lower at rest than during movie-watching, averaging 5.11 versus 5.57 per participant (\(d_z=-0.49\) [95\% CI \(-0.64\), \(-0.34\)]; Figure~\ref{fig:vmle-mode-order}b,c).
-In the group-mean spectra, the first pair's eigenvalues were higher during movie-watching, the second pair's nearly unchanged, and later pairs' slightly lower (Figure~\ref{fig:vmle-spectrum}c--j).
+Every dataset, analysed on its own, resolved at least the first order and 1,412 of 1,416 at least the second, with nearly half reaching the sixth (Figure~\ref{fig:vmle-mode-order}a,b).
+The same form thus emerged in every recording, as expected if the modes reflect cycles in \(\mathcal{M}_\phi\).
+Higher orders emerged at larger \(\kappa\) and persisted across broad intervals once reached, nearly all datasets reaching each order having a stable interval for it, indicating stable resolution rather than isolated detections (Figure~\ref{fig:vmle-mode-order}d--g).
+Maximum resolved order was reliably lower at rest than during movie-watching (Figure~\ref{fig:vmle-mode-order}b,c).
+In the group-mean spectra, the first pair was less smooth during movie-watching, its eigenvalues higher, the second nearly unchanged, and later pairs slightly smoother (Figure~\ref{fig:vmle-spectrum}c--j).
 
 Subsequent comparisons are matched by resolved order rather than a fixed \(\kappa\), each dataset evaluated at its order-specific bandwidth \(\kappa_M\).
 We focus on the first- and second-order representations, which retain nearly the full cohort.
-Their selected bandwidths varied little across datasets, 90\% falling between 0.13 and 0.16 for the first order and 0.16 and 0.29 for the second (Figure~\ref{fig:vmle-mode-order}g), so that matching by order evaluates the datasets at closely similar bandwidths.
+Their selected bandwidths varied little across datasets (Figure~\ref{fig:vmle-mode-order}g), so that matching by order evaluates the datasets at closely similar bandwidths.
 
 \FloatBarrier
 \subsubsection{First Order Tracks Global Synchrony with Sensory/Attention--Transmodal Split}\label{subsec:Results|von Mises Laplacian Eigenmaps|First Order Tracks Global Synchrony with Sensory/Attention--Transmodal Split}
 
 We computed and analysed the first-order modal representation for all 1,416 datasets, giving one trajectory \(z_1(t)\) per dataset (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}).
-Each rotated predominantly unidirectionally, with \(d_1\geq0.94\) in every dataset, and visual inspection of all trajectories confirmed this rotation to be around the origin and clearly oscillatory (Table~\ref{tab:vmle-first-order-paired}; Figure~\ref{fig:vmle-first-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
-This consistent, oscillatory rotation gives each trajectory a well-defined radius \(r_1(t)\) and phase \(\theta_1(t)\), so the first-order dynamics are predictable.
+Each rotated predominantly unidirectionally, with \(d_1\geq0.94\) in every dataset, and visual inspection of all trajectories confirmed this rotation to be around the origin and clearly oscillatory (Table~\ref{tab:vmle-first-order-paired}; Figure~\ref{fig:vmle-first-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}), giving each a well-defined radius \(r_1(t)\) and phase \(\theta_1(t)\).
 
-With all four target properties established, we turned to the information the first-order representation holds.
+We then turned to the information the first-order representation holds.
 Its mean radius was reliably higher at rest, and hence its radius temporal s.d.\ higher during movie-watching.
 Direction fraction was slightly but reliably higher during movie-watching, with no reliable difference in mean frequency or its temporal s.d.\ (Table~\ref{tab:vmle-first-order-paired}).
 Run accounted for most of the variance in each of the four decomposed statistics, condition exceeding participant for the two radius statistics and participant exceeding condition for the two frequency statistics (Figure~\ref{fig:vmle-first-order-variance-whole-brain}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
@@ -162,7 +161,7 @@ Metric & \multicolumn{1}{c}{R} & \multicolumn{1}{c}{M} & \multicolumn{1}{c}{R \(
 \end{table}
 }
 
-To interpret the first-order representation, we compared it with the Kuramoto order parameter, which reduces a set of regional phases to their complex circular mean, its radius measuring their instantaneous synchrony (Section~\ref{subsec:Methods|Kuramoto Order Parameter}).
+To interpret the first-order representation, we compared it with the Kuramoto order parameter, which reduces a set of regional phases to their complex circular mean, its radius measuring their instantaneous synchrony and its angle their mean phase (Section~\ref{subsec:Methods|Kuramoto Order Parameter}).
 Introduced for populations of coupled oscillators \citep{kuramoto1984chemical}, it is widely used in functional neuroimaging \citep{hellyer2014control,lee2018restingstate,deco2017metastability}.
 The global order parameter and those of the 8 networks, derived from every dataset, each rotated predominantly unidirectionally (\(d\geq0.93\)) and, on visual inspection, clearly around the origin, giving each a well-defined radius and phase directly comparable with the vMLE modes (Figure~\ref{fig:order-parameter-example}, Table~\ref{tab:order-parameter-network-d}, Appendix~\ref{app:Kuramoto Order Parameter|Supplementary}).
 
@@ -191,26 +190,22 @@ Radius correlation and phase-locking each showed the same pattern (Table~\ref{ta
 
 \FloatBarrier
 
-To test whether this split emerges without predefined groups, we clustered the 8 networks by their mean coupling with the first-order representation, separately for each condition, using \(k\)-means with the number of clusters chosen by the silhouette score (Table~\ref{tab:vmle-first-order-cluster-k-sweep}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
-Two clusters were best in both conditions, as for each component, and reproduced the same split, one matching sensory/attention and the other transmodal, with subcortex and control the least stable members during movie-watching (Table~\ref{tab:vmle-first-order-network-cluster}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
-Subcortex was the only network to change sides, joining the transmodal cluster at rest and the sensory/attention cluster during movie-watching, mainly because the sensory/attention networks' coupling fell towards it, its own rising only slightly.
-As silhouette scores cannot compare two clusters with one, we used a gap statistic to test whether splitting the networks improved on a single group, comparing the reduction in within-cluster spread with that expected for uniformly spread values.
-The split improved on a single group at rest but not during movie-watching, as the networks' coupling moved closer together, and the same held for each component (Table~\ref{tab:vmle-first-order-cluster-k-sweep}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
-
-We then repeated the clustering within each individual dataset, recording how often each network shared a cluster with the core sensory/attention and transmodal networks.
-The same split recurred, clearly at rest and more weakly during movie-watching, with subcortex showing the weakest preference for either group throughout (Figure~\ref{fig:vmle-first-order-cluster-agreement}, Table~\ref{tab:vmle-first-order-cluster-membership}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
+To test whether this split emerges without predefined groups, we clustered the 8 networks by their mean coupling alone, separately for each condition (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}).
+Two clusters were best in both conditions, as for each component, and reproduced the same split, one matching sensory/attention and the other transmodal (Tables~\ref{tab:vmle-first-order-cluster-k-sweep} and~\ref{tab:vmle-first-order-network-cluster}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
+Only subcortex changed sides, joining the transmodal cluster at rest and the sensory/attention cluster during movie-watching, mainly because the sensory/attention networks' coupling fell towards it.
+The split improved on a single group at rest but not during movie-watching, as the networks' coupling moved closer together.
+It also recurred within individual datasets, clearly at rest and more weakly during movie-watching (Figure~\ref{fig:vmle-first-order-cluster-agreement}, Table~\ref{tab:vmle-first-order-cluster-membership}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|First Order Analysis}).
 Clustering on coupling alone therefore reproduced the sensory/attention--transmodal split, indicating that it does not depend on how the groups were defined.
 
 \FloatBarrier
-\subsubsection{Second Order Reveals Coupled Modes and Condition-Dependent Default Mode Network Coupling}\label{subsubsec:Results|von Mises Laplacian Eigenmaps|Second Order Reveals Condition-Dependent Default Mode Network Coupling}
+\subsubsection{Second Order Reveals an Alternating Mode Tied to the Default Mode Network}\label{subsubsec:Results|von Mises Laplacian Eigenmaps|Second Order Reveals Condition-Dependent Default Mode Network Coupling}
 
 We computed and analysed the second-order modal representation for the 1,412 datasets resolved to at least the second order, giving two trajectories \(z_1(t)\) and \(z_2(t)\) per dataset (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Second Order Analysis}).
-Both rotated predominantly unidirectionally, with \(d_1\geq0.95\) and \(d_2\geq0.86\) in every dataset, and visual inspection of all trajectories confirmed this rotation to be around the origin and clearly oscillatory (Table~\ref{tab:vmle-second-order-paired}; Figure~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
-This consistent, oscillatory rotation gives each mode a well-defined radius \(r_p(t)\) and phase \(\theta_p(t)\), so the second-order dynamics are also predictable.
+Both rotated predominantly unidirectionally, with \(d_1\geq0.95\) and \(d_2\geq0.86\) in every dataset, and visual inspection of all trajectories confirmed this rotation to be around the origin and clearly oscillatory (Table~\ref{tab:vmle-second-order-paired}; Figure~\ref{fig:vmle-second-order-example}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}), giving each mode a well-defined radius \(r_p(t)\) and phase \(\theta_p(t)\).
 
-With all four target properties established for both modes, we turned to the information each mode holds.
+As for the first order, we then turned to the information each mode holds.
 Mode 1 reproduced the first-order pattern, with higher mean radius at rest, and hence higher radius temporal s.d.\ during movie-watching, and no reliable frequency difference.
-Mode 2 shared the same radius pattern but, unlike mode 1 and the global order parameter, showed reliably higher mean frequency and frequency temporal s.d.\ at rest.
+Mode 2 shared the same radius pattern but, unlike mode 1 and the global order parameter, showed reliably higher mean frequency and frequency temporal s.d.\ at rest, these mode-2 differences largely reflecting the harmonic regime described below.
 Direction fraction again increased slightly but reliably during movie-watching for mode 1, with no reliable change for mode 2 (Table~\ref{tab:vmle-second-order-paired}).
 As in the first-order representation, run accounted for most of the variance in each decomposed statistic, for both modes.
 Condition's largest share was in mode 2's mean frequency, and participant's largest shares in mode 1's mean frequency and mode 2's frequency temporal s.d.\ (Figure~\ref{fig:vmle-second-order-variance-whole-brain}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
@@ -252,49 +247,46 @@ Metric & \multicolumn{1}{c}{R} & \multicolumn{1}{c}{M} & \multicolumn{1}{c}{R \(
     \(d_z\) and its 95\% confidence interval give the standardised size of the paired rest-versus-movie difference (Section~\ref{subsec:Methods|Statistical Comparisons}).
     For each mode, \(\bar r\) and \(\sigma_r\) are linked through the fixed mean squared radius (Section~\ref{subsec:Results|von Mises Laplacian Eigenmaps}), so their differences reflect a single effect.
     The lowest direction fraction in any individual dataset was \(0.95\) for mode 1 and \(0.86\) for mode 2.
+    Restricted to the datasets in the alternating regime (Figure~\ref{fig:vmle-second-order-mode-coupling}), \(\bar f_2\) was 41.9 at rest and 41.2~mHz during movie-watching across 170 participants (\(d_z=+0.22\) [\(+0.07\), \(+0.37\)]).
 }
 \label{tab:vmle-second-order-paired}
 \end{table}
 
 \FloatBarrier
-The two modes were coupled in both conditions, in a way that depended on the ratio of their mean frequencies (Figure~\ref{fig:vmle-second-order-mode-coupling}c, d).
-Most datasets sat near a ratio of 1, the two modes rotating at similar frequencies, with their radii moderately anti-correlated (\(\sim-0.4\)), so that the two cycles alternate, and their phase-locking at its highest, just above chance level (Figure~\ref{fig:vmle-second-order-mode-coupling}a).
-As the frequency ratio increased towards 2, mode 2 rotating about twice as fast as mode 1, the radius correlation rose, crossing zero at a ratio of about 1.4 and reaching \(\sim+0.9\) near 2, while phase-locking fell to its lowest values (\(\sim0.15\)), mode 2 then acting as a harmonic of mode 1 (Figure~\ref{fig:vmle-second-order-mode-coupling}b).
-About 13\% of the datasets lay beyond this crossing, 131 from rest and 53 from movie-watching.
-This split accounts for the difference in radius correlation between conditions and for much of that in phase-locking, as the frequency ratio sat reliably closer to 1 during movie-watching (Figure~\ref{fig:vmle-second-order-mode-coupling}e--g; Table~\ref{tab:vmle-second-order-mode-coupling}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
+The two modes were coupled in both conditions, in a way that depended on the ratio of their mean frequencies (Figure~\ref{fig:vmle-second-order-mode-coupling}a, b).
+Most datasets sat near a ratio of 1, the two modes rotating at similar frequencies, with their radii moderately anti-correlated, so that the two modes alternate in expression, and their phase-locking at its highest, just above chance level.
+As the frequency ratio increased towards 2, mode 2 rotating about twice as fast as mode 1, the radius correlation rose, crossing zero at a ratio of about 1.4 and becoming strongly positive near 2, while phase-locking fell to its lowest values, mode 2 then acting as a harmonic of mode 1.
+About 13\% of the datasets lay beyond this crossing, most of them from rest.
+This split accounts for the difference in radius correlation between conditions and for much of that in phase-locking, as the frequency ratio sat reliably closer to 1 during movie-watching (Figure~\ref{fig:vmle-second-order-mode-coupling}c--e; Table~\ref{tab:vmle-second-order-mode-coupling}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
 Among datasets near a ratio of 1, radius correlation did not differ reliably between rest and movie-watching, and phase-locking differed only slightly.
+Restricted to the datasets below the crossing, mode 2's higher mean frequency at rest shrank to a small difference, and its differences in mean radius and frequency temporal s.d.\ were no longer reliable, so these mode-2 differences largely reflect the harmonic datasets (Table~\ref{tab:vmle-second-order-paired}).
 
-As for the first-order representation, we measured each mode's coupling with the global order parameter and each network's own (Figure~\ref{fig:vmle-second-order-networks}a--f; Table~\ref{tab:vmle-second-order-network}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
+As for the first-order representation, we measured each mode's coupling with the global order parameter and each network's own (Figures~\ref{fig:vmle-framework}e, f and~\ref{fig:vmle-second-order-networks}a--f; Table~\ref{tab:vmle-second-order-network}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
 Mode 1 reproduced the first-order results, coupling well above chance level with the global order parameter and every network, with the same split and the same shift during movie-watching.
 Mode 2 coupled far more weakly, only the default mode network's coupling clearly exceeding chance level, and most strongly at rest, with limbic and, more weakly, control above chance, the other networks at about chance level, and the global order parameter slightly below it.
 During movie-watching, the default mode network's coupling with mode 2 roughly halved, and that of limbic and control fell towards chance level, while subcortex fell just below it and the global order parameter further below it (Figure~\ref{fig:vmle-second-order-networks}f, i).
 The sensory/attention networks stayed near chance, somatomotor and visual rising slightly above it.
-Restricted to the datasets below the crossing, where the two modes alternate, the default mode network's coupling with mode 2 fell even more, from 0.27 to 0.13 (\(d_z=+0.91\)), so this drop is not driven by the harmonic datasets, which come mostly from rest.
+Restricted to the datasets below the crossing, where the two modes alternate, the default mode network's coupling with mode 2 fell even more, so this drop is not driven by the harmonic datasets (Table~\ref{tab:vmle-second-order-network}).
 The two components behaved differently here, radius correlation with mode 2 decreasing across networks during movie-watching while phase-locking converged across networks, rising slightly above chance level for sensory/attention (Table~\ref{tab:vmle-second-order-network-measures}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
 The variance decomposition of mode 1 was similar to the first-order representation's (Figure~\ref{fig:vmle-first-order-variance-networks}), while for mode 2 condition outweighed participant for most networks, most of all for the default mode and limbic networks' radius correlation, reflecting its large drop in both networks during movie-watching (Figure~\ref{fig:vmle-second-order-variance-networks}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
 
-\FloatBarrier
-\begin{figure}[tp]
+Clustering the 8 networks by their mean coupling with both modes jointly again gave two clusters matching sensory/attention and transmodal, improving on a single group in both conditions, though not for phase-locking alone (Table~\ref{tab:vmle-second-order-cluster-k-sweep}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
+Unlike at first order, subcortex joined the sensory/attention cluster in both conditions (Figure~\ref{fig:vmle-second-order-networks}g, h; Table~\ref{tab:vmle-second-order-mode-dissociation}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
+The same organisation again recurred within individual datasets, clearly at rest and more weakly during movie-watching (Figure~\ref{fig:vmle-second-order-cluster-agreement}; Table~\ref{tab:vmle-second-order-cluster-membership}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
+
+\begin{figure}[b]
 \centering
-\providecommand{\tallfigurelimit}{0.85\textheight}% a style may set a lower limit for its taller figures
-\includegraphics[width=\textwidth,height=\tallfigurelimit,keepaspectratio]{content/figures/vmle_second_order_mode_coupling.pdf}
+\includegraphics[width=\textwidth]{content/figures/vmle_second_order_mode_coupling.pdf}
 \caption{
     \textbf{How the second-order representation's two modes are coupled, and its dependence on their frequency ratio.}
-    (\textbf{a}, \textbf{b}) Phase \(\theta(t)\) and radius \(r(t)\) of mode 1 and mode 2 over 120~TR in two runs of one participant (105923), with each run's frequency ratio and coupling given above it.
-    In \textbf{a} (\(\alpha\)), movie-watching run M1, the two modes rotate at about the same frequency and their radii are anti-correlated, so the two cycles alternate, and in \textbf{b} (\(\beta\)), resting-state run R4, mode 2 rotates about twice as fast as mode 1 and their radii rise and fall together, as a harmonic.
-    (\textbf{c}, \textbf{d}) The mode-2-to-mode-1 mean-frequency ratio against radius correlation (\textbf{c}) and phase-locking (\textbf{d}), one point per dataset across all 1,412 qualifying datasets, coloured by condition, with the runs in \textbf{a} and \textbf{b} ringed and marked \(\alpha\) and \(\beta\).
-    Dotted lines mark ratios of 1 and 2, and the dashed line the ratio of about 1.4 where the mean radius correlation crosses zero, separating the alternating regime, to which \(\alpha\) belongs, from the harmonic regime, to which \(\beta\) belongs.
-    (\textbf{e--g}) Radius correlation (\textbf{e}), phase-locking (\textbf{f}), and the frequency ratio (\textbf{g}) at rest (R) and during movie-watching (M), across 177 participants after averaging each participant's qualifying runs per condition, each beside the participants' rest-minus-movie differences (R \(-\) M) with \(d_z\), styled as in Figure~\ref{fig:vmle-first-order-networks}, asterisks marking a reliable difference (\(q<0.05\)).
+    (\textbf{a}, \textbf{b}) The mode-2-to-mode-1 mean-frequency ratio against radius correlation (\textbf{a}) and phase-locking (\textbf{b}), one point per dataset across all 1,412 qualifying datasets, coloured by condition.
+    Dotted lines mark ratios of 1 and 2, and the dashed line the ratio of about 1.4 where the mean radius correlation crosses zero, separating the alternating regime, where the two modes rotate at about the same frequency with anti-correlated radii, from the harmonic regime, where mode 2 rotates about twice as fast with radii that rise and fall together (131 datasets at rest, 53 during movie-watching).
+    (\textbf{c--e}) Radius correlation (\textbf{c}), phase-locking (\textbf{d}), and the frequency ratio (\textbf{e}) at rest (R) and during movie-watching (M), across 177 participants after averaging each participant's qualifying runs per condition, each beside the participants' rest-minus-movie differences (R \(-\) M) with \(d_z\), styled as in Figure~\ref{fig:vmle-first-order-networks}, asterisks marking a reliable difference (\(q<0.05\)).
     Dashed grey lines mark chance level for trajectories of similar frequency, about 0 for radius correlation and 0.46 for phase-locking, or no difference.
     Exact numbers are given in Table~\ref{tab:vmle-second-order-mode-coupling}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}.
 }
 \label{fig:vmle-second-order-mode-coupling}
 \end{figure}
-
-Clustering the 8 networks by their mean coupling with both modes jointly, as for the first-order representation, again gave two clusters matching sensory/attention and transmodal in every case (Table~\ref{tab:vmle-second-order-cluster-k-sweep}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
-Unlike at first order, subcortex joined the sensory/attention cluster in both conditions rather than switching sides, though at rest it and control were the least stable members of their clusters (Figure~\ref{fig:vmle-second-order-networks}g, h; Table~\ref{tab:vmle-second-order-mode-dissociation}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
-The gap statistic also differed, confirming the split in both conditions, as for radius correlation, whereas for phase-locking it fell just short at rest and clearly short during movie-watching (Table~\ref{tab:vmle-second-order-cluster-k-sweep}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
-Within individual datasets, the same organisation recurred as at first order, clearly at rest and more weakly during movie-watching, with subcortex again showing the weakest group preference at rest (Figure~\ref{fig:vmle-second-order-cluster-agreement}; Table~\ref{tab:vmle-second-order-cluster-membership}, Appendix~\ref{app:von Mises Laplacian Eigenmaps|Second Order Analysis}).
 
 \begin{figure}[tp]
 \centering
@@ -309,9 +301,5 @@ Within individual datasets, the same organisation recurred as at first order, cl
 }
 \label{fig:vmle-second-order-networks}
 \end{figure}
-
-In summary, the first-order representation tracked the global order parameter and separated sensory/attention from transmodal networks, a split that narrowed during movie-watching as sensory/attention coupling fell and transmodal coupling rose, with subcortex, which sits between the groups, crossing to the sensory/attention side.
-In the second-order representation, mode 1 largely reproduced this, while mode 2 coupled far more weakly, clearly above chance only with the default mode network at rest, a coupling that weakened markedly during movie-watching (Figure~\ref{fig:vmle-framework}e, f).
-The two second-order modes were also coupled with each other, anti-correlated when rotating at similar frequencies and positively correlated when mode 2 rotated about twice as fast, with more datasets rotating at similar frequencies during movie-watching.
 
 \FloatBarrier

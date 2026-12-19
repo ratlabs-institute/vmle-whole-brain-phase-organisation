@@ -4,7 +4,7 @@ Marat Akhmadejev and Renate Grüner, Department of Physics and Technology, Unive
 
 This repository holds the code, analyses and manuscript of the first paper on von Mises Laplacian eigenmaps (vMLE), a method for describing whole-brain phase organisation.
 The study applies vMLE to 7T fMRI from 177 participants of the Human Connectome Project, recorded at rest and during movie-watching.
-It is part of the Oscillatory Brain project, which develops and applies new methods for analysing brain-state dynamics.
+It is part of the BrainSpace project of the RatLabs Institute, which develops methods for analysing and modelling the brain.
 
 The paper: <https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/>
 
@@ -44,6 +44,22 @@ python -m venv .venv
 .venv\Scripts\activate            # Windows; on macOS and Linux: source .venv/bin/activate
 pip install -r requirements.txt   # pinned dependencies, and the framework in src/ as an editable package
 ```
+
+## Using vMLE on your own data
+
+vMLE needs only the instantaneous phases of your signals, as an array of shape `(timepoints, regions)` in radians:
+
+```python
+import numpy as np
+from analysis.vmle import complex_modes, vmle
+
+eigenvalues, embedding = vmle(phases, kappa=0.15, n_modes=2)
+modes = complex_modes(embedding)                # complex, shape (timepoints, 2)
+radius, phase = np.abs(modes), np.angle(modes)  # how strongly each mode is expressed, and where it is in its rotation
+```
+
+The bandwidth `kappa` and the number of modes the data support are chosen against surrogates, as described in the paper's Methods; `studies/vmle/compute_example_sweep.py` does this for two recordings of one participant.
+`analysis.preprocessing` has the band-pass filter and Hilbert transform used in the paper to get phases from time series.
 
 ## Reproducing the paper
 
@@ -118,3 +134,9 @@ Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenma
   url = {https://ratlabs-institute.github.io/en/ratpress/vmle-whole-brain-phase-organisation/}
 }
 ```
+
+## Licence
+
+The code is released under the MIT licence (see `LICENSE`).
+The manuscript and its figures in `paper/` are released under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
+The atlas file and the bundled typeface keep the licences of their sources (see `data/processing/atlases/README.md` and `src/analysis/viz/fonts/LICENSE.txt`).

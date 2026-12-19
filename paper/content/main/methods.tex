@@ -2,7 +2,7 @@
 \section{Methods} \label{sec:methods}
 
 \subsection{Data Collection}\label{subsec:Methods|Data Collection}
-We analysed data from the Human Connectome Project (HCP) Young Adult S1200 release \citep{vanessen2013wuminn, marcus2011informatics, smith2013resting}.
+We analysed data from the Human Connectome Project (HCP) Young Adult S1200 release \citep{vanessen2013wuminn, smith2013resting}.
 We included all 177 participants with complete data for the four 7T resting-state runs (R1--R4) and four 7T movie-watching runs (M1--M4), yielding 1,416 datasets.
 We used the HCP-distributed, minimally preprocessed \citep{glasser2013minimal}, and ICA-FIX-denoised \citep{salimikhorshidi2014automatic} CIFTI dense timeseries, in the 2\,mm grayordinate-space version.
 Cortical surfaces were aligned using MSMSulc \citep{robinson2014msm}.
@@ -30,7 +30,7 @@ M4's clips were \emph{Home Alone}, \emph{Erin Brockovich}, and \emph{The Empire 
 We parcellated the cortex using the 400-region Schaefer local--global parcellation \citep{schaefer2018local} and the subcortex using the 50-region Tian S3 parcellation \citep{tian2020topographic}, using the combined 450-region atlas as released by Tian et al.\ in its 7-network version \citep{tian2020topographic}, in which each cortical region is labelled with one of the 7 Yeo networks \citep{yeo2011organization}.
 For network-level analyses, the 50 subcortical regions were treated as a single additional network, giving a total of 8 networks.
 
-The atlas was a CIFTI-2 dense-label (\texttt{.dlabel.nii}) file defined on the standard HCP \(G=91{,}282\)-grayordinate axis \citep{vanessen2012parcellations,glasser2013minimal}.
+The atlas was a CIFTI-2 dense-label (\texttt{.dlabel.nii}) file defined on the standard HCP \(G=91{,}282\)-grayordinate axis \citep{glasser2013minimal}.
 Cortical labels were defined on the \texttt{fs\_LR} 32k surface mesh, and subcortical labels on 2\,mm voxels in MNI152 nonlinear volume space.
 Each timeseries was parcellated by taking the unweighted mean over the grayordinates assigned to each region.
 For region \(n\) with grayordinate set \(\Omega_n\), this was calculated as
@@ -62,7 +62,7 @@ Visual & 8 & 61 \\
 \end{tabular*}
 \caption{
     \textbf{Network definitions.}
-    Index gives the integer identifying the global representation and each of the 8 networks in subsequent figures and tables, and Regions gives the number of regions assigned to each, the global representation containing all 450.
+    ID gives the integer identifying the global representation and each of the 8 networks in subsequent figures and tables, and Regions gives the number of regions assigned to each, the global representation containing all 450.
 }
 \label{tab:networks}
 \end{table}
@@ -98,6 +98,7 @@ Rest-versus-movie differences were assessed per participant, after averaging eac
 Each paired difference was tested with a two-sided Wilcoxon signed-rank test \citep{wilcoxon1945individual}, with Benjamini--Hochberg correction \citep{benjamini1995controlling} applied within the family of comparisons stated for each analysis.
 Its effect size is reported as \(d_z\), the mean paired difference divided by its standard deviation, with an approximate 95\% confidence interval given by the \(t\)-based interval of the mean difference divided by the same standard deviation, which treats the paired differences as approximately normal and their standard deviation as fixed.
 As \(d_z\) describes effect size rather than significance, it is not corrected for multiplicity, and it is unrelated to the direction fraction \(d\) (Section~\ref{subsec:Methods|Complex Trajectory Summary Statistics}).
+The HCP cohort is drawn from twins and their non-twin siblings \citep{vanessen2013wuminn}, and as this relatedness was not modelled, \(p\) values and confidence intervals may be somewhat optimistic.
 These conventions apply to every rest-versus-movie comparison in this work unless stated otherwise.
 
 \subsection{Preprocessing}\label{subsec:Methods|Preprocessing}
@@ -125,7 +126,7 @@ Z &= X+i\mathcal{H}[X],\\
 A &= |Z|,\\
 \Phi &= \operatorname{arg}(Z)\in\mathbb{T}^{T\times N},
 \end{align}
-where \(\mathcal{H}[\cdot]\) denotes the Hilbert transform, \(A\) is the instantaneous amplitude envelope, and \(\Phi\) is the phase signal used in subsequent analyses, the discrete representation of the continuous phase trajectory \(\boldsymbol{\phi}(t)\).
+where \(\mathcal{H}[\cdot]\) denotes the Hilbert transform, \(\mathbb{T}=\mathbb{R}/2\pi\mathbb{Z}\) the circle, \(A\) is the instantaneous amplitude envelope, and \(\Phi\) is the phase signal used in subsequent analyses, the discrete representation of the continuous phase-state trajectory \(\boldsymbol{\phi}(t)\).
 To avoid edge effects from the preprocessing steps and to give every dataset the same number of timepoints, \(X\), \(A\), and \(\Phi\) were each trimmed to their central 800 timepoints, removing the same number of timepoints from the start and end of each run, with any odd-numbered remainder removed from the end.
 Each of the 1,416 datasets was processed independently, giving \(T=800\) timepoints and \(N=450\) regions.
 
@@ -168,7 +169,7 @@ This preserves each region's own values, spectrum, and autocorrelation, while di
 \subsubsection{Uniform Surrogate}\label{subsubsec:Methods|Surrogate Data|Random Surrogate}
 
 A uniform surrogate instead replaces the dataset entirely with \(T\times N\) phases drawn independently and uniformly from \([0,2\pi)\), giving no structure between timepoints or regions.
-Because this surrogate depends only on \((T,N)\), not on any participant, run, or condition, a single shared set of 100 draws was used for every dataset rather than one per dataset.
+Because this surrogate depends only on \((T,N)\), not on any participant, run, or condition, the same draws were used for every dataset rather than new ones for each.
 
 \subsection{Connectivity and Similarity Analysis}\label{subsec:Methods|Connectivity and Similarity Analysis}
 
@@ -235,7 +236,7 @@ Applying the same measure to pairs of rows instead gives the brain-state similar
 \qquad
 M_{\mathrm{time}}\in\mathbb{R}^{T\times T},
 \end{equation}
-measuring similarity between global configurations observed at different moments within the same trajectory.
+measuring similarity between brain states at different moments within the same trajectory.
 
 Unlike regions, timepoint identity is not aligned across participants or runs, since a given timepoint in one run has no counterpart in another.
 Brain-state similarity matrices were therefore not pooled across datasets.
@@ -314,7 +315,7 @@ The global and network order parameters also served as the reference trajectorie
 
 \subsection{von Mises Laplacian Eigenmaps}\label{subsec:Methods|von Mises Laplacian Eigenmaps}
 
-Laplacian eigenmaps \citep{belkin2001laplacian,belkin2003laplacian,belkin2006convergence,belkin2008towards} builds an embedding from an approximation of the intrinsic geometry of a low-dimensional manifold \(\mathcal{M}\), embedded in a higher-dimensional feature space \(\mathcal{F}\supseteq\mathcal{M}\), from a finite sample of points \(\mathbf{x}(t) \in \mathcal{M}\).
+Laplacian eigenmaps \citep{belkin2001laplacian,belkin2003laplacian,belkin2006convergence,belkin2008towards} builds an embedding from an approximation of the intrinsic geometry of a low-dimensional manifold \(\mathcal{M}\), here the state space, embedded in a higher-dimensional feature space \(\mathcal{F}\supseteq\mathcal{M}\), from a finite sample of brain states \(\mathbf{x}(t) \in \mathcal{M}\).
 In continuum form, the problem is to find a map \(f:\mathcal{M}\to\mathbb{R}\) that keeps nearby points on \(\mathcal{M}\) close under \(f\), posed as minimising the Dirichlet energy
 \begin{equation}
 H[f] = \int_{\mathcal{M}} \lVert\nabla f(x)\rVert^2\,dx,
@@ -352,11 +353,11 @@ A small eigenvalue means its eigenvector changes little between strongly connect
 If \(\mathcal{M}\) is low-dimensional, only a small number of coordinates are needed to describe it, the only question being which ones.
 The smoothest eigenvectors, those with the smallest eigenvalues, are the right choice, since they best preserve \(\mathcal{M}\)'s local geometry, so a small handful of them gives each point new, low-dimensional coordinates.
 
-Read as a set, these are the low-dimensional coordinates of \(\mathcal{M}\)'s geometry just described, while read in the order of \(\mathbf{x}_t\), they trace \(\mathbf{x}(t)\) as a trajectory.
-This duality lets Laplacian eigenmaps study both the geometry of \(\mathcal{M}\) and the dynamics of \(\mathbf{x}(t)\) in a single framework.
+Read as a set, these are the low-dimensional coordinates of \(\mathcal{M}\)'s geometry just described, while read in the order of \(\mathbf{x}_t\), they trace the brain-state trajectory.
+This duality lets Laplacian eigenmaps study both the geometry of \(\mathcal{M}\) and the dynamics of the brain-state trajectory in a single framework.
 
-However, applying this construction to a phase trajectory \(\boldsymbol{\phi}(t)\in\mathbb{T}^N\) runs into the classical problem of circular data.
-The phase vector is circular, so \(\phi_n\) and \(\phi_n-2\pi\) are the same phase, but the Gaussian kernel treats them as distant, making the embedding depend on an arbitrary choice of angular origin.
+However, applying this construction to a phase-state trajectory \(\boldsymbol{\phi}(t)\in\mathbb{T}^N\) runs into the classical problem of circular data.
+The phase state is circular, so \(\phi_n\) and \(\phi_n-2\pi\) are the same phase, but the Gaussian kernel treats them as distant, making the embedding depend on an arbitrary choice of angular origin.
 Prior work avoided this by embedding phase-coherence matrices rather than the phases themselves \citep{ruequeralt2021decoding}.
 Von Mises Laplacian eigenmaps (vMLE) instead keeps the phases and the same construction throughout, redefining distance directly from phase differences.
 
@@ -377,7 +378,7 @@ S_{tt'}
 \cos\!\bigl(\phi_n(t)-\phi_n(t')\bigr)
 \in[-1,1],
 \end{equation}
-collected into the timepoint-similarity matrix \(S\in\mathbb{R}^{T\times T}\), with \(S_{tt'}=1\) for identical phase configurations, \(S_{tt'}=-1\) for opposite configurations, and \(S_{tt'}=0\) for no overall phase similarity.
+collected into the timepoint-similarity matrix \(S\in\mathbb{R}^{T\times T}\), with \(S_{tt'}=1\) for identical phase states, \(S_{tt'}=-1\) for opposite phase states, and \(S_{tt'}=0\) for no overall phase similarity.
 Because it depends only on phase differences, \(S\) is unaffected by phase wrapping or by a fixed phase offset applied to any region across the complete trajectory, exactly the invariance a Gaussian kernel on raw phases would lack.
 
 The affinity follows directly, using the same exponential form as the Gaussian kernel,
@@ -406,7 +407,7 @@ Each region contributes one point on the unit circle to \(\mathbf{u}(t)\), so it
 \lVert\mathbf{u}(t)\rVert^2=\sum_{n=1}^{N}\bigl(\cos^2\phi_n(t)+\sin^2\phi_n(t)\bigr)=N,
 \end{equation}
 for every \(t\).
-The state space in Figure~\ref{fig:vmle-framework}b shows this embedding for one run, projected onto its first three principal components.
+The phase state space in Figure~\ref{fig:vmle-framework}b shows this embedding for one run, projected onto its first three principal components.
 Its dot product with another timepoint recovers \(S_{tt'}\) directly, by the same cosine angle-difference identity used above,
 \begin{equation}
 \mathbf{u}(t)\cdot\mathbf{u}(t')=\sum_{n=1}^{N}\cos\bigl(\phi_n(t)-\phi_n(t')\bigr)=N\,S_{tt'}.
@@ -458,7 +459,7 @@ In finite data, \(\kappa\) trades off two failure modes.
 If \(\kappa\) is too small, a point's neighbourhood holds too few strongly weighted samples to represent local geometry reliably.
 If \(\kappa\) is too large, affinities become too uniform to capture any local variation.
 Because larger \(\kappa\) only flattens affinities further with no natural ceiling, we fix a practical upper bound from the known range of the dissimilarity itself, rather than from \(\kappa\) directly.
-Since \(1-S_{tt'}\le2\), the smallest affinity attainable at a given \(\kappa\) is \(A_{tt'}(\kappa)=\exp(-2/\kappa)\), and setting \(\kappa=2\) makes this minimum \(e^{-1}\approx0.37\), so even the least similar pair of configurations retains roughly a third of the maximum affinity rather than being driven towards zero.
+Since \(1-S_{tt'}\le2\), the smallest affinity attainable at a given \(\kappa\) is \(A_{tt'}(\kappa)=\exp(-2/\kappa)\), and setting \(\kappa=2\) makes this minimum \(e^{-1}\approx0.37\), so even the least similar pair of phase states retains roughly a third of the maximum affinity rather than being driven towards zero.
 We therefore treat \(\kappa\in(0,2]\) as the practical range of the bandwidth, its upper limit fixed on this basis rather than as a theoretical bound.
 This ceiling is only a stopping point for the search, since the selection in Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Modal Representation} favours the smallest \(\kappa\) the data can support, locality being what lets the graph Laplacian approximate the manifold's geometry.
 
@@ -498,6 +499,8 @@ A resolved pair is considered a \emph{mode} when its upper eigenvalue \(\lambda_
 Restricting \(Z(t)\) to its first \(M\) consecutive modes defines the \emph{modal representation}, so every coordinate it retains is a data-supported mode rather than an assumed one.
 
 Mode status can depend on the bandwidth \(\kappa\) (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|Bandwidth Range}), so it was evaluated across a grid of 200 bandwidths, \(\kappa\in\{0.01,0.02,\ldots,2.00\}\), each tested against both surrogates.
+The grid was computed in two parts, the bandwidths 0.10--1.00 for the first eight pairs and the remainder, each with its own 100 draws of both surrogates.
+At the two smallest bandwidths, the uniform surrogate's affinities fell below numerical precision and its resolution ratio could not be computed reliably, so no pair was counted as resolved there.
 We define the \emph{order} of a dataset at a given \(\kappa\), written \(\operatorname{order}(\kappa)\), as the number of consecutive modes counting from the first, with the first candidate pair that fails to qualify as a mode terminating the count.
 For each dataset and target order \(M\), \(\kappa_M\) is fixed as the smallest bandwidth in the first stable interval satisfying
 \begin{equation}
@@ -557,6 +560,7 @@ Mutual coupling between \(z_1(t)\) and \(z_2(t)\) was assessed by radius correla
 Each dataset's mode-2-to-mode-1 mean-frequency ratio was plotted against both coupling measures across all qualifying datasets, and the two coupling regimes were separated at the ratio where the mean radius correlation, binned in steps of 0.1, crossed zero.
 This ratio was also compared between rest and movie-watching, alongside the two coupling measures, Benjamini--Hochberg corrected across these 3 metrics as one family, each reported with the mean and s.d.\ of its paired difference and \(d_z\) with its 95\% confidence interval.
 Within each condition, the ratio was further summarised by its median across participants.
+Within the datasets below this ratio, the rest-versus-movie comparisons of each mode's trajectory summary statistics and of its coupling with the global and network order parameters were repeated, to check that condition differences were not driven by the harmonic datasets.
 To test whether the 8 networks organise consistently with respect to both modes, the same clustering procedure (Section~\ref{subsubsec:Methods|von Mises Laplacian Eigenmaps|First Order Analysis}) was applied, each network's point now its mean coupling with modes 1 and 2 jointly, each axis standardised across the 8 networks, replacing the single first-order value.
 
 \subsection{Software}\label{subsec:Methods|Software}

@@ -400,11 +400,11 @@ def _write_summary(output: Path, subjects: list[str], runs: tuple[str, ...]) -> 
 
 def main(workers: int, quick_test: bool) -> None:
     if quick_test:
-        subjects = ["789373"]
+        subjects = find_subjects()[:1]
         runs = ("R1",)
         surrogates = 2
         kappas = np.array([0.10, 0.11, 0.12, 0.13])
-        output = RESULTS / "cohort_sweep_quick_test_v6"
+        output = RESULTS / "cohort_sweep_quick_test"
     else:
         subjects = find_subjects()
         runs = RUNS
@@ -468,7 +468,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--quick-test",
         action="store_true",
-        help="run two surrogates for subject 789373 R1 in a separate output folder",
+        help="run two surrogates for the first participant's R1, in a separate output folder",
     )
     arguments = parser.parse_args()
     if arguments.workers < 1:

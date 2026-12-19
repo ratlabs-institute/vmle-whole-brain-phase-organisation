@@ -7,7 +7,7 @@ while destroying their alignment, providing a reference for whether a pair
 reflects cross-region organisation.
 
 Nothing is cached implicitly. A study may save and reload
-:class:`NullReference` objects explicitly, making reuse visible in the study
+`NullReference` objects explicitly, making reuse visible in the study
 script.
 """
 
@@ -110,7 +110,7 @@ class NullReference:
 
     @classmethod
     def load(cls, path: str | Path) -> "NullReference":
-        """Load a reference previously written by :meth:`save`."""
+        """Load a reference previously written by `save`."""
         with np.load(Path(path), allow_pickle=False) as data:
             return cls(
                 kind=str(data["kind"]),

@@ -1,12 +1,13 @@
 % !TEX root = ../../styles/ratpress/main_digital_ratpress.tex
 
-Brain-state trajectories are hypothesised to be confined to a low-dimensional state space, as studies of neural population activity suggest.
-Yet, no representation intrinsic to the state space has been shown to be continuous in time, take a consistent form, and follow predictable dynamics, a combination that would allow brain-state dynamics to be modelled directly from data.
-Laplacian eigenmaps by construction produces a temporally continuous embedding from a state space's approximated intrinsic geometry.
-We introduce von Mises Laplacian eigenmaps (vMLE), a toroidal formulation that replaces the Gaussian kernel with a von Mises kernel, defining affinity from phase differences.
-Applied to functional magnetic resonance imaging data from 177 participants at rest and during movie-watching, vMLE resolves a low-dimensional modal representation of consistent form in all 1,416 datasets, each mode a complex-valued trajectory in polar form, ordered by smoothness.
-In the first two orders, each mode rotates in a consistent, oscillatory way, giving it a well-defined phase and radius and predictable dynamics, revealing recurrent cycles of coordinated regional activity.
-The first mode tracks the brain's overall synchrony; sensory and attention networks are coupled to it more closely than transmodal networks, broadly resembling the cortical processing hierarchy.
-In most datasets, the second mode captures a distinct cycle alternating with the first, to which only the default mode network is clearly coupled at rest, a coupling that weakens markedly during movie-watching.
-This condition-dependent organisation suggests that vMLE captures functionally meaningful structure and offers a potential bridge between the analysis and modelling of brain-state dynamics.
+Brain activity traces a trajectory through a state space, hypothesised to be low-dimensional, and both are expected to hold information about how neural populations coordinate.
+To study them directly, a representation should be intrinsic to the state space, continuous in time, and, if healthy brains share a common structure, as we hypothesise, of a consistent form that emerges in every recording on its own.
+To our knowledge, no representation of whole-brain activity has been shown to combine all three.
+Laplacian eigenmaps approximates the geometry of the state space and keeps the trajectory continuous in time, but has not been shown to reveal such a form.
+As this form may be easier to reveal in neural timing, we introduce von Mises Laplacian eigenmaps (vMLE), a toroidal formulation that replaces the Gaussian kernel with a von Mises kernel, defining affinity from phase differences.
+Applied to functional magnetic resonance imaging data from 177 participants at rest and during movie-watching, vMLE resolves a low-dimensional modal representation of consistent form in all 1,416 datasets, supporting our hypothesis.
+Its modes are ordered by smoothness, each smoother than regional oscillations alone produce, and those of the first two orders rotate consistently with a well-defined phase and radius, generally reflecting cycles, closed paths that are traversed repeatedly.
+The first mode tracks global synchrony, with sensory and attention networks coupled to it more closely than transmodal ones, broadly resembling the cortical processing hierarchy, a split that narrows during movie-watching.
+In most datasets, the second mode alternates with the first, and only the default mode network is clearly coupled to it at rest, a coupling that roughly halves during movie-watching.
+These results suggest that neural populations coordinate through a few recurring cycles that external input reshapes, whose simple, consistent form offers a natural starting point for modelling whole-brain dynamics.
 

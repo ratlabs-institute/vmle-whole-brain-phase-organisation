@@ -8,16 +8,9 @@ phase-locking between mode 1 and mode 2 in 60-TR sliding windows, one row per qu
 dataset) and results/second_order_cohort/dataset_metrics.csv (each mode's mean frequency),
 and computes each dataset's mode-2-to-mode-1 mean-frequency ratio.
 
-Top row: the two ways the modes are coupled, shown by two runs of one participant
-(EXAMPLES), one whose modes rotate at about the same frequency, with anti-correlated radii
-(alternating), and one whose mode 2 rotates about twice as fast, with correlated radii
-(harmonic): the phase and radius of both modes over WINDOW TR, recomputed at the run's
-selected bandwidth.
-
-Middle row: each coupling measure against the mode-2-to-mode-1 frequency ratio, one point
+Top row: each coupling measure against the mode-2-to-mode-1 frequency ratio, one point
 per dataset coloured by condition, with the regime boundary (the ratio where the binned
-mean radius correlation crosses zero) drawn and the two regimes named either side of it,
-and the two example runs ringed.
+mean radius correlation crosses zero) drawn and the two regimes named either side of it.
 
 Bottom row: rest and movie boxes for each coupling measure and the frequency ratio, each
 participant's qualifying runs averaged within condition, each beside a box of the
@@ -41,15 +34,12 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
+from matplotlib.ticker import MaxNLocator
 from statsmodels.stats.multitest import multipletests
 
-from analysis.hcp_data import ATLAS, find_runs, load
-from analysis.narrowband import prepare_phase
 from analysis.paired_comparison import paired_comparison
 from analysis.paths import publish_figure
-from analysis.vmle import complex_modes, vmle
 from analysis.viz.style import (
     box_legend_handles,
     stat_box,
@@ -86,12 +76,8 @@ CHANCE_LEVEL = (
     .rename(lambda name: name.removesuffix("_mean")).to_dict()
 )
 CHANCE_LINE = {"color": "0.5", "linestyle": "--", "linewidth": 0.6, "zorder": 0}
-MODE_COLOURS = {1: "#009E73", 2: "#CC79A7"}  # as in the framework figure
 DIFFERENCE_COLOUR = "0.78"
-# The example runs (one participant), their regime names, and the window shown.
-EXAMPLES = [("105923", "M1", "Alternating"), ("105923", "R4", "Harmonic")]
-RUN_NAMES = {"R": "resting-state", "M": "movie-watching"}
-WINDOW = (200, 320)
+HEIGHT_MM = 104  # short enough to share a page with text
 
 
 def load_dataset() -> pd.DataFrame:
@@ -181,42 +167,6 @@ def _difference(axis, wide: pd.DataFrame, result: pd.Series) -> None:
     axis.set_xlim(-0.7, 0.7)
 
 
-def _example_modes(subject: str, run: str, kappa: float) -> np.ndarray:
-    """The first two modes of one run at its selected bandwidth, as complex trajectories."""
-    path = dict(find_runs(subject))[run]
-    _, embedding = vmle(prepare_phase(load(path, ATLAS)), kappa, n_modes=2)
-    return complex_modes(embedding)
-
-
-def _example(axes, modes: np.ndarray, title: str, row: pd.Series, letter: str) -> None:
-    """Phase (top) and radius (bottom) of both modes over WINDOW."""
-    phase_axis, radius_axis = axes
-    time = np.arange(*WINDOW).astype(float)
-    for k, mode in enumerate((1, 2)):
-        shown = modes[WINDOW[0]:WINDOW[1], k]
-        angles = np.angle(shown)
-        jumps = np.where(np.abs(np.diff(angles)) > np.pi)[0] + 1
-        phase_axis.plot(np.insert(time - time[0], jumps, np.nan), np.insert(angles, jumps, np.nan),
-                        color=MODE_COLOURS[mode], linewidth=0.8, label=f"Mode {mode}")
-        radius_axis.plot(time - time[0], np.abs(shown), color=MODE_COLOURS[mode], linewidth=0.8)
-    phase_axis.set_ylim(-np.pi, np.pi)
-    phase_axis.set_yticks([-np.pi, 0, np.pi], ["−π", "0", "π"])
-    phase_axis.set_ylabel(r"$\theta(t)$")
-    radius_axis.set_ylabel(r"$r(t)$")
-    radius_axis.set_xlabel("Time (TR)")
-    phase_axis.tick_params(labelbottom=False)
-    for axis in axes:
-        axis.set_xlim(0, WINDOW[1] - WINDOW[0] - 1)
-    run = str(row["run"])
-    phase_axis.set_title(f"{letter}  {title} ({RUN_NAMES[run[0]]} run {run})", fontsize=7, fontweight="bold", pad=12)
-    phase_axis.text(
-        0.5, 1.03,
-        f"ratio {row['frequency_ratio']:.2f}, radius correlation {row['radius_correlation_mean']:.2f}, "
-        f"phase-locking {row['phase_locking_mean']:.2f}".replace("-", "−"),
-        transform=phase_axis.transAxes, ha="center", va="bottom", fontsize=5.5, color="0.35",
-    )
-
-
 def _scatter(axis, dataset: pd.DataFrame, x: str, y: str) -> None:
     for condition in CONDITIONS:
         subset = dataset[dataset.condition == condition]
@@ -227,39 +177,21 @@ def _scatter(axis, dataset: pd.DataFrame, x: str, y: str) -> None:
 
 
 def plot_summary(per_subject: pd.DataFrame, comparison: pd.DataFrame, dataset: pd.DataFrame) -> Path:
-    examples = []
-    for subject, run, title in EXAMPLES:
-        row = dataset[(dataset.subject.astype(str) == subject) & (dataset.run == run)].iloc[0]
-        examples.append((title, row, _example_modes(subject, run, float(row["selected_kappa"]))))
-
     with plt.rc_context(STYLE):
-        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, 156), constrained_layout=True)
-        grid = figure.add_gridspec(4, 1, height_ratios=[0.12, 0.95, 1.45, 1.25])
+        figure = plt.figure(figsize=figure_size(DOUBLE_COLUMN_MM, HEIGHT_MM), constrained_layout=True)
+        # An empty row between the scatters and the boxes separates the two.
+        grid = figure.add_gridspec(4, 1, height_ratios=[0.08, 1.15, 0.04, 1.0], hspace=0.04)
         legend_axis = figure.add_subplot(grid[0, 0])
         legend_axis.axis("off")
 
-        # Top row: one alternating and one harmonic example.
-        top = grid[1, 0].subgridspec(1, 2, wspace=0.12)
-        example_axes = []
-        for column, (title, row, modes) in enumerate(examples):
-            pair = top[0, column].subgridspec(2, 1, hspace=0.08)
-            axes = (figure.add_subplot(pair[0, 0]), figure.add_subplot(pair[1, 0]))
-            axes[1].sharex(axes[0])
-            _example(axes, modes, title, row, "αβ"[column])
-            example_axes.append(axes)
-
-        # Middle row: each coupling measure against the frequency ratio.
-        middle = grid[2, 0].subgridspec(1, 2, wspace=0.12)
+        # Top row: each coupling measure against the frequency ratio.
+        middle = grid[1, 0].subgridspec(1, 2, wspace=0.1)
         scatter_axes = [figure.add_subplot(middle[0, 0]), figure.add_subplot(middle[0, 1])]
         for axis, (metric, label) in zip(scatter_axes, MEASURES):
             _scatter(axis, dataset, "frequency_ratio", metric)
             for ratio in (1, 2):
                 axis.axvline(ratio, color="0.6", linestyle=":", linewidth=0.8, zorder=0)
             axis.axhline(CHANCE_LEVEL[metric], **CHANCE_LINE)
-            for letter, (title, row, _) in zip("αβ", examples):
-                axis.scatter(row["frequency_ratio"], row[metric], s=28, facecolor="none", edgecolor="black", linewidth=0.8, zorder=5)
-                axis.annotate(letter, (row["frequency_ratio"], row[metric]), xytext=(5, 4), textcoords="offset points",
-                              fontsize=7, fontweight="bold")
             axis.set_xlim(0.55, 2.2)
             axis.set_xlabel("Frequency ratio (mode 2 / mode 1)")
             axis.set_ylabel(label)
@@ -273,10 +205,12 @@ def plot_summary(per_subject: pd.DataFrame, comparison: pd.DataFrame, dataset: p
                           fontsize=6, fontweight="bold", color="0.35")
 
         # Bottom row: rest, movie and their difference for each measure.
-        bottom = grid[3, 0].subgridspec(1, 6, width_ratios=[2, 1, 2, 1, 2, 1], wspace=0.3)
+        # Each measure's boxes sit beside their own difference box, the pairs spaced apart.
+        bottom = grid[3, 0].subgridspec(1, 3, wspace=0.12)
         bottom_axes = []
         for index, (metric, label) in enumerate(ALL_MEASURES):
-            axis, difference_axis = figure.add_subplot(bottom[0, 2 * index]), figure.add_subplot(bottom[0, 2 * index + 1])
+            pair = bottom[0, index].subgridspec(1, 2, width_ratios=[1.6, 1], wspace=0.08)
+            axis, difference_axis = figure.add_subplot(pair[0, 0]), figure.add_subplot(pair[0, 1])
             if metric in CHANCE_LEVEL:
                 axis.axhline(CHANCE_LEVEL[metric], **CHANCE_LINE)
             for position, condition in zip((0, 1), CONDITIONS):
@@ -291,11 +225,14 @@ def plot_summary(per_subject: pd.DataFrame, comparison: pd.DataFrame, dataset: p
 
         mean_median_handles = box_legend_handles()
         condition_handles = [Patch(facecolor=CONDITION_COLORS[c], label=f"{CONDITION_LABELS[c]} (R)" if c == "rest" else f"{CONDITION_LABELS[c]} (M)") for c in CONDITIONS]
-        mode_handles = [Line2D([0], [0], color=MODE_COLOURS[m], linewidth=1.2, label=f"Mode {m}") for m in (1, 2)]
-        legend_axis.legend(handles=mode_handles + condition_handles + mean_median_handles, loc="center", ncol=6,
+        legend_axis.legend(handles=condition_handles + mean_median_handles, loc="center", ncol=4,
                            handlelength=1.2, frameon=False, columnspacing=1.4)
 
-        label_panels([example_axes[0][0], example_axes[1][0]] + scatter_axes + bottom_axes)
+        for axis in figure.axes:
+            if axis is not legend_axis:
+                axis.yaxis.set_major_locator(MaxNLocator(5))
+
+        label_panels(scatter_axes + bottom_axes)
 
         output = RESULTS / "mode_pair_coupling.pdf"
         save_figure(figure, output)
