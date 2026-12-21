@@ -46,7 +46,7 @@ vMLE instead embeds the phases directly, replacing the Gaussian kernel with its 
 In this work, we show that vMLE meets our initial goal, giving a low-dimensional \emph{modal} representation of \(\boldsymbol{\phi}(t)\) that is intrinsic to the approximated geometry of \(\mathcal{M}_\phi\), continuous in time, and consistent in form across recordings, participants, and conditions.
 This consistency supports our hypothesis that healthy brains share a common structure, one that emerges as a small system of oscillatory modes, each with a well-defined phase and radius.
 We find that these modes, ordered by smoothness, generally reflect cycles, closed paths that the phase state traverses repeatedly.
-How these cycles unfold and follow synchrony also differs between conditions, suggesting that they carry functionally meaningful information about how neural populations coordinate.
+How these cycles unfold and which networks they involve also differs between conditions, suggesting that they carry functionally meaningful information about how neural populations coordinate.
 
 To demonstrate this, we examine resting state and movie-watching in healthy participants of the Human Connectome Project Young Adult cohort \citep{vanessen2013wuminn}, using repeated 7T fMRI recordings, a well-established indirect measure of neural activity with whole-brain coverage \citep{logothetis2001neurophysiological}.
 Resting state provides a setting without a structured external stimulus, whereas movie-watching provides continuous, shared sensory input without conventional task demands.
@@ -65,7 +65,7 @@ Appendices~\ref{app:Connectivity and Similarity Analysis} and~\ref{app:Kuramoto 
 \providecommand{\tallfigurelimit}{0.85\textheight}% a style may set a lower limit for its taller figures
 \includegraphics[width=\textwidth,height=\tallfigurelimit,keepaspectratio]{content/figures/vmle_framework.pdf}
 \caption{
-    \textbf{vMLE turns the brain's regional phases into a few oscillatory modes, which different networks follow.}
+    \textbf{vMLE turns the brain's regional phases into a few oscillatory modes, coupled to different networks.}
     (\textbf{a}) The phases \(\phi\) of all 450 regions at one moment form a phase state, shown at four moments of a representative participant at rest.
     (\textbf{b}) An illustration of the idea of a state space and a trajectory, not a step of vMLE.
     Each phase state is a point (grey) in the state space \(\mathcal{M}_\phi\) (surface), and over time they trace the phase-state trajectory \(\boldsymbol{\phi}(t)\), shown over the 30~TR of \textbf{a} up to the current moment (vermilion), along the first three principal components of \((\cos\phi,\sin\phi)\).
@@ -76,7 +76,7 @@ Appendices~\ref{app:Connectivity and Similarity Analysis} and~\ref{app:Kuramoto 
     Together, the modes form \(Z(t)\).
     (\textbf{e}) Mean coupling across 177 participants between each mode and each cortical network's Kuramoto order parameter, the synchrony and mean phase of its regions, where 0 is chance level and 1 perfect coupling.
     (\textbf{f}) Each network's coupling with mode 1 against mode 2, numbered as in the key and coloured by \(k\)-means cluster, with overlapping nodes moved apart and a dashed line at chance level.
-    Sensory and attention networks follow mode 1 most closely, while mode 2 is clearly followed only by the default mode network at rest, a coupling that roughly halves during movie-watching.
+    Sensory and attention networks are coupled to mode 1 most closely, while only the default mode network is clearly coupled to mode 2 at rest, a coupling that roughly halves during movie-watching.
 }
 \label{fig:vmle-framework}
 \end{figure}

@@ -9,13 +9,12 @@ We hypothesised that healthy brains share a common structure, which should give 
 The same modal form emerged in every dataset, each analysed on its own and tested against surrogates without coordination between regions, supporting this hypothesis.
 What healthy brains appear to share is thus the form of their dynamics, though not necessarily a common state space, in agreement with the common topology reported across participants after aligning their embeddings \citep{ruequeralt2021decoding}.
 As all participants were young adults, whether this form changes with age or disease remains open.
-The question is then what the modes tell us about how neural populations coordinate.
 
 Both the existence of the modal representation and its resolved order say something about \(\mathcal{M}_\phi\).
-Each mode is a tight eigenvalue pair, and in the first- and second-order representations every mode rotated repeatedly, mostly within the slow-4 band, as expected of a closed path that the phase state traverses repeatedly, which its recurrent brain-state similarity also suggests.
+Each mode is a tight eigenvalue pair, and in the first- and second-order representations every mode rotated repeatedly, mostly within the slow-4 band, as expected of a closed path that the phase state traverses repeatedly.
 Such rotation is partly expected after band-pass filtering, but every mode was smoother than the circular-shift surrogate, so they reflect coordination between regions, not only each region's own oscillation.
-The modes therefore generally reflect cycles, closed paths in \(\mathcal{M}_\phi\), and one cycle can appear in several modes, as its successive harmonics.
-The leading, smoothest cycle, captured by the first mode of both representations, follows the brain's shared slow oscillation, its phase locked to the mean phase of all regions and its radius tracking their synchrony, much like the dominant cyclic pattern of resting-state fMRI, which closely matches the global signal \citep{bolt2022parsimonious}.
+The modes therefore generally reflect cycles, closed paths in \(\mathcal{M}_\phi\) that emerge from this coordination, and one cycle can appear in several modes, as its successive harmonics.
+The leading, smoothest cycle, captured by the first mode of both representations, reflects the brain's shared slow oscillation, its phase locked to the mean phase of all regions and its radius tracking their synchrony, much like the dominant cyclic pattern of resting-state fMRI, which closely matches the global signal \citep{bolt2022parsimonious}.
 The second mode of the second-order representation suggests that there is more than one cycle in both conditions.
 In most datasets it rotated at a frequency similar to the first but with a largely unrelated phase and an anti-correlated radius, consistent with a distinct cycle whose expression alternates with that of the first.
 In the remaining datasets it rotated about twice as fast, with a positively correlated radius, consistent with a harmonic of the first.
@@ -24,19 +23,19 @@ At rest, the leading cycle is smoother, in some datasets so much that its own ha
 During movie-watching it stands out less, and the modes from the third on become smoother and easier to resolve (Figure~\ref{fig:vmle-spectrum}c--j), consistent with naturalistic input engaging additional coordinated dynamics.
 
 Followed through time, the modes' trajectories in turn say something about \(\boldsymbol{\phi}(t)\).
-A mode's coupling with a network's order parameter measures how closely that network's mean phase and synchrony follow the mode's phase and expression.
-Every network followed the leading cycle above chance in both representations, sensory/attention networks most closely and transmodal networks least, with subcortex in between.
+A mode's coupling with a network's order parameter measures how closely that network's mean phase and synchrony vary with the mode's phase and expression, and so how far the network takes part in its cycle.
+Every network was coupled to the first mode above chance in both representations, sensory/attention networks most closely and transmodal networks least, with subcortex in between.
 This ordering broadly matches the unimodal--transmodal axis of the cortex \citep{mesulam1998sensation} and its principal gradient \citep{margulies2016situating}, along which infraslow global waves are known to travel \citep{raut2021global}, suggesting that the shared slow oscillation is graded along the brain's processing hierarchy.
 As the Yeo parcellation is itself debated, this is agreement with a reference scheme rather than independent validation.
-Movie-watching narrowed this split without reversing it, mainly because sensory/attention networks followed the leading cycle less closely.
+Movie-watching narrowed this split without reversing it, mainly because sensory/attention networks were coupled to it less closely.
 As naturalistic stimuli drive sensory cortices in a reliable, stimulus-locked way \citep{hasson2004intersubject}, external input may partly pull their phases away from the shared slow oscillation and onto the stimulus, in line with the leading cycle standing out less in \(\mathcal{M}_\phi\).
 The default mode network stood out from this split in the second-order representation.
-It followed the leading cycle only weakly, yet it was the only network to follow the second cycle clearly above chance, most strongly at rest, consistent with its proposed role in internally generated thought \citep{andrewshanna2014default,buckner2019brains}.
+It was only weakly coupled to the first mode, yet it was the only network coupled to the second clearly above chance, most strongly at rest, consistent with its proposed role in internally generated thought \citep{andrewshanna2014default,buckner2019brains}.
 During movie-watching this tie weakened markedly, its coupling roughly halving, mostly as its radius correlation fell close to chance.
 This fits evidence that narrative input locks default mode dynamics to the stimulus \citep{simony2016dynamic}, so that external input may draw the default mode network away from this cycle.
 The second cycle itself persisted, distinct in more datasets and alternating with the leading cycle as strongly as at rest, so that whatever carries it during movie-watching is largely not captured by these network averages.
 
-Taken together, these results suggest that neural populations coordinate through a few recurring cycles, a shared slow oscillation graded along the brain's processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the default mode network.
+Taken together, these results suggest that neural populations coordinate in a few recurring cycles, a shared slow oscillation graded along the brain's processing hierarchy and a second cycle that alternates with it and, at rest, is tied to the default mode network.
 External input may shift the balance between them, loosening the networks most closely tied to each.
 
 Three limitations stand out.
