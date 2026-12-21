@@ -34,7 +34,7 @@ from analysis.variance import variance_decomposition
 from analysis.viz.style import (
     white_text,
     DOUBLE_COLUMN_MM,
-    STYLE,
+    LARGE_LABEL_STYLE,
     VARIANCE_COLORS,
     bar_number,
     figure_size,
@@ -60,16 +60,6 @@ SCALES = {
     "std_frequency_hz": 1000,
 }
 RESULTS_DIR = Path(__file__).with_name("results")
-
-# Larger labels than the shared STYLE, matching the other variance
-# decomposition figures.
-LARGE_LABEL_STYLE = {
-    **STYLE,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 8,
-}
 
 
 def whole_brain_decomposition() -> pd.DataFrame:

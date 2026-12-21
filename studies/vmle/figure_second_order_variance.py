@@ -32,7 +32,7 @@ from analysis.variance import variance_decomposition
 from analysis.viz.style import (
     white_text,
     DOUBLE_COLUMN_MM,
-    STYLE,
+    LARGE_LABEL_STYLE,
     VARIANCE_COLORS,
     bar_number,
     figure_size,
@@ -64,17 +64,6 @@ WHOLE_BRAIN_SOURCE = HERE / "results" / "second_order_cohort" / "dataset_metrics
 WHOLE_BRAIN_COUPLING_SOURCE = HERE / "results" / "second_order_coupling" / "mode_order_parameter_dataset.csv"
 NETWORK_SOURCE = HERE / "results" / "second_order_coupling" / "mode_network_dataset.csv"
 RESULTS_DIR = HERE / "results" / "second_order_variance"
-
-# These figures are only a handful of bars across the full document width, so
-# their labels and legend can run larger than the shared default STYLE
-# without crowding the plot, matching order_parameter/figure_variance.py.
-LARGE_LABEL_STYLE = {
-    **STYLE,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 8,
-}
 
 
 def whole_brain_decomposition() -> pd.DataFrame:

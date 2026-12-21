@@ -137,6 +137,6 @@ Marat Akhmadejev and Renate Grüner. A Toroidal Formulation of Laplacian Eigenma
 
 ## Licence
 
-The code is released under the MIT licence (see `LICENSE`).
-The manuscript and its figures in `paper/` are released under CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>).
+The code is copyright (c) 2026 Marat Akhmadejev and released under the GNU General Public License, version 3 or later (see `LICENSE`).
+The manuscript and its figures in `paper/` are released under CC BY-SA 4.0 (<https://creativecommons.org/licenses/by-sa/4.0/>).
 The atlas file and the bundled typeface keep the licences of their sources (see `data/processing/atlases/README.md` and `src/analysis/viz/fonts/LICENSE.txt`).

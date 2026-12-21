@@ -1,8 +1,7 @@
 """Von Mises Laplacian eigenmaps for trajectories of phase states.
 
-This module contains only the mathematical embedding. Null models and
-bandwidth selection live in `vmle_selection`, so fitting vMLE has no
-filesystem side effects and makes no inferential decisions.
+This module holds only the embedding. The surrogates and the bandwidth
+selection are in `vmle_selection`.
 """
 
 from __future__ import annotations
@@ -37,6 +36,17 @@ def _validate_positive_integer(value: int, name: str) -> int:
     if int(value) != value or value < 1:
         raise ValueError(f"{name} must be a positive integer, got {value}")
     return int(value)
+
+
+def _validate_count(n_values: int, n_states: int) -> int:
+    """Return the number of non-trivial eigenvalues, checked against the number of states."""
+    n_values = _validate_positive_integer(n_values, "Number of eigenvalues")
+    if n_values + 1 >= n_states:
+        raise ValueError(
+            f"{n_values} non-trivial eigenvalues require more than "
+            f"{n_values + 1} states, got {n_states}"
+        )
+    return n_values
 
 
 def phase_similarity(phases: np.ndarray) -> np.ndarray:
@@ -88,9 +98,8 @@ def laplacian_eigenvalues(
 ) -> np.ndarray:
     """Return the smallest non-trivial normalised-Laplacian eigenvalues.
 
-    This lower-level function accepts precomputed phase similarity. It is
-    useful in bandwidth sweeps because similarity is independent of
-    `kappa` and therefore need only be constructed once.
+    Takes a precomputed phase similarity, which does not depend on `kappa`,
+    so a bandwidth sweep builds it only once.
     """
     similarity = _validate_similarity(similarity)
     kappa = _validate_kappa(kappa)
@@ -100,12 +109,7 @@ def laplacian_eigenvalues(
     if n_values is None:
         affinity_values = np.linalg.eigvalsh(normalised)[::-1]
     else:
-        n_values = _validate_positive_integer(n_values, "Number of eigenvalues")
-        if n_values + 1 >= n_states:
-            raise ValueError(
-                f"{n_values} non-trivial eigenvalues require more than "
-                f"{n_values + 1} states, got {n_states}"
-            )
+        n_values = _validate_count(n_values, n_states)
         start = np.random.default_rng(0).standard_normal(n_states)
         affinity_values = eigsh(
             normalised,
@@ -133,12 +137,7 @@ def _laplacian_eigenpairs(
     if n_values is None:
         affinity_values, vectors = np.linalg.eigh(normalised)
     else:
-        n_values = _validate_positive_integer(n_values, "Number of eigenvalues")
-        if n_values + 1 >= n_states:
-            raise ValueError(
-                f"{n_values} non-trivial eigenvalues require more than "
-                f"{n_values + 1} states, got {n_states}"
-            )
+        n_values = _validate_count(n_values, n_states)
         start = np.random.default_rng(0).standard_normal(n_states)
         affinity_values, vectors = eigsh(
             normalised,
@@ -156,10 +155,10 @@ def _laplacian_eigenpairs(
 def fix_mode_handedness(embedding: np.ndarray) -> np.ndarray:
     """Give each consecutive coordinate pair the same rotation direction.
 
-    A Laplacian eigenvector pair is invariant to reflection. This function
-    reflects the second coordinate when the trajectory has negative signed
-    swept area. It fixes handedness only; the angular origin remains
-    arbitrary.
+    A Laplacian eigenvector pair is only defined up to reflection. The second
+    coordinate is reflected when the trajectory has negative signed swept
+    area. This fixes the direction of rotation only; the angular origin
+    remains arbitrary.
     """
     embedding = np.asarray(embedding, dtype=float)
     if embedding.ndim != 2 or embedding.shape[1] % 2:
@@ -250,9 +249,8 @@ def resolution_ratios(eigenvalues: np.ndarray) -> np.ndarray:
     """Return spectral separation of each consecutive eigenvalue pair.
 
     For a candidate pair `a <= b` followed by `c`, the ratio is
-    `(c - b) / (b - a)`. Statistical interpretation requires a shape- and
-    bandwidth-matched null distribution; the raw ratio is not a universal
-    significance score.
+    `(c - b) / (b - a)`. The ratio means little on its own: it is judged
+    against surrogates of the same shape at the same bandwidth.
     """
     eigenvalues = np.asarray(eigenvalues, dtype=float)
     if eigenvalues.ndim != 1 or eigenvalues.size < 3:

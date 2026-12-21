@@ -29,37 +29,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from analysis.hcp_data import ATLASES, atlas_label, find_runs, find_subjects, load
+from analysis.hcp_data import ATLASES, DT, RUN_LABELS, atlas_label, find_runs, find_subjects, load
+from analysis.narrowband import prepare_phase
 from analysis.order_parameter import mean_phase_reduction
-from analysis.preprocessing import (
-    analytic_signal,
-    bandpass,
-    central_crop,
-    demean,
-    zscore,
-)
 from analysis.trajectory import trajectory_summary
 
-RUNS = ["R1", "R2", "R3", "R4", "M1", "M2", "M3", "M4"]
-
-DT = 1.0  # 7T fMRI TR, in seconds
-LOW, HIGH, ORDER = 0.027, 0.073, 4
-ANALYSIS_TIMEPOINTS = 800
 SUBJECT = "159239"
 
 RESULTS_DIR = Path(__file__).with_name("results")
-
-
-# ============================================================================
-# Pipeline
-# ============================================================================
-def prepare_phase(data: np.ndarray) -> np.ndarray:
-    """Return the instantaneous phase of a narrowband, z-scored signal."""
-    raw = demean(data)
-    filtered = bandpass(raw, DT, LOW, HIGH, ORDER, passback=True)
-    scaled = zscore(filtered)
-    _, phase = analytic_signal(scaled)
-    return central_crop(phase, ANALYSIS_TIMEPOINTS)
 
 
 def characterize(phase: np.ndarray) -> dict:
@@ -72,21 +49,17 @@ def characterize(phase: np.ndarray) -> dict:
     return summary
 
 
-# ============================================================================
-# Entry point
-# ============================================================================
 def main() -> None:
     subjects = find_subjects()
     if SUBJECT not in subjects:
         raise RuntimeError(f"Subject {SUBJECT} not found among {len(subjects)} eligible subjects.")
-    subject = SUBJECT
-    print(f"{len(subjects)} eligible subjects; using fixed subject {subject}.")
+    print(f"{len(subjects)} eligible subjects; using fixed subject {SUBJECT}.")
 
     RESULTS_DIR.mkdir(exist_ok=True)
-    runs_by_label = dict(find_runs(subject))
+    runs_by_label = dict(find_runs(SUBJECT))
 
     summary_rows = []
-    for run_label in RUNS:
+    for run_label in RUN_LABELS:
         condition = "rest" if run_label.startswith("R") else "movie"
         path = runs_by_label[run_label]
         for atlas in ATLASES:
@@ -103,7 +76,7 @@ def main() -> None:
 
             summary_rows.append(
                 {
-                    "subject": subject,
+                    "subject": SUBJECT,
                     "condition": condition,
                     "run": run_label,
                     "atlas_label": label,

@@ -99,6 +99,15 @@ STYLE = {
     "savefig.pad_inches": 0.02,
 }
 
+LARGE_LABEL_STYLE = {
+    **STYLE,
+    "axes.labelsize": 9,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 8,
+}
+"""STYLE with larger labels, for figures with a few wide panels."""
+
 
 def figure_size(width_mm: float, height_mm: float) -> tuple[float, float]:
     """Return a figure size in inches from millimetres."""

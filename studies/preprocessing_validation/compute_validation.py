@@ -44,9 +44,6 @@ AMPLITUDE_THRESHOLD = 0.01
 RESULTS_DIR = Path(__file__).with_name("results")
 
 
-# ============================================================================
-# Pipeline
-# ============================================================================
 def validate(data: np.ndarray) -> dict[str, np.ndarray]:
     """Return gamma, V1, V2, V3 for every region of one run."""
     raw = demean(data)
@@ -73,9 +70,6 @@ def spectrum(data: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return frequencies, density.mean(axis=1)
 
 
-# ============================================================================
-# Entry point
-# ============================================================================
 def main() -> None:
     RESULTS_DIR.mkdir(exist_ok=True)
     subjects = find_subjects()

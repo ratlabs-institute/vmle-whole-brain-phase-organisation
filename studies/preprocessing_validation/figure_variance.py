@@ -28,7 +28,7 @@ from analysis.variance import variance_decomposition
 from analysis.viz.style import (
     white_text,
     DOUBLE_COLUMN_MM,
-    STYLE,
+    LARGE_LABEL_STYLE,
     VARIANCE_COLORS,
     bar_number,
     figure_size,
@@ -43,17 +43,6 @@ LEVEL_NAMES = {"subject": "participant", "condition": "condition", "run": "run"}
 COLORS = VARIANCE_COLORS  # participant, condition, run, bottom to top
 RESULTS_DIR = Path(__file__).with_name("results")
 OUTPUT = RESULTS_DIR / "variance_decomposition.pdf"
-
-# This figure is only 4 bars across the full document width, so its labels
-# and legend can run larger than the shared default STYLE without crowding
-# the plot, matching the other preprocessing-validation figures.
-LARGE_LABEL_STYLE = {
-    **STYLE,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 8,
-}
 
 
 def plot(decomposition: pd.DataFrame) -> None:

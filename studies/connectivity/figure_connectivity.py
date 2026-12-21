@@ -30,6 +30,7 @@ from analysis.paths import publish_figure
 from analysis.viz.style import (
     CONNECTIVITY_COLORS,
     DOUBLE_COLUMN_MM,
+    LARGE_LABEL_STYLE,
     STYLE,
     figure_size,
     label_panels,
@@ -46,17 +47,6 @@ METHODS = {"correlation": "Pearson", "fisher": "Fisher–Lee"}
 # Not blue/orange, which mean rest/movie elsewhere in the paper: these colours
 # distinguish the two correlation measures.
 COLORS = CONNECTIVITY_COLORS
-
-# This figure is a single wide panel with a lot of empty vertical space, so
-# its labels and legend can run larger than the shared default STYLE without
-# crowding the plot.
-LARGE_LABEL_STYLE = {
-    **STYLE,
-    "axes.labelsize": 9,
-    "xtick.labelsize": 8,
-    "ytick.labelsize": 8,
-    "legend.fontsize": 8,
-}
 
 
 def load_matrix(condition: str, atlas: str, method: str, statistic: str) -> np.ndarray:

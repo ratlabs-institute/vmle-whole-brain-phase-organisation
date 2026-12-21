@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this code, please cite the paper."
 title: "A Toroidal Formulation of Laplacian Eigenmaps Captures Condition-Dependent Whole-Brain Phase Organisation"
 type: software
+license: GPL-3.0-or-later
 authors:
   - family-names: Akhmadejev
     given-names: Marat

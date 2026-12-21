@@ -66,10 +66,8 @@ MEASURES = [
     ("phase_locking_mean", "Phase-locking"),
 ]
 ALL_MEASURES = MEASURES + [("frequency_ratio", "Frequency ratio")]
-# Chance level of each coupling measure for unrelated trajectories, as stated
-# in the paper (Results, von Mises Laplacian Eigenmaps), drawn as a dashed line.
-# Chance level of each measure between the two modes: mode 1 of one run coupled with mode 2 of
-# another run of the same participant (analyse_chance_levels.py).
+# Chance level of each measure between the two modes, drawn as a dashed line: mode 1 of one run
+# coupled with mode 2 of another run of the same participant (analyse_chance_levels.py).
 CHANCE_LEVEL = (
     pd.read_csv(HERE / "results" / "chance_levels" / "mode_pair_summary.csv")
     .set_index("order").loc[2, ["radius_correlation_mean_mean", "phase_locking_mean_mean"]]

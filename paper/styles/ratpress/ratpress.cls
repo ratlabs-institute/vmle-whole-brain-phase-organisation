@@ -448,18 +448,20 @@
 \setlist{itemsep=0.2em, topsep=0.3em}
 
 % ============================================================================
-% Title, abstract, and keywords
+% Title, abstract, keywords, and licence
 % ============================================================================
 \newcommand*\rp@kicker{}
 \newcommand*\rp@affiliation{}
 \newcommand*\rp@correspondence{}
 \newcommand*\rp@latestversion{}
 \newcommand*\rp@keywords{}
+\newcommand*\rp@licence{}
 \newcommand\kicker[1]{\gdef\rp@kicker{#1}}
 \newcommand\affiliation[1]{\gdef\rp@affiliation{#1}}
 \newcommand\correspondence[1]{\gdef\rp@correspondence{#1}}
 \newcommand\latestversion[1]{\gdef\rp@latestversion{#1}}
 \newcommand\keywords[1]{\gdef\rp@keywords{#1}}
+\newcommand\licence[1]{\gdef\rp@licence{#1}}
 
 % The gaps on the first page have a comfortable natural size and may shrink to about half of it,
 % so a long abstract and its keywords still fit on the first page without fixed tuning.
@@ -500,6 +502,9 @@
   \par
   \ifx\rp@keywords\@empty\else
     \rp@frontskip{0.4em}\noindent\rp@kickertext{Keywords}\enskip{\small\rp@keywords}\par
+  \fi
+  \ifx\rp@licence\@empty\else
+    \rp@frontskip{0.4em}\noindent\rp@kickertext{Licence}\enskip{\small\rp@licence}\par
   \fi
   \vskip 1em}
 

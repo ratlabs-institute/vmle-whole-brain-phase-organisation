@@ -62,7 +62,7 @@ CONDITIONS = {
     "rest": ["R1", "R2", "R3", "R4"],
     "movie": ["M1", "M2", "M3", "M4"],
 }
-ANALYSIS_TIMEPOINTS = 800
+ANALYSIS_TIMEPOINTS = narrowband.ANALYSIS_TIMEPOINTS
 HISTOGRAM_BINS = 100_000
 CONFIDENCE = 0.95
 N_NULL = 100  # the 95th-percentile threshold is stable by about 50 shifts

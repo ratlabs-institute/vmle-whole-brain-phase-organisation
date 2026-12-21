@@ -29,9 +29,7 @@ import fetch  # noqa: E402
 
 ATLAS = "Schaefer7Networks-Tian_400parcels-S3_dense-fsLR32k.dlabel.nii"
 
-# ============================================================================
-# Selection
-# ============================================================================
+
 def select_subjects(fmri: pd.DataFrame) -> set[str]:
     """Return the subjects with both 7T rest and 7T movie fMRI."""
     seven_tesla = fmri[fmri["field_strength"] == "7T"]
@@ -54,9 +52,6 @@ def select_fmri(fmri: pd.DataFrame, subjects: set[str]) -> pd.DataFrame:
     ]
 
 
-# ============================================================================
-# Command line
-# ============================================================================
 def main() -> None:
     """Fetch the 7T rest and movie fMRI of every selected participant."""
     parser = argparse.ArgumentParser(
